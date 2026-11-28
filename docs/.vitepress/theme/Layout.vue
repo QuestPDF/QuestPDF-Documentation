@@ -2,6 +2,7 @@
 import { onMounted } from "vue";
 import DefaultTheme from "vitepress/theme";
 import LayoutFooter from "./LayoutFooter.vue";
+import SidebarRail from "./SidebarRail.vue";
 import { loadPaddle } from "./paddle";
 import { trackSidebarChapter } from "./sidebarChapter";
 
@@ -16,6 +17,10 @@ trackSidebarChapter();
 
 <template>
   <Layout>
+    <template #sidebar-nav-before>
+      <SidebarRail />
+    </template>
+
     <template #layout-bottom>
       <LayoutFooter />
     </template>
