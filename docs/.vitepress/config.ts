@@ -7,6 +7,8 @@ import {
     faTableLayout, faText, faUniversalAccess
 } from '@fortawesome/pro-light-svg-icons'
 import imageSizePlugin from "./markdownit-imagesize-plugin.ts";
+import {getOgImageHead, writeOgImage} from "./ogImage.ts";
+import {statisticsPlugin} from "./statistics.ts";
 import type {ThemeConfig} from "./theme/themeConfig.ts";
 
 const isProd = process.env.NODE_ENV === 'production';
@@ -44,28 +46,32 @@ export default defineConfig<ThemeConfig>({
               replacement: fileURLToPath(new URL('./theme/SidebarItem.vue', import.meta.url))
           }]
       },
-      plugins: [llmstxt({
-          sidebar: sidebar => Array.isArray(sidebar) ? withoutExternalLinks(sidebar) : sidebar,
-          domain: 'https://www.questpdf.com',
-          customLLMsTxtTemplate: llmsTxtTemplate,
-          ignoreFiles: [
-              'api-reference/tip-*.md',
+      plugins: [
+          statisticsPlugin(),
 
-              'license.md',
-              'license/community.md',
-              'license/guide.md',
-              'license/professional-enterprise.md',
-              'license/purchase-success.md',
-              'privacy-policy.md',
-              'security-policy.md',
-              'terms-of-service.md',
+          llmstxt({
+              sidebar: sidebar => Array.isArray(sidebar) ? withoutExternalLinks(sidebar) : sidebar,
+              domain: 'https://www.questpdf.com',
+              customLLMsTxtTemplate: llmsTxtTemplate,
+              ignoreFiles: [
+                  'api-reference/tip-*.md',
 
-              'pricing.md',
-              'contact.md',
-              'features-overview.md',
-              'companion.md',
-          ],
-      })]
+                  'license.md',
+                  'license/community.md',
+                  'license/guide.md',
+                  'license/professional-enterprise.md',
+                  'license/purchase-success.md',
+                  'privacy-policy.md',
+                  'security-policy.md',
+                  'terms-of-service.md',
+
+                  'pricing.md',
+                  'contact.md',
+                  'features-overview.md',
+                  'companion.md',
+              ]
+          })
+      ]
     },
 
     head: [
@@ -75,6 +81,10 @@ export default defineConfig<ThemeConfig>({
         ['meta', { name: "description", content: "Generate and edit PDF documents in your C# applications using the QuestPDF library and its C# Fluent API. Build invoices, reports and data exports with ease." }],
         ['meta', { name: "keywords", content: "PDF, C#, csharp, dotnet, .NET, ASP.NET, PDF generation, open-source, nuget, html to pdf" }],
     ],
+
+    /* the preview image for shared links, with the homepage's NuGet and GitHub numbers (ogImage.ts) */
+    transformHead: () => getOgImageHead(),
+    buildEnd: siteConfig => writeOgImage(siteConfig.outDir),
 
     themeConfig: {
         logo: {
