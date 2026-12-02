@@ -4,7 +4,7 @@ import { faArrowDownToLine, faStar } from "@fortawesome/pro-regular-svg-icons";
 import { useData } from 'vitepress';
 import {computed} from "vue";
 import Icon from "./Icon.vue";
-import { data as statistics } from "./statistics.data";
+import { data as statistics } from "virtual:statistics";
 
 const { frontmatter } = useData();
 

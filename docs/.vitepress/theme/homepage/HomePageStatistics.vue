@@ -2,7 +2,7 @@
 import type { IconDefinition } from "@fortawesome/fontawesome-common-types";
 import { faArrowDownToLine, faCalendarCheck, faStar, faUsers } from "@fortawesome/pro-regular-svg-icons";
 import Icon from "../Icon.vue";
-import { data as statistics } from "../statistics.data";
+import { data as statistics } from "virtual:statistics";
 
 const icons: Record<string, IconDefinition> = {
   "GitHub stars": faStar,

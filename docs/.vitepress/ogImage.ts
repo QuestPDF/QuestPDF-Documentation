@@ -7,25 +7,11 @@ import { fileURLToPath } from 'node:url'
 import type { HeadConfig } from 'vitepress'
 import { Resvg } from '@resvg/resvg-js'
 import sharp from 'sharp'
-import { getGithubStars, getNugetDownloads, toMillions, toThousands } from './theme/statistics.data.ts'
-
-type Statistics = { downloads: string; stars: string }
+import { getStatistics, type Statistics } from './statistics.ts'
 
 const assets = fileURLToPath(new URL('./og/', import.meta.url))
 const siteUrl = 'https://www.questpdf.com'
 const fileName = 'og-image.jpg'
-
-let statistics: Promise<Statistics> | undefined
-
-/* once per build, shared by every page's head and the image */
-function getStatistics(): Promise<Statistics> {
-    statistics ??= Promise.all([getNugetDownloads(), getGithubStars()]).then(([downloads, stars]) => ({
-        downloads: `${toMillions(downloads)}M`,
-        stars: `${toThousands(stars)}K`
-    }));
-
-    return statistics;
-}
 
 function getVersion({ downloads, stars }: Statistics): string {
     return `${downloads}-${stars}`.toLowerCase();

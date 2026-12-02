@@ -1,4 +1,7 @@
-import { defineLoader } from 'vitepress'
+/* NuGet and GitHub numbers, fetched once per build for the pages and the preview image (ogImage.ts).
+   The theme imports them as 'virtual:statistics', served by statisticsPlugin. */
+
+import type { Plugin } from 'vitepress'
 
 export interface StatisticEntry {
     label: string;
@@ -6,43 +9,72 @@ export interface StatisticEntry {
     value: string;
 }
 
-declare const data: StatisticEntry[]
-export { data }
+export interface Statistics {
+    downloads: string;
+    stars: string;
+}
 
 /* the publish date of QuestPDF 2020.11.0, the first stable version on NuGet */
 const firstRelease = new Date('2020-11-01');
 
-export default defineLoader({
-    async load(): Promise<StatisticEntry[]> {
-        const [nugetDownloads, githubStars] = await Promise.all([
-            getNugetDownloads(),
-            getGithubStars()
-        ]);
+const moduleId = 'virtual:statistics';
+const resolvedModuleId = `\0${moduleId}`;
 
-        return [
-            {
-                label: "GitHub stars",
-                link: "https://github.com/QuestPDF/QuestPDF",
-                value: `${toThousands(githubStars)}K`
-            },
-            {
-                label: "NuGet downloads",
-                link: "https://www.nuget.org/packages/QuestPDF/",
-                value: `${toMillions(nugetDownloads)}M`
-            },
-            {
-                label: "paying customers",
-                link: "/pricing",
-                value: "800+"
-            },
-            {
-                label: "years in production",
-                link: "https://www.nuget.org/packages/QuestPDF/#versions-body-tab",
-                value: `${toYears(firstRelease)}`
-            }
-        ];
-    }
-})
+let statistics: Promise<Statistics> | undefined
+
+export function getStatistics(): Promise<Statistics> {
+    statistics ??= Promise
+        .all([getNugetDownloads(), getGithubStars()])
+        .then(([downloads, stars]) => ({
+            downloads: `${toMillions(downloads)}M`,
+            stars: `${toThousands(stars)}K`
+        }));
+
+    return statistics;
+}
+
+export function statisticsPlugin(): Plugin {
+    return {
+        name: 'questpdf:statistics',
+
+        resolveId(id) {
+            if (id === moduleId)
+                return resolvedModuleId;
+        },
+
+        async load(id) {
+            if (id === resolvedModuleId)
+                return `export const data = ${JSON.stringify(await getEntries())}`;
+        }
+    };
+}
+
+async function getEntries(): Promise<StatisticEntry[]> {
+    const { downloads, stars } = await getStatistics();
+
+    return [
+        {
+            label: "GitHub stars",
+            link: "https://github.com/QuestPDF/QuestPDF",
+            value: stars
+        },
+        {
+            label: "NuGet downloads",
+            link: "https://www.nuget.org/packages/QuestPDF/",
+            value: downloads
+        },
+        {
+            label: "paying customers",
+            link: "/pricing",
+            value: "800+"
+        },
+        {
+            label: "years in production",
+            link: "https://www.nuget.org/packages/QuestPDF/#versions-body-tab",
+            value: `${toYears(firstRelease)}`
+        }
+    ];
+}
 
 async function fetchJson(url: string, init: RequestInit = {}, attempts = 5): Promise<any> {
     for (let attempt = 1; ; attempt++) {
@@ -62,7 +94,7 @@ async function fetchJson(url: string, init: RequestInit = {}, attempts = 5): Pro
     }
 }
 
-export async function getNugetDownloads(): Promise<number> {
+async function getNugetDownloads(): Promise<number> {
     // discover the search endpoint from the service index
     const index = await fetchJson('https://api.nuget.org/v3/index.json');
 
@@ -84,7 +116,7 @@ export async function getNugetDownloads(): Promise<number> {
     return totalDownloads;
 }
 
-export async function getGithubStars(): Promise<number> {
+async function getGithubStars(): Promise<number> {
     const data = await fetchJson('https://api.github.com/repos/QuestPDF/QuestPDF', {
         headers: { 'Accept': 'application/vnd.github+json' }
     });
@@ -97,11 +129,11 @@ export async function getGithubStars(): Promise<number> {
     return stars;
 }
 
-export function toMillions(n: number): number {
+function toMillions(n: number): number {
     return Math.round(n / 1_000_000)
 }
 
-export function toThousands(n: number): number {
+function toThousands(n: number): number {
     return Math.round(n / 100) / 10
 }
 
