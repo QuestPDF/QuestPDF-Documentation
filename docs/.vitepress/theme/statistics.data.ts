@@ -62,7 +62,7 @@ async function fetchJson(url: string, init: RequestInit = {}, attempts = 5): Pro
     }
 }
 
-async function getNugetDownloads(): Promise<number> {
+export async function getNugetDownloads(): Promise<number> {
     // discover the search endpoint from the service index
     const index = await fetchJson('https://api.nuget.org/v3/index.json');
 
@@ -84,7 +84,7 @@ async function getNugetDownloads(): Promise<number> {
     return totalDownloads;
 }
 
-async function getGithubStars(): Promise<number> {
+export async function getGithubStars(): Promise<number> {
     const data = await fetchJson('https://api.github.com/repos/QuestPDF/QuestPDF', {
         headers: { 'Accept': 'application/vnd.github+json' }
     });
@@ -97,11 +97,11 @@ async function getGithubStars(): Promise<number> {
     return stars;
 }
 
-function toMillions(n: number): number {
+export function toMillions(n: number): number {
     return Math.round(n / 1_000_000)
 }
 
-function toThousands(n: number): number {
+export function toThousands(n: number): number {
     return Math.round(n / 100) / 10
 }
 

@@ -7,6 +7,7 @@ import {
     faTableLayout, faText, faUniversalAccess
 } from '@fortawesome/pro-light-svg-icons'
 import imageSizePlugin from "./markdownit-imagesize-plugin.ts";
+import {getOgImageHead, writeOgImage} from "./ogImage.ts";
 import type {ThemeConfig} from "./theme/themeConfig.ts";
 
 const isProd = process.env.NODE_ENV === 'production';
@@ -75,6 +76,10 @@ export default defineConfig<ThemeConfig>({
         ['meta', { name: "description", content: "Generate and edit PDF documents in your C# applications using the QuestPDF library and its C# Fluent API. Build invoices, reports and data exports with ease." }],
         ['meta', { name: "keywords", content: "PDF, C#, csharp, dotnet, .NET, ASP.NET, PDF generation, open-source, nuget, html to pdf" }],
     ],
+
+    /* the preview image for shared links, with the homepage's NuGet and GitHub numbers (ogImage.ts) */
+    transformHead: () => getOgImageHead(),
+    buildEnd: siteConfig => writeOgImage(siteConfig.outDir),
 
     themeConfig: {
         logo: {
