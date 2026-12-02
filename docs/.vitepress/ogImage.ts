@@ -7,7 +7,6 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { HeadConfig } from 'vitepress'
-import satori from 'satori'
 import { Resvg } from '@resvg/resvg-js'
 import { getGithubStars, getNugetDownloads, toMillions, toThousands } from './theme/statistics.data.ts'
 
@@ -44,54 +43,30 @@ export async function getOgImageHead(): Promise<HeadConfig[]> {
     ];
 }
 
-/* one statistic: the number, then its label on the same baseline */
-function statistic(value: string, label: string) {
-    return {
-        type: 'div',
-        props: {
-            style: { display: 'flex', alignItems: 'baseline', gap: 18 },
-            children: [
-                { type: 'span', props: { style: { fontSize: 54, fontWeight: 700, lineHeight: 1, letterSpacing: -1.62, color: 'rgba(255, 255, 245, 0.86)' }, children: value } },
-                { type: 'span', props: { style: { fontSize: 32, fontWeight: 400, letterSpacing: 0.16, color: 'rgba(255, 255, 245, 0.66)' }, children: label } }
-            ]
-        }
-    };
-}
+const number = 'font-size="54" font-weight="700" letter-spacing="-1.62" fill="#fffff5" fill-opacity="0.86"';
+const label = 'font-size="32" font-weight="400" letter-spacing="0.16" fill="#fffff5" fill-opacity="0.66"';
 
 export async function writeOgImage(outDir: string): Promise<void> {
-    const statistics = await getStatistics();
+    const { downloads, stars } = await getStatistics();
     const background = readFileSync(join(assets, 'background.png')).toString('base64');
 
-    const svg = await satori(
-        {
-            type: 'div',
-            props: {
-                style: { display: 'flex', position: 'relative', width: 1200, height: 630 },
-                children: [
-                    { type: 'img', props: { src: `data:image/png;base64,${background}`, width: 1200, height: 630, style: { position: 'absolute', left: 0, top: 0 } } },
-                    {
-                        type: 'div',
-                        props: {
-                            style: { display: 'flex', position: 'absolute', left: 90, top: 491, alignItems: 'baseline', gap: 70 },
-                            children: [
-                                statistic(statistics.downloads, 'NuGet downloads'),
-                                statistic(statistics.stars, 'GitHub stars')
-                            ]
-                        }
-                    }
-                ]
-            }
-        } as any,
-        {
-            width: 1200,
-            height: 630,
-            fonts: [
-                { name: 'Inter', data: readFileSync(join(assets, 'Inter-Regular.ttf')), weight: 400, style: 'normal' },
-                { name: 'Inter', data: readFileSync(join(assets, 'Inter-Bold.ttf')), weight: 700, style: 'normal' }
-            ]
-        }
-    );
+    /* one line of text on a shared baseline: each part follows the previous one, dx is the gap before it.
+       GitHub gets 20, not 18: resvg kerns the K of the stars number into the G, which closes the gap by 2px */
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
+        <image href="data:image/png;base64,${background}" width="1200" height="630"/>
+        <text x="90" y="537" font-family="Inter">
+            <tspan ${number}>${downloads}</tspan><tspan dx="18" ${label}>NuGet downloads</tspan><tspan dx="70" ${number}>${stars}</tspan><tspan dx="20" ${label}>GitHub stars</tspan>
+        </text>
+    </svg>`;
 
-    const png = new Resvg(svg, { fitTo: { mode: 'original' } }).render().asPng();
+    const png = new Resvg(svg, {
+        fitTo: { mode: 'original' },
+        font: {
+            fontFiles: [join(assets, 'Inter-Regular.ttf'), join(assets, 'Inter-Bold.ttf')],
+            loadSystemFonts: false,
+            defaultFontFamily: 'Inter'
+        }
+    }).render().asPng();
+
     writeFileSync(join(outDir, fileName), png);
 }
