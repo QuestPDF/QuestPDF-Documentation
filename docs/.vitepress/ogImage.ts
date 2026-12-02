@@ -21,7 +21,9 @@ export async function getOgImageHead(): Promise<HeadConfig[]> {
     const statistics = await getStatistics();
 
     return [
-        ['meta', { property: 'og:image', content: `${siteUrl}/${fileName}?v=${getVersion(statistics)}` }],
+        /* Discord, Slack and X show the image full width instead of as a small thumbnail */
+        ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
+        ['meta', { property: 'og:image', content:`${siteUrl}/${fileName}?v=${getVersion(statistics)}` }],
         ['meta', { property: 'og:image:width', content: '1200' }],
         ['meta', { property: 'og:image:height', content: '630' }],
         ['meta', { property: 'og:image:alt', content: `QuestPDF: Code-first PDF library for C#. ${statistics.downloads} NuGet downloads, ${statistics.stars} GitHub stars.` }]
