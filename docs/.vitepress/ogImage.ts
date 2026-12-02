@@ -1,7 +1,7 @@
 /* The preview image for shared links (og:image). og/background.png holds everything that never changes; the build
-   adds the NuGet and GitHub numbers on top, fetched and rounded the same way as on the homepage. The file name
-   carries the numbers, so when they change the image gets a new address and link previews fetch it again instead
-   of showing a cached copy with the old numbers. */
+   adds the NuGet and GitHub numbers on top, fetched and rounded the same way as on the homepage. The image is
+   always at /og-image.png; og:image adds the numbers as a version (?v=48m-14.2k), so when they change link previews
+   fetch the image again instead of showing a cached copy, and an older link still gets the current image, not a 404. */
 
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -15,6 +15,7 @@ type Statistics = { downloads: string; stars: string }
 
 const assets = fileURLToPath(new URL('./og/', import.meta.url))
 const siteUrl = 'https://www.questpdf.com'
+const fileName = 'og-image.png'
 
 let statistics: Promise<Statistics> | undefined
 
@@ -28,15 +29,15 @@ function getStatistics(): Promise<Statistics> {
     return statistics;
 }
 
-function getFileName({ downloads, stars }: Statistics): string {
-    return `og-image-${downloads}-${stars}.png`.toLowerCase();
+function getVersion({ downloads, stars }: Statistics): string {
+    return `${downloads}-${stars}`.toLowerCase();
 }
 
 export async function getOgImageHead(): Promise<HeadConfig[]> {
     const statistics = await getStatistics();
 
     return [
-        ['meta', { property: 'og:image', content: `${siteUrl}/${getFileName(statistics)}` }],
+        ['meta', { property: 'og:image', content: `${siteUrl}/${fileName}?v=${getVersion(statistics)}` }],
         ['meta', { property: 'og:image:width', content: '1200' }],
         ['meta', { property: 'og:image:height', content: '630' }],
         ['meta', { property: 'og:image:alt', content: `QuestPDF: Code-first PDF library for C#. ${statistics.downloads} NuGet downloads, ${statistics.stars} GitHub stars.` }]
@@ -92,5 +93,5 @@ export async function writeOgImage(outDir: string): Promise<void> {
     );
 
     const png = new Resvg(svg, { fitTo: { mode: 'original' } }).render().asPng();
-    writeFileSync(join(outDir, getFileName(statistics)), png);
+    writeFileSync(join(outDir, fileName), png);
 }
