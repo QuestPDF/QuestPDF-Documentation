@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
+import { usePageKeys, useStepJumps } from "./useCopy";
 import { useDotWings } from "../dotWings";
 import { data } from "./steps.data";
 import GsHero from "./GsHero.vue";
@@ -13,6 +14,13 @@ import PagePreview from "./PagePreview.vue";
 const open = ref<Set<number>>(new Set());
 const toggle = (n: number) => open.value.has(n) ? open.value.delete(n) : open.value.add(n);
 
+/* ← and → turn the pages of the row across the middle of the window, when its step has more than one */
+const previews: InstanceType<typeof PagePreview>[] = [];
+usePageKeys(() => previews);
+
+/* ↑ and ↓ jump to the previous and the next step (root: the page, set below for the dot wings) */
+useStepJumps(() => [...root.value?.querySelectorAll<HTMLElement>(".step") ?? []]);
+
 /* the dot wings beside the header, as on the homepage and the Companion App page */
 const root = ref<HTMLElement>();
 useDotWings(root);
@@ -22,7 +30,6 @@ useDotWings(root);
   <div ref="root" class="custom-page gs-page gs7 texture-dots">
     <div class="content">
       <GsHero />
-      <GsSetup class="setup" />
 
       <section v-for="chapter of data.chapters" :id="chapter.id" :key="chapter.id" class="chapter">
         <h2 class="chapter-title">{{ chapter.title }}</h2>
@@ -36,18 +43,20 @@ useDotWings(root);
 
             <div class="bench">
               <div class="code">
-                <CodePane v-if="!open.has(n)" :html="data.steps[n - 1].diffHtml" :code="data.steps[n - 1].code" no-numbers :label="n === 1 ? 'Whole file' : undefined" :added="n === 1 ? undefined : data.steps[n - 1].added" :removed="data.steps[n - 1].removed" />
-                <CodePane v-else class="full" :html="data.steps[n - 1].html" :code="data.steps[n - 1].code" :scroll-to="data.steps[n - 1].firstChange" label="Whole file" />
-                <button v-if="n > 1" type="button" class="whole" @click="toggle(n)">{{ open.has(n) ? "Show only the changes" : `Show the whole Program.cs (${data.steps[n - 1].lines} lines)` }}</button>
+                <CodePane v-if="!open.has(n)" :html="data.steps[n - 1].diffHtml" :code="data.steps[n - 1].code" no-numbers :label="n === 1 ? 'Whole file' : undefined" :added="n === 1 ? undefined : data.steps[n - 1].added" :removed="data.steps[n - 1].removed" :expandable="n > 1" @expand="toggle(n)" />
+                <CodePane v-else class="full" :html="data.steps[n - 1].html" :code="data.steps[n - 1].code" :scroll-to="data.steps[n - 1].firstChange" label="Whole file" expandable expanded @expand="toggle(n)" />
               </div>
               <div class="paper">
-                <PagePreview fit edge :pages="data.steps[n - 1].pages" :focus="data.steps[n - 1].focusPage" />
+                <PagePreview :ref="el => previews[n - 1] = el as any" fit edge :pages="data.steps[n - 1].pages" :focus="data.steps[n - 1].focusPage" :marks="data.steps[n - 1].marks" />
               </div>
             </div>
           </article>
           <p v-if="n === 2" class="milestone">Your first PDF is ready. Next: turn it into a real invoice.</p>
         </template>
       </section>
+
+      <!-- the video and the code first; installing comes after, once the reader has seen what they get -->
+      <GsSetup class="setup after" />
     </div>
   </div>
 </template>
@@ -148,18 +157,11 @@ html.dark .n {
 
 .code :deep(.body pre) {
   font-size: 0.875rem;
-  line-height: 1.6;
+  --line: 1.6;
 }
 
 .full {
   height: 620px;
-}
-
-.whole {
-  align-self: flex-start;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--vp-c-brand-1);
 }
 
 .paper {
@@ -185,5 +187,12 @@ html.dark .n {
     height: auto;
     max-width: 360px;
   }
+}
+</style>
+
+<style scoped>
+/* the setup under the tutorial, after the code */
+.setup.after {
+  margin: 120px 0 48px;
 }
 </style>

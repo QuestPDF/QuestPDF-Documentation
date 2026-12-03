@@ -2,13 +2,13 @@
 layout: page
 aside: false
 pageClass: sidebar-collapsed sidebar-floating
-title: "Getting started: 1 Scroll and build"
+title: "Getting started: 1 Timeline"
 ---
 
 <!-- PROTOTYPE: merging Quick start and the invoice tutorial. Remove before merging. -->
 
 <script setup>
-import GsOption1Scroll from '../.vitepress/theme/gettingStarted/GsOption1Scroll.vue';
+import GsOption9Timeline from '../.vitepress/theme/gettingStarted/GsOption9Timeline.vue';
 </script>
 
-<GsOption1Scroll />
+<GsOption9Timeline />

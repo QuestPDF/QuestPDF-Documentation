@@ -2,7 +2,7 @@
 import { computed, ref } from "vue";
 import { useDotWings } from "../dotWings";
 import { data } from "./steps.data";
-import { useActiveIndex } from "./useCopy";
+import { useActiveIndex, usePageKeys, useStepScroll } from "./useCopy";
 import GsHero from "./GsHero.vue";
 import GsSetup from "./GsSetup.vue";
 import CodePane from "./CodePane.vue";
@@ -17,7 +17,15 @@ const toggle = (n: number) => open.value.has(n) ? open.value.delete(n) : open.va
 
 const stepEls = ref<HTMLElement[]>([]);
 const active = useActiveIndex(stepEls, 0.45);
+
+/* ↑ and ↓ jump to the previous and the next step */
+const track = ref<HTMLElement>();
+useStepScroll(stepEls, active, track, 0.45);
 const step = computed(() => data.steps[active.value]);
+
+/* ← and → turn the pages of a step with more than one */
+const preview = ref<InstanceType<typeof PagePreview>>();
+usePageKeys(() => [preview.value]);
 
 /* the dot wings beside the header, as on the homepage and the Companion App page */
 const root = ref<HTMLElement>();
@@ -29,9 +37,7 @@ useDotWings(root);
     <div class="content">
       <GsHero />
 
-      <GsSetup class="setup" />
-
-      <div class="split">
+      <div ref="track" class="split">
         <div class="steps">
           <section v-for="chapter of data.chapters" :id="chapter.id" :key="chapter.id" class="chapter">
             <h2 class="chapter-title">{{ chapter.title }}</h2>
@@ -40,9 +46,8 @@ useDotWings(root);
               <article :id="data.steps[n - 1].id" ref="stepEls" :data-index="n - 1" class="step" :class="{ current: n - 1 === active }">
                 <h3><span class="n">{{ n }}.</span> {{ data.steps[n - 1].title }}</h3>
                 <p v-html="data.steps[n - 1].text"></p>
-                <CodePane v-if="!open.has(n)" class="diff" :html="data.steps[n - 1].diffHtml" :code="data.steps[n - 1].code" no-numbers :label="n === 1 ? 'Whole file' : undefined" :added="n === 1 ? undefined : data.steps[n - 1].added" :removed="data.steps[n - 1].removed" />
-                <CodePane v-else class="full" :html="data.steps[n - 1].html" :code="data.steps[n - 1].code" :scroll-to="data.steps[n - 1].firstChange" label="Whole file" />
-                <button v-if="n > 1" type="button" class="whole" @click="toggle(n)">{{ open.has(n) ? "Show only the changes" : `Show the whole Program.cs (${data.steps[n - 1].lines} lines)` }}</button>
+                <CodePane v-if="!open.has(n)" class="diff" :html="data.steps[n - 1].diffHtml" :code="data.steps[n - 1].code" no-numbers :label="n === 1 ? 'Whole file' : undefined" :added="n === 1 ? undefined : data.steps[n - 1].added" :removed="data.steps[n - 1].removed" :expandable="n > 1" @expand="toggle(n)" />
+                <CodePane v-else class="full" :html="data.steps[n - 1].html" :code="data.steps[n - 1].code" :scroll-to="data.steps[n - 1].firstChange" label="Whole file" expandable expanded @expand="toggle(n)" />
               </article>
               <aside v-if="n === 2" class="milestone panel">
                 <strong>Quick start done.</strong> You have a styled page and a live preview. The next chapters turn it into a real, multi-page invoice.
@@ -52,10 +57,12 @@ useDotWings(root);
         </div>
 
         <div class="paper">
-          <span class="paper-label">{{ step.samePage ? `After steps ${step.pageSteps}` : `After step ${step.number}: ${step.title}` }}</span>
-          <PagePreview fit edge :pages="step.pages" :focus="step.focusPage" />
+          <PagePreview ref="preview" fit edge :pages="step.pages" :focus="step.focusPage" :marks="step.marks" />
         </div>
       </div>
+
+      <!-- the video and the code first; installing comes after, once the reader has seen what they get -->
+      <GsSetup class="setup after" />
     </div>
   </div>
 </template>
@@ -117,7 +124,7 @@ useDotWings(root);
   margin: 0;
 }
 
-.step :deep(code) {
+.step p :deep(code) {
   border-radius: 4px;
   padding: 2px 5px;
   font-size: 0.875em;
@@ -128,18 +135,11 @@ useDotWings(root);
 /* a size up from the other options: the code here has the column to itself */
 .step :deep(.body pre) {
   font-size: 0.9375rem;
-  line-height: 1.6;
+  --line: 1.6;
 }
 
 .full {
   height: 560px;
-}
-
-.whole {
-  align-self: flex-start;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--vp-c-brand-1);
 }
 
 .paper {
@@ -151,13 +151,6 @@ useDotWings(root);
   gap: 12px;
   height: calc(100vh - var(--vp-nav-height) - 48px);
   margin-top: 64px;
-}
-
-.paper-label {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  text-align: center;
-  color: var(--vp-c-text-2);
 }
 
 .paper :deep(.page-preview) {
@@ -179,5 +172,12 @@ useDotWings(root);
   .paper {
     display: none;
   }
+}
+</style>
+
+<style scoped>
+/* the setup under the tutorial, after the code */
+.setup.after {
+  margin: 120px 0 48px;
 }
 </style>

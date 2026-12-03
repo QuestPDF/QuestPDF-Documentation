@@ -57,9 +57,14 @@ useDotWings(root);
     <div class="content">
       <GsHero lead="From an empty page to a finished invoice. Step through it at your own pace, or press Play and watch it being built." />
 
-      <GsSetup compact class="setup" />
-
       <section class="bench panel">
+        <div class="top">
+          <div class="controls">
+            <button type="button" class="ctl" aria-label="Previous step" :disabled="index === 0" @click="playing = false; go(index - 1)"><Icon :icon="faChevronLeft" /></button>
+            <button type="button" class="ctl play" :class="{ on: playing }" :aria-label="playing ? 'Pause' : 'Play'" @click="playing = !playing"><Icon :icon="playing ? faPause : faPlay" /></button>
+            <button type="button" class="ctl" aria-label="Next step" :disabled="index === data.steps.length - 1" @click="playing = false; go(index + 1)"><Icon :icon="faChevronRight" /></button>
+          </div>
+
         <nav class="timeline" aria-label="Steps">
           <div v-for="(chapter, c) of data.chapters" :key="chapter.id" class="group" :style="{ flexGrow: chapter.steps.length }">
             <span class="group-title" :class="{ current: c === chapterIndex }">{{ chapter.title }}</span>
@@ -71,27 +76,29 @@ useDotWings(root);
             </div>
           </div>
         </nav>
-
-        <div class="work">
-          <CodePane class="code" :html="step.html" :code="step.code" :scroll-to="step.firstChange" />
-          <PagePreview class="page" stack :pages="step.pages" :focus="step.focusPage" />
         </div>
 
-        <div class="caption">
-          <div class="controls">
-            <button type="button" class="ctl" aria-label="Previous step" :disabled="index === 0" @click="playing = false; go(index - 1)"><Icon :icon="faChevronLeft" /></button>
-            <button type="button" class="ctl play" :aria-label="playing ? 'Pause' : 'Play'" @click="playing = !playing"><Icon :icon="playing ? faPause : faPlay" /></button>
-            <button type="button" class="ctl" aria-label="Next step" :disabled="index === data.steps.length - 1" @click="playing = false; go(index + 1)"><Icon :icon="faChevronRight" /></button>
+        <div class="work">
+          <CodePane barless class="code" :html="step.html" :code="step.code" :folds="step.folds" :scroll-to="step.firstChange" />
+          <div class="page">
+            <PagePreview fit edge :pages="step.pages" :focus="step.focusPage" :marks="step.marks" />
           </div>
-          <div class="text">
-            <span class="eyebrow">Step {{ step.number }} of {{ data.steps.length }} · {{ data.chapters[chapterIndex].title }}</span>
-            <h3>{{ step.title }}</h3>
-            <p v-html="step.text"></p>
+        </div>
+
+        <!-- every step's text in one grid cell, only the current one visible: the caption is as tall as the longest
+             text and never changes size, and all the text stays in the page -->
+        <div class="caption">
+          <div v-for="(s, i) of data.steps" :key="s.id" class="text" :class="{ shown: i === index }" :aria-hidden="i !== index">
+            <h3><span class="n">{{ s.number }}</span>{{ s.title }}</h3>
+            <p v-html="s.text"></p>
           </div>
         </div>
       </section>
 
       <p class="hint">Tip: ← and → move between steps.</p>
+
+      <!-- the video and the code first; installing comes after, once the reader has seen what they get -->
+      <GsSetup compact class="setup after" />
     </div>
   </div>
 </template>
@@ -101,16 +108,28 @@ useDotWings(root);
   margin: 48px 0;
 }
 
+/* the bench fills the window below the navbar; the editor and the page take what the timeline and the caption leave */
 .bench {
   display: flex;
   flex-direction: column;
   gap: 20px;
-  padding: 24px;
+  height: calc(100vh - var(--vp-nav-height) - 32px);
+  min-height: 640px;
+  padding: 20px 24px 24px;
+}
+
+/* the buttons and the timeline share one row */
+.top {
+  display: flex;
+  align-items: flex-end;
+  gap: 24px;
 }
 
 .timeline {
+  flex: 1;
   display: flex;
   gap: 12px;
+  min-width: 0;
 }
 
 .group {
@@ -158,28 +177,40 @@ useDotWings(root);
   background-color: color-mix(in srgb, #1976D2 70%, transparent);
 }
 
+/* the page as tall as the code, its right edge level with the end of the timeline; between the code and the page
+   the same 24px as between the page and the bench's edge. The code takes all the rest */
 .work {
-  display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  flex: 1;
+  min-height: 0;
+  display: flex;
   gap: 24px;
-  /* the window less the navbar, the timeline and the step text below, so the bench fits on one screen */
-  height: max(520px, calc(100vh - var(--vp-nav-height) - 240px));
 }
 
 .code {
+  flex: 1;
+  min-width: 0;
   height: 100%;
 }
 
 .page {
+  flex: none;
   height: 100%;
-  justify-content: center;
+  aspect-ratio: 210 / 297;
 }
 
 
 .caption {
-  display: flex;
-  gap: 24px;
-  align-items: flex-start;
+  flex: none;
+  display: grid;
+}
+
+.caption .text {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+
+.caption .text.shown {
+  visibility: visible;
 }
 
 .controls {
@@ -188,35 +219,59 @@ useDotWings(root);
   flex: none;
 }
 
+/* delicate, see-through, a ring that lights up blue on hover; Play stays blue-ringed so it is the one to press */
 .ctl {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   border: 1px solid var(--vp-c-divider);
-  color: var(--vp-c-text-1);
+  font-size: 0.875rem;
+  color: var(--vp-c-text-2);
+  transition: color 0.2s, border-color 0.2s, background-color 0.2s;
+}
+
+.ctl:hover:not(:disabled),
+.ctl.play {
+  border-color: #1976D2;
+  color: #1976D2;
+  background-color: color-mix(in srgb, #1976D2 8%, transparent);
+}
+
+html.dark .ctl:hover:not(:disabled),
+html.dark .ctl.play {
+  border-color: #64B5F6;
+  color: #64B5F6;
 }
 
 .ctl:disabled {
   opacity: 0.35;
-}
-
-.ctl.play {
-  color: #FFF;
-  border-color: #1976D2;
-  background-color: #1976D2;
-}
-
-.eyebrow {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: #1976D2;
+  cursor: default;
 }
 
 .text h3 {
-  margin: 2px 0 6px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 8px;
+}
+
+/* the step number as a tinted chip, as in option 3 */
+.n {
+  flex: none;
+  border-radius: 6px;
+  padding: 2px 10px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.5rem;
+  color: #1976D2;
+  background-color: color-mix(in srgb, #1976D2 12%, transparent);
+}
+
+html.dark .n {
+  color: #64B5F6;
 }
 
 .text p {
@@ -239,8 +294,12 @@ useDotWings(root);
 }
 
 @media (max-width: 959px) {
+  .bench {
+    height: auto;
+  }
+
   .work {
-    grid-template-columns: minmax(0, 1fr);
+    flex-direction: column;
     height: auto;
   }
 
@@ -250,10 +309,18 @@ useDotWings(root);
 
   .page {
     height: 70vh;
+    align-self: center;
   }
 
   .group-title {
     display: none;
   }
+}
+</style>
+
+<style scoped>
+/* the setup under the tutorial, after the code */
+.setup.after {
+  margin: 120px 0 48px;
 }
 </style>

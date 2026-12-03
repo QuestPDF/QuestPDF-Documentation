@@ -16,7 +16,7 @@ const { copied, copy } = useCopy();
 </script>
 
 <template>
-  <section class="gs-setup" :class="{ compact, panel: !compact }">
+  <section id="setup" class="gs-setup" :class="{ compact, panel: !compact }">
     <div class="item">
       <div class="heading"><span class="number">1</span><h3 class="row-title">Create a project</h3></div>
       <div class="cmd">
@@ -51,6 +51,7 @@ const { copied, copy } = useCopy();
 
 <style scoped>
 .gs-setup {
+  scroll-margin-top: calc(var(--vp-nav-height) + 24px); /* the "↓" link above the tutorial lands here, clear of the navbar */
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0;
