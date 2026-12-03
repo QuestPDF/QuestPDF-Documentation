@@ -3,7 +3,7 @@ import { computed, nextTick, ref, watch } from "vue";
 
 /* PROTOTYPE: the step's rendered pages, as paper. One page shown at a time with page dots, or all side by side
    (`spread`). A change of step crossfades: the old image stays under the new one until it has loaded. */
-const props = defineProps<{ pages: string[]; spread?: boolean; caption?: string; fit?: boolean; stack?: boolean; edge?: boolean; column?: boolean; focus?: number }>();
+const props = defineProps<{ pages: string[]; spread?: boolean; caption?: string; fit?: boolean; stack?: boolean; edge?: boolean; column?: boolean; focus?: number; marks?: ({ x?: number; y?: number; w?: number; h?: number; badges?: { label: string; x: number; y: number }[] } | null)[] }>();
 
 /* a preview made for one step opens on its `focus` page straight away */
 const page = ref(props.focus !== undefined && props.focus > 0 ? Math.min(props.focus, props.pages.length - 1) : 0);
@@ -28,6 +28,22 @@ watch(() => props.pages, async () => {
     sheetsEl.value.scrollTo({ top: sheet.offsetTop - 4, behavior: "smooth" });
 });
 
+/* `marks`: per page, the part the step changed; framed in blue so the eye knows where to look */
+const markOf = (index: number) => props.marks?.[props.spread || props.stack || props.column ? index : page.value] ?? null;
+
+/* a page owning the keyboard can turn the pages: `turn(1)` and `turn(-1)`; false when there is no page that way */
+function turn(delta: number) {
+  const to = page.value + delta;
+
+  if (to < 0 || to >= props.pages.length)
+    return false;
+
+  page.value = to;
+  return true;
+}
+
+defineExpose({ turn });
+
 const shown = computed(() => props.spread || props.stack || props.column ? props.pages : [props.pages[page.value] ?? props.pages[0]]);
 </script>
 
@@ -37,6 +53,16 @@ const shown = computed(() => props.spread || props.stack || props.column ? props
       <div v-for="(src, index) of shown" :key="index" class="sheet">
         <Transition name="fade">
           <img :key="src" :src="src" alt="" loading="lazy" />
+        </Transition>
+        <Transition name="mark">
+          <span v-if="markOf(index)?.w" :key="src" class="mark" aria-hidden="true"
+                :style="{ left: `${markOf(index)!.x! * 100}%`, top: `${markOf(index)!.y! * 100}%`, width: `${markOf(index)!.w! * 100}%`, height: `${markOf(index)!.h! * 100}%` }"></span>
+        </Transition>
+        <Transition name="mark">
+          <span v-if="markOf(index)?.badges" :key="src" class="badges" aria-hidden="true">
+            <span v-for="badge of markOf(index)!.badges" :key="badge.label" class="badge"
+                  :style="{ left: `${badge.x * 100}%`, top: `${badge.y * 100}%` }">{{ badge.label }}</span>
+          </span>
         </Transition>
         <template v-if="edge && !spread && !stack && pages.length > 1">
           <button v-if="page > 0" type="button" class="edge prev" aria-label="Previous page" @click="page--">‹</button>
@@ -110,6 +136,59 @@ const shown = computed(() => props.spread || props.stack || props.column ? props
   width: 100%;
   height: 100%;
   object-fit: contain;
+}
+
+/* the changed part: a blue ring with a soft halo; it appears once the new page has faded in */
+.mark {
+  position: absolute;
+  z-index: 1;
+  border: 2px solid #1976D2;
+  border-radius: 6px;
+  box-shadow: 0 0 0 4px color-mix(in srgb, #1976D2 16%, transparent);
+  pointer-events: none;
+}
+
+/* numbered rings, as the step buttons: a thin blue ring on a light disc, the number in blue; sized with the page */
+.badges {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  container-type: inline-size;
+}
+
+.badge {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: clamp(22px, 9cqw, 44px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border: 1.5px solid #1976D2;
+  border-radius: 50%;
+  font-size: clamp(0.75rem, 4.2cqw, 1.125rem);
+  font-weight: 700;
+  line-height: 1;
+  color: #1976D2;
+  background-color: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 0 0 4px color-mix(in srgb, #1976D2 14%, transparent);
+}
+
+.mark-enter-active {
+  transition: opacity 0.4s ease 0.3s, transform 0.4s ease 0.3s;
+}
+
+.mark-leave-active {
+  transition: opacity 0.2s ease;
+}
+
+.mark-enter-from {
+  opacity: 0;
+  transform: scale(1.03);
+}
+
+.mark-leave-to {
+  opacity: 0;
 }
 
 .fade-enter-active, .fade-leave-active {

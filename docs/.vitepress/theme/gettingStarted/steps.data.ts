@@ -23,11 +23,24 @@ export interface Step {
   removed: number;
   diffHtml: string;      // only the changed hunks, with two lines of context
   firstChange: number;   // 1-based line of the first added line, to scroll the code to
+  mainChange: { from: number; to: number }; // 1-based lines of the step's biggest block of added lines (using lines aside)
+  folds: { from: number; to: number }[];   // 1-based lines of method bodies ({ to }) this step leaves untouched: shown folded
   pages: string[];       // rendered page images
   samePage: boolean;     // the code changes, the page does not (the previous step's pages are reused)
   changedPages: string[]; // only the pages that look different from the previous step's (new pages included)
   focusPage: number;      // the page a preview opens on: the first changed one, or -1 to keep the page in view
   pageSteps: string;     // the steps that show this page: "8", or "7 & 8" when a step only changed the code
+  marks: (Mark | null)[]; // per page, the part this step changed, framed in blue on a whole page (marks.json); none when the page is the previous step's
+}
+
+/* what to point at on a page, in fractions of its width and height: a box to frame, or numbered rings for a step
+   that introduces several parts at once */
+export interface Mark {
+  x?: number;
+  y?: number;
+  w?: number;
+  h?: number;
+  badges?: { label: string; x: number; y: number }[];
 }
 
 export interface Chapter {
@@ -54,7 +67,7 @@ const meta: { chapter: string; title: string; text: string; pages: number; sameP
   { chapter: "first-page", title: "Center and style the title", pages: 1,
     text: "<code>AlignCenter</code> and <code>AlignMiddle</code> place the text; the text itself takes style modifiers such as <code>Bold</code>, <code>FontColor</code> and <code>Underline</code>." },
   { chapter: "layout", title: "Header, content, footer", pages: 1,
-    text: "A page has three slots. Header and footer repeat on every page; content takes the rest and pages when it runs out of room. Coloured placeholders show where each one ends." },
+    text: "A page has three slots: the header (1) and the footer (3) repeat on every page; the content (2) takes the rest and pages when it runs out of room. Coloured placeholders show where each one ends." },
   { chapter: "layout", title: "Split the header with a row", pages: 1,
     text: "<code>Row</code> divides space horizontally: a <code>RelativeItem</code> takes what is left, an <code>AutoItem</code> only what its content needs." },
   { chapter: "layout", title: "Invoice number and dates", pages: 1,
@@ -119,6 +132,57 @@ function diffLines(before: string[], after: string[]): { kind: LineKind; text: s
 
 const isBlank = (text: string) => text.trim() === "";
 
+/* the methods a step leaves alone, to fold in the whole file: a signature at the start of a line, its body from
+   the "{" to the "}" at the start of a line; folded when no line from the signature to the "}" was added, and the
+   body is long enough to be worth it */
+function folds(lines: string[], kinds: LineKind[]) {
+  const result: { from: number; to: number }[] = [];
+
+  for (let i = 0; i + 1 < lines.length; i++) {
+    if (!/^[A-Za-z][\w<>\[\], ]*\s\w+\(.*\)\s*$/.test(lines[i]) || lines[i + 1] !== "{")
+      continue;
+
+    const close = lines.indexOf("}", i + 2);
+
+    if (close < 0)
+      continue;
+
+    if (close - (i + 1) >= 5 && !kinds.slice(i, close + 1).includes("added"))
+      result.push({ from: i + 2, to: close + 1 });
+
+    i = close;
+  }
+
+  return result;
+}
+
+/* the step's main change: runs of added lines (going on over blank lines), the one with the most lines wins; a run
+   of nothing but using lines counts only when there is no other. No added line (step 1): the whole file. */
+function mainChange(lines: string[], kinds: LineKind[]) {
+  const runs: { from: number; to: number; size: number; usings: boolean }[] = [];
+
+  for (let i = 0; i < lines.length; i++) {
+    if (kinds[i] !== "added")
+      continue;
+
+    const run = { from: i + 1, to: i + 1, size: 0, usings: true };
+
+    for (; i < lines.length && (kinds[i] === "added" || isBlank(lines[i])); i++) {
+      if (kinds[i] !== "added")
+        continue;
+
+      run.to = i + 1;
+      run.size++;
+      run.usings &&= lines[i].trimStart().startsWith("using ");
+    }
+
+    runs.push(run);
+  }
+
+  const best = [...runs].sort((a, b) => Number(a.usings) - Number(b.usings) || b.size - a.size)[0];
+  return best ? { from: best.from, to: best.to } : { from: 1, to: lines.length };
+}
+
 async function highlight(text: string, kinds: LineKind[]) {
   const html = await codeToHtml(text, {
     lang: "csharp",
@@ -179,6 +243,10 @@ export default defineLoader({
     const publicDir = resolve(dirname(files[0]), "../../../../public");
     const hashOf = (url: string) => createHash("md5").update(readFileSync(publicDir + url)).digest("hex");
 
+    /* the changed part of each page, measured from the page images (with hand-picked boxes where the content only
+       reflowed); keyed by the image of the step that made the change. A change here needs a dev-server restart. */
+    const marks: Record<string, Mark> = JSON.parse(readFileSync(resolve(dirname(files[0]), "../marks.json"), "utf8"));
+
     for (const [index, code] of sources.entries()) {
       const number = index + 1;
       const before = index ? sources[index - 1].split("\n") : [];
@@ -202,11 +270,14 @@ export default defineLoader({
         removed: diff.filter(line => line.kind === "removed" && !isBlank(line.text)).length,
         diffHtml: await highlight(short.map(line => line.text).join("\n"), short.map(line => line.kind)),
         firstChange: Math.max(1, kinds.indexOf("added") + 1),
+        mainChange: mainChange(shown.map(line => line.text), kinds),
+        folds: index ? folds(shown.map(line => line.text), kinds) : [],
         pages: m.samePage ? steps[index - 1].pages : Array.from({ length: m.pages }, (_, page) => `/getting-started/steps/step-${String(number).padStart(2, "0")}-${page}.webp`),
         samePage: !!m.samePage,
         pageSteps: m.samePage ? `${number - 1} & ${number}` : String(number),
         changedPages: [],
-        focusPage: -1
+        focusPage: -1,
+        marks: m.samePage ? [] : Array.from({ length: m.pages }, (_, page) => marks[`/getting-started/steps/step-${String(number).padStart(2, "0")}-${page}.webp`] ?? null)
       });
 
       const current = steps[steps.length - 1];

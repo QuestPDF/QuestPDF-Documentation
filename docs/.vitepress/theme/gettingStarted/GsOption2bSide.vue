@@ -2,7 +2,7 @@
 import { computed, ref } from "vue";
 import { useDotWings } from "../dotWings";
 import { data } from "./steps.data";
-import { useActiveIndex } from "./useCopy";
+import { useActiveIndex, usePageKeys, useStepScroll } from "./useCopy";
 import GsHero from "./GsHero.vue";
 import GsSetup from "./GsSetup.vue";
 import CodePane from "./CodePane.vue";
@@ -14,8 +14,16 @@ import PagePreview from "./PagePreview.vue";
    the page for search and llms.txt, and is what shows on a narrow screen. */
 const stepEls = ref<HTMLElement[]>([]);
 const active = useActiveIndex(stepEls, 0.5);
+const chapterOf = (s: { chapter: string }) => data.chapters.find(each => each.id === s.chapter)!;
 const step = computed(() => data.steps[active.value]);
-const chapter = computed(() => data.chapters.find(each => each.id === step.value.chapter)!);
+
+/* ← and → turn the pages of a step with more than one */
+const preview = ref<InstanceType<typeof PagePreview>>();
+usePageKeys(() => [preview.value]);
+
+/* ↑ / ↓ on the keyboard move one step */
+const track = ref<HTMLElement>();
+useStepScroll(stepEls, active, track);
 
 /* the dot wings beside the header, as on the homepage and the Companion App page */
 const root = ref<HTMLElement>();
@@ -26,9 +34,8 @@ useDotWings(root);
   <div ref="root" class="custom-page gs-page gs2b texture-dots">
     <div class="content">
       <GsHero />
-      <GsSetup compact class="setup" />
 
-      <div class="track">
+      <div ref="track" class="track">
         <!-- one block per step: it drives the stage while scrolling, and is the page's text on a narrow screen -->
         <div class="markers">
           <article v-for="(s, index) of data.steps" :id="s.id" :key="s.id" ref="stepEls" :data-index="index" class="marker">
@@ -39,23 +46,28 @@ useDotWings(root);
 
         <div class="stage">
           <div class="side">
-            <Transition name="swap" mode="out-in">
-              <div :key="step.id" class="desc">
-                <span class="chapter">{{ chapter.title }}</span>
-                <h3><span class="n">{{ step.number }}</span>{{ step.title }}</h3>
-                <p v-html="step.text"></p>
-                <p v-if="step.number === 2" class="milestone">Your first PDF is ready. Next: turn it into a real invoice.</p>
+            <!-- every step's description in one grid cell, only the current one visible: the box is exactly as tall as
+                 the longest description, so the page under it keeps one size and one place through all the steps -->
+            <div class="descs">
+              <div v-for="(s, i) of data.steps" :key="s.id" class="desc" :class="{ shown: i === active }" :aria-hidden="i !== active">
+                <span class="chapter">{{ chapterOf(s).title }}</span>
+                <h3><span class="n">{{ s.number }}</span>{{ s.title }}</h3>
+                <p v-html="s.text"></p>
+                <p v-if="s.number === 2" class="milestone">Your first PDF is ready. Next: turn it into a real invoice.</p>
               </div>
-            </Transition>
+            </div>
 
             <div class="paper">
-              <PagePreview fit edge :pages="step.pages" :focus="step.focusPage" />
+              <PagePreview ref="preview" fit edge :pages="step.pages" :focus="step.focusPage" :marks="step.marks" />
             </div>
           </div>
 
-          <CodePane bare class="code" :html="step.html" :code="step.code" :scroll-to="step.firstChange" />
+          <CodePane bare class="code" :html="step.html" :code="step.code" :folds="step.folds" :scroll-to="step.firstChange" />
         </div>
       </div>
+
+      <!-- the video and the code first; installing comes after, once the reader has seen what they get -->
+      <GsSetup compact class="setup after" />
     </div>
   </div>
 </template>
@@ -108,12 +120,12 @@ useDotWings(root);
   container-type: inline-size;
 }
 
-/* the page takes what the description leaves, a little smaller than in option 2 */
-/* the page takes the height the description leaves, less 64px of air above the window's bottom edge, and never
-   more than the page at the column's width */
+/* the page takes all the height the longest description leaves, less 64px of air above the window's bottom edge;
+   the page itself keeps A4's shape inside it (PagePreview `fit`) */
 .paper {
-  flex: none;
-  height: min(calc(100% - 11.5rem - 24px - 4px - 64px), 100cqw * 297 / 210);
+  flex: 1;
+  min-height: 0;
+  margin-bottom: 64px;
   filter: drop-shadow(0 24px 40px rgba(0, 0, 0, 0.35));
 }
 
@@ -125,10 +137,22 @@ useDotWings(root);
   box-shadow: none;
 }
 
-/* room for the longest description, so the page under it does not jump from step to step */
-.desc {
+.descs {
   flex: none;
-  min-height: 11.5rem;
+  display: grid;
+}
+
+.desc {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.2s ease, visibility 0s 0.2s;
+}
+
+.desc.shown {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.2s ease 0.1s;
 }
 
 .chapter {
@@ -185,16 +209,6 @@ html.dark .n {
   color: #7E57C2 !important;
 }
 
-.swap-enter-active,
-.swap-leave-active {
-  transition: opacity 0.2s ease;
-}
-
-.swap-enter-from,
-.swap-leave-to {
-  opacity: 0;
-}
-
 /* narrow screens: no stage, the markers are the page */
 @media (max-width: 959px) {
   .stage {
@@ -207,5 +221,12 @@ html.dark .n {
     opacity: 1;
     pointer-events: auto;
   }
+}
+</style>
+
+<style scoped>
+/* the setup under the tutorial, after the code */
+.setup.after {
+  margin: 120px 0 48px;
 }
 </style>
