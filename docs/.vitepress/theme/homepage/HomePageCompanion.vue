@@ -39,11 +39,13 @@ const points = [
 
 <style scoped>
 
+/* below 1440px the text column and the gap narrow first, so the recording stays large on a 13" laptop; 440px still
+   holds both buttons on one line ("Download for Windows" is the longest) */
 .companion {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 480px;
+  grid-template-columns: minmax(0, 1fr) clamp(440px, 25vw + 120px, 480px);
   grid-template-areas: "media text";
-  gap: 64px;
+  gap: clamp(48px, 10vw - 80px, 64px);
   align-items: center;
 }
 
@@ -73,7 +75,7 @@ const points = [
 }
 
 
-@media screen and (max-width: 1320px) {
+@media screen and (max-width: 1180px) {
   .companion {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "text" "media";

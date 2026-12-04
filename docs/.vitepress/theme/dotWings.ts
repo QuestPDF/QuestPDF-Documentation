@@ -24,7 +24,7 @@ type Ink = { color: string; alpha: number; radius: number; core?: number };
 
 const inks: Record<Theme, Ink> = {
   light: { color: "#FFFFFF", alpha: 0.85, radius: 1.5 },
-  dark: { color: "#A2CAE6", alpha: 0.22, radius: 1.5, core: 1 }
+  dark: { color: "#A2CAE6", alpha: 0.15, radius: 1.5, core: 1 }
 };
 
 type Stamp = (context: CanvasRenderingContext2D, x: number, y: number, radius: number) => void;
@@ -35,8 +35,6 @@ const vanishingDistance = 2.5;
 /* the dot radius as a multiple of the base dot's, from the inner edge (0) to the outer edge (1) */
 const dotSize = (nearness: number) => 0.55 + 1.75 * nearness ** 2;
 
-const dotOpacity = 0.65;
-
 /* new columns fade in over this many pixels as they enter at the inner edge */
 const fadeIn = pitch * 0.6;
 
@@ -45,7 +43,7 @@ const spriteSize = 64;
 /* draws one dot of the wall: a solid ink as a disc, a fading one as a sprite scaled to the dot (a disc scaled down
    that far would come out jagged) */
 function dotStamp(ink: Ink): Stamp {
-  const fill = withAlpha(ink.color, ink.alpha * dotOpacity);
+  const fill = withAlpha(ink.color, ink.alpha);
 
   if (ink.core === undefined)
     return (context, x, y, radius) => {
