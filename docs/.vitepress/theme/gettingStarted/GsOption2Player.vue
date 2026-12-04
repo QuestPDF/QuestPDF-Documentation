@@ -10,7 +10,7 @@ import CodePane from "./CodePane.vue";
 import PagePreview from "./PagePreview.vue";
 
 /* PROTOTYPE 2 "Checkpoint player": no long scroll. One workbench, the editor and the page side by side, and a
-   timeline of the 19 checkpoints grouped by chapter. Arrows, the timeline or Play move through the steps; Play is
+   timeline of the 22 checkpoints grouped by chapter. Arrows, the timeline or Play move through the steps; Play is
    the animation: each checkpoint holds for a few seconds, the new lines light up, the page crossfades. */
 const index = ref(0);
 const step = computed(() => data.steps[index.value]);

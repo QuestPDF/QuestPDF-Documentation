@@ -263,7 +263,7 @@ const shown = computed(() => props.spread || props.stack || props.column ? props
   width: min(100cqw, 100cqh * 210 / 297);
   max-height: none;
 }
-/* `edge`: the page arrows sit on the page's edges at half height: see-through with a thin ring, as the outlined
+/* `edge`: the page arrows sit on the page's edges at half height: a thin ring on a light disc, as the outlined
    buttons at the top of the homepage; the ring lights up blue when pointed at */
 .edge {
   position: absolute;
@@ -275,12 +275,14 @@ const shown = computed(() => props.spread || props.stack || props.column ? props
   width: 36px;
   height: 36px;
   margin-top: -18px;
-  border: 1px solid rgba(16, 24, 40, 0.22);
+  border: 1px solid rgba(16, 24, 40, 0.35);
   border-radius: 50%;
   font-size: 1.375rem;
   line-height: 1;
-  color: rgba(16, 24, 40, 0.55);
-  background: none;
+  color: rgba(16, 24, 40, 0.75);
+  /* a light disc and a soft shadow, so the circle stands out over the page's content */
+  background-color: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 2px 8px rgba(16, 24, 40, 0.12);
   transition: border-color 0.2s, color 0.2s;
 }
 

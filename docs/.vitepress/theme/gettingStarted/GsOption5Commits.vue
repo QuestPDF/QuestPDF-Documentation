@@ -8,6 +8,8 @@ import { data } from "./steps.data";
 import { usePageKeys, useStepJumps } from "./useCopy";
 import GsHero from "./GsHero.vue";
 import GsSetup from "./GsSetup.vue";
+import GsClosing from "./GsClosing.vue";
+import GsKeyHint from "./GsKeyHint.vue";
 import CodePane from "./CodePane.vue";
 import PagePreview from "./PagePreview.vue";
 import crops from "./crops.json";
@@ -85,6 +87,8 @@ useDotWings(root);
     <div class="content">
       <GsHero lead="The invoice, built commit by commit. Copy any of them and continue from there." />
 
+      <GsKeyHint pages />
+
       <ol ref="log" class="log">
         <template v-for="(s, index) of data.steps" :key="s.id">
           <li v-if="index === 0 || data.steps[index - 1].chapter !== s.chapter" class="chapter">
@@ -150,6 +154,8 @@ useDotWings(root);
           <PagePreview spread :pages="data.steps[data.steps.length - 1].pages" />
         </li>
       </ol>
+
+      <GsClosing />
 
       <!-- the video and the code first; installing comes after, once the reader has seen what they get -->
       <GsSetup class="setup after" />
@@ -434,6 +440,6 @@ figcaption .hint {
 <style scoped>
 /* the setup under the tutorial, after the code */
 .setup.after {
-  margin: 120px 0 48px;
+  margin: var(--section-gap, 72px) 0 48px; /* under the closing line's dots, as far as the hero's dots are from step 1 */
 }
 </style>

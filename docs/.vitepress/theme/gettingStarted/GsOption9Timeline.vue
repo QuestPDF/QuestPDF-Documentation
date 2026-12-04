@@ -9,7 +9,7 @@ import GsSetup from "./GsSetup.vue";
 import CodePane from "./CodePane.vue";
 import PagePreview from "./PagePreview.vue";
 
-/* PROTOTYPE 1 "Timeline": no long scroll. Across the top, the 19 steps as dots on a line, grouped by chapter; under
+/* PROTOTYPE 1 "Timeline": no long scroll. Across the top, the 22 steps as dots on a line, grouped by chapter; under
    it, full width, the step's title and text (always as tall as the longest, so nothing below jumps); then the code
    (60%) and the page (40%). The dots, the arrows beside the line and ← / → move between the steps. */
 const index = ref(0);

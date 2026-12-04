@@ -14,11 +14,11 @@ Document
     .Create(container => container.Page(page =>
     {
         page.Margin(2, Unit.Centimetre);
-
+        
         page.Header().Element(ComposeHeader);
-
+        
         page.Content().PaddingVertical(30).Element(ComposeContent);
-
+        
         page.Footer().AlignCenter().Text(text =>
         {
             text.CurrentPageNumber();
@@ -26,8 +26,8 @@ Document
             text.TotalPages();
         });
     }))
-    .GeneratePdf("invoice.pdf");
-
+    .ShowInCompanion();
+    
 void ComposeHeader(IContainer container)
 {
     container.Row(row =>
@@ -70,30 +70,24 @@ void ComposeContent(IContainer container)
             column.Item().Row(row =>
             {
                 row.Spacing(50);
-
+                
                 row.RelativeItem().Element(c =>
                     ComposeAddress(c, "From", invoice.Seller));
-
+                    
                 row.RelativeItem().Element(c =>
                     ComposeAddress(c, "For", invoice.Customer));
             });
-
+            
             column.Item().Height(30);
-
+            
             column.Item().Element(ComposeTable);
-
+            
             column.Item().PaddingTop(15).Element(ComposeGrandTotal);
-
+            
             column.Item()
                 .ShowIf(!string.IsNullOrWhiteSpace(invoice.Comments))
                 .PaddingTop(60)
                 .Element(ComposeComments);
-
-            column.Item()
-                .ExtendVertical()
-                .AlignBottom()
-                .PaddingTop(30)
-                .Element(ComposePayment);
         });
 }
 
@@ -107,7 +101,7 @@ static void ComposeAddress(IContainer container, string title, Company company)
             .PaddingBottom(5)
             .Text(title)
             .Bold();
-
+            
         column.Item().Text(
             $"""
             {company.Name}
@@ -130,7 +124,7 @@ void ComposeTable(IContainer container)
             columns.RelativeColumn();
             columns.RelativeColumn();
         });
-
+        
         table.Header(header =>
         {
             header.Cell().Element(CellStyle).Text("#");
@@ -138,14 +132,14 @@ void ComposeTable(IContainer container)
             header.Cell().Element(CellStyle).AlignRight().Text("Unit price");
             header.Cell().Element(CellStyle).AlignRight().Text("Quantity");
             header.Cell().Element(CellStyle).AlignRight().Text("Total");
-
+            
             static IContainer CellStyle(IContainer container) => container
                 .DefaultTextStyle(x => x.Bold())
                 .BorderBottom(1)
                 .BorderColor(Colors.Black)
                 .PaddingVertical(5);
         });
-
+        
         foreach (var (index, product) in invoice.Products.Index())
         {
             table.Cell().Element(CellStyle).Text($"{index + 1}");
@@ -153,7 +147,7 @@ void ComposeTable(IContainer container)
             table.Cell().Element(CellStyle).AlignRight().Text($"${product.UnitPrice:N2}");
             table.Cell().Element(CellStyle).AlignRight().Text($"{product.Quantity}");
             table.Cell().Element(CellStyle).AlignRight().Text($"${product.UnitPrice * product.Quantity:N2}");
-
+            
             static IContainer CellStyle(IContainer container)
                 => container.BorderBottom(1).BorderColor(Colors.Grey.Lighten2).PaddingVertical(5);
         }
@@ -163,7 +157,7 @@ void ComposeTable(IContainer container)
 void ComposeGrandTotal(IContainer container)
 {
     var grandTotal = invoice.Products.Sum(p => p.UnitPrice * p.Quantity);
-
+    
     container
         .AlignRight()
         .Text($"Grand Total: ${grandTotal:N2}")
@@ -175,55 +169,14 @@ void ComposeComments(IContainer container)
 {
     container
         .Border(0.5f)
+        .Padding(15)
         .Background(Colors.Grey.Lighten3)
         .CornerRadius(10)
-        .Padding(15)
         .Column(column =>
         {
             column.Spacing(5);
             column.Item().Text("Comments").Bold();
             column.Item().Text(invoice.Comments);
-        });
-}
-
-void ComposePayment(IContainer container)
-{
-    container
-        .Background(Colors.Blue.Lighten5)
-        .CornerRadius(10)
-        .Padding(15)
-        .Row(row =>
-        {
-            row.RelativeItem()
-                .DefaultTextStyle(x => x.FontColor(Colors.Blue.Darken4))
-                .Column(column =>
-                {
-                    column.Item().PaddingBottom(10).Text("PAY VIA WIRE TRANSFER").Bold();
-
-                    column.Item()
-                        .Text(
-                            $"""
-                            Beneficiary: {invoice.Payment.Beneficiary}
-                            Bank: {invoice.Payment.Bank}
-                            Account: {invoice.Payment.Account}
-                            Routing (US): {invoice.Payment.Routing}
-                            SWIFT (International): {invoice.Payment.Swift}
-                            Reference: Invoice #{invoice.InvoiceNumber}
-                            """
-                        )
-                        .LineHeight(1.5f);
-                });
-
-            row.ConstantItem(140)
-                .AlignBottom()
-                .Hyperlink(invoice.Payment.Link)
-                .Background(Colors.Blue.Darken1)
-                .CornerRadius(6)
-                .PaddingVertical(10)
-                .AlignCenter()
-                .Text("PAY NOW")
-                .FontColor(Colors.White)
-                .Bold();
         });
 }
 
@@ -234,11 +187,8 @@ record Invoice(
     Company Seller,
     Company Customer,
     string? Comments,
-    List<Product> Products,
-    Payment Payment);
+    List<Product> Products);
 
 record Company(string Name, string Street, string CityState, string TaxId);
 
 record Product(string Name, decimal UnitPrice, int Quantity);
-
-record Payment(string Beneficiary, string Bank, string Account, string Routing, string Swift, string Link);

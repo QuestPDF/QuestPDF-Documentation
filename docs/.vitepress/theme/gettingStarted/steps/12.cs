@@ -1,14 +1,9 @@
-using System.Text.Json;
 using QuestPDF.Companion;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
 
 QuestPDF.Settings.License = LicenseType.Evaluation;
-
-var invoice = JsonSerializer.Deserialize<Invoice>(
-    File.ReadAllText("invoice.json"),
-    new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
 
 Document
     .Create(container => container.Page(page =>
@@ -35,7 +30,7 @@ void ComposeHeader(IContainer container)
         row.RelativeItem().Column(column =>
         {
             column.Item()
-                .Text($"Invoice #{invoice.InvoiceNumber}")
+                .Text("Invoice #1234")
                 .FontSize(20)
                 .Bold()
                 .FontColor(Colors.Blue.Darken1);
@@ -44,14 +39,14 @@ void ComposeHeader(IContainer container)
                 .Text(text =>
                 {
                     text.Span("Issue date: ").Bold();
-                    text.Span(invoice.IssueDate.ToShortDateString());
+                    text.Span("20.06.26");
                 });
 
             column.Item()
                 .Text(text =>
                 {
                     text.Span("Due date: ").Bold();
-                    text.Span(invoice.DueDate.ToShortDateString());
+                    text.Span("20.07.26");
                 });
         });
 
@@ -91,30 +86,5 @@ void ComposeTable(IContainer container)
                 .BorderColor(Colors.Black)
                 .PaddingVertical(5);
         });
-        
-        foreach (var (index, product) in invoice.Products.Index())
-        {
-            table.Cell().Element(CellStyle).Text($"{index + 1}");
-            table.Cell().Element(CellStyle).Text(product.Name);
-            table.Cell().Element(CellStyle).AlignRight().Text($"${product.UnitPrice:N2}");
-            table.Cell().Element(CellStyle).AlignRight().Text($"{product.Quantity}");
-            table.Cell().Element(CellStyle).AlignRight().Text($"${product.UnitPrice * product.Quantity:N2}");
-            
-            static IContainer CellStyle(IContainer container)
-                => container.BorderBottom(1).BorderColor(Colors.Grey.Lighten2).PaddingVertical(5);
-        }
     });
 }
-
-record Invoice(
-    string InvoiceNumber,
-    DateOnly IssueDate,
-    DateOnly DueDate,
-    Company Seller,
-    Company Customer,
-    string? Comments,
-    List<Product> Products);
-
-record Company(string Name, string Street, string CityState, string TaxId);
-
-record Product(string Name, decimal UnitPrice, int Quantity);

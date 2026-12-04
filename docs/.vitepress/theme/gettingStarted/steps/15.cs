@@ -41,8 +41,6 @@ void ComposeHeader(IContainer container)
                 .FontColor(Colors.Blue.Darken1);
 
             column.Item()
-                .ShowOnce()
-                .PaddingTop(10)
                 .Text(text =>
                 {
                     text.Span("Issue date: ").Bold();
@@ -50,7 +48,6 @@ void ComposeHeader(IContainer container)
                 });
 
             column.Item()
-                .ShowOnce()
                 .Text(text =>
                 {
                     text.Span("Due date: ").Bold();
@@ -58,53 +55,13 @@ void ComposeHeader(IContainer container)
                 });
         });
 
-        row.AutoItem().ShowOnce().Height(50).Image("logo.webp");
+        row.AutoItem().Height(50).Image("logo.webp");
     });
 }
 
 void ComposeContent(IContainer container)
 {
-    container
-        .Column(column =>
-        {
-            column.Item().Row(row =>
-            {
-                row.Spacing(50);
-                
-                row.RelativeItem().Element(c =>
-                    ComposeAddress(c, "From", invoice.Seller));
-                    
-                row.RelativeItem().Element(c =>
-                    ComposeAddress(c, "For", invoice.Customer));
-            });
-            
-            column.Item().Height(30);
-            
-            column.Item().Element(ComposeTable);
-            
-            column.Item().PaddingTop(15).Element(ComposeGrandTotal);
-        });
-}
-
-static void ComposeAddress(IContainer container, string title, Company company)
-{
-    container.Column(column =>
-    {
-        column.Item()
-            .PaddingBottom(3)
-            .BorderBottom(1)
-            .PaddingBottom(5)
-            .Text(title)
-            .Bold();
-            
-        column.Item().Text(
-            $"""
-            {company.Name}
-            {company.Street}
-            {company.CityState}
-            Tax ID: {company.TaxId}
-            """);
-    });
+    container.Element(ComposeTable);
 }
 
 void ComposeTable(IContainer container)
@@ -147,17 +104,6 @@ void ComposeTable(IContainer container)
                 => container.BorderBottom(1).BorderColor(Colors.Grey.Lighten2).PaddingVertical(5);
         }
     });
-}
-
-void ComposeGrandTotal(IContainer container)
-{
-    var grandTotal = invoice.Products.Sum(p => p.UnitPrice * p.Quantity);
-    
-    container
-        .AlignRight()
-        .Text($"Grand Total: ${grandTotal:N2}")
-        .FontSize(14)
-        .SemiBold();
 }
 
 record Invoice(

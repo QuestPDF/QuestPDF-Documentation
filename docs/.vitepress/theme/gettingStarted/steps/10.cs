@@ -12,7 +12,7 @@ Document
         
         page.Header().Element(ComposeHeader);
         
-        page.Content().PaddingVertical(30).Element(ComposeContent);
+        page.Content().PaddingVertical(30).Background(Colors.Grey.Lighten3);
         
         page.Footer().AlignCenter().Text(text =>
         {
@@ -51,56 +51,5 @@ void ComposeHeader(IContainer container)
         });
 
         row.AutoItem().Height(50).Image("logo.webp");
-    });
-}
-
-void ComposeContent(IContainer container)
-{
-    container.Element(ComposeTable);
-}
-
-void ComposeTable(IContainer container)
-{
-    container.Table(table =>
-    {
-        table.ColumnsDefinition(columns =>
-        {
-            columns.ConstantColumn(30);
-            columns.RelativeColumn(3);
-            columns.RelativeColumn();
-            columns.RelativeColumn();
-            columns.RelativeColumn();
-        });
-        
-        table.Header(header =>
-        {
-            header.Cell().Element(CellStyle).Text("#");
-            header.Cell().Element(CellStyle).PaddingBottom(5).Text("Product");
-            header.Cell().Element(CellStyle).AlignRight().Text("Unit price");
-            header.Cell().Element(CellStyle).AlignRight().Text("Quantity");
-            header.Cell().Element(CellStyle).AlignRight().Text("Total");
-            
-            static IContainer CellStyle(IContainer container) => container
-                .DefaultTextStyle(x => x.Bold())
-                .BorderBottom(1)
-                .BorderColor(Colors.Black)
-                .PaddingVertical(5);
-        });
-        
-        foreach (var i in Enumerable.Range(1, 10))
-        {
-            var product = Placeholders.Label();
-            var unitPrice = Random.Shared.Next(10, 100);
-            var quantity = Random.Shared.Next(1, 10);
-            
-            table.Cell().Element(CellStyle).Text(i);
-            table.Cell().Element(CellStyle).Text(product);
-            table.Cell().Element(CellStyle).AlignRight().Text($"${unitPrice:N2}");
-            table.Cell().Element(CellStyle).AlignRight().Text($"{quantity}");
-            table.Cell().Element(CellStyle).AlignRight().Text($"${unitPrice * quantity:N2}");
-            
-            static IContainer CellStyle(IContainer container)
-                => container.BorderBottom(1).BorderColor(Colors.Grey.Lighten2).PaddingVertical(5);
-        }
     });
 }

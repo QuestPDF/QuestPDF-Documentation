@@ -38,13 +38,8 @@ Document
             row.AutoItem().Height(50).Image("logo.webp");
         });
         
-        page.Content().PaddingVertical(30).Background(Colors.Grey.Lighten3);
+        page.Content().Background(Colors.Grey.Lighten3);
         
-        page.Footer().AlignCenter().Text(text =>
-        {
-            text.CurrentPageNumber();
-            text.Span(" / ");
-            text.TotalPages();
-        });
+        page.Footer().Background(Colors.Grey.Lighten2).Height(50);
     }))
     .ShowInCompanion();

@@ -5,6 +5,8 @@ import { data } from "./steps.data";
 import { useActiveIndex, usePageKeys, useStepScroll } from "./useCopy";
 import GsHero from "./GsHero.vue";
 import GsSetup from "./GsSetup.vue";
+import GsClosing from "./GsClosing.vue";
+import GsKeyHint from "./GsKeyHint.vue";
 import CodePane from "./CodePane.vue";
 import PagePreview from "./PagePreview.vue";
 
@@ -39,6 +41,8 @@ useDotWings(root);
     <div class="content">
       <GsHero lead="Watch the invoice grow, one step at a time. Each step changes a few lines; the page on the left shows what they do." />
 
+      <GsKeyHint pages />
+
       <div ref="track" class="split">
         <div class="stage">
           <div class="paper">
@@ -58,6 +62,8 @@ useDotWings(root);
           </article>
         </div>
       </div>
+
+      <GsClosing />
 
       <!-- the video and the code first; installing comes after, once the reader has seen what they get -->
       <GsSetup class="setup after" />
@@ -207,6 +213,6 @@ html.dark .n {
 
 /* the setup under the tutorial, after the code */
 .setup.after {
-  margin: 120px 0 48px;
+  margin: var(--section-gap, 72px) 0 48px; /* under the closing line's dots, as far as the hero's dots are from step 1 */
 }
 </style>
