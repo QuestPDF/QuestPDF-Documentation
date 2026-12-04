@@ -115,6 +115,15 @@ watch(() => [props.html, props.scrollTo], async () => {
   </div>
 </template>
 
+<style>
+/* registered so that it can be transitioned (the fading scrollbar of the code) */
+@property --gs-thumb {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+</style>
+
 <style scoped>
 .code-pane {
   display: flex;
@@ -218,6 +227,16 @@ html.dark .label {
   flex: 1;
   min-height: 0;
   overflow: auto;
+  /* the scrollbar fades in while the pointer is over the code and out after it leaves: the thumb's colour is a
+     registered custom property (below), so it can be transitioned, and scrollbar-color follows it */
+  --gs-thumb: transparent;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gs-thumb) transparent;
+  transition: --gs-thumb 0.3s;
+}
+
+.code-pane:hover .body {
+  --gs-thumb: color-mix(in srgb, var(--vp-c-text-3) 45%, transparent);
 }
 
 .body pre {
@@ -266,6 +285,13 @@ html.dark .label {
 .body :deep(.added) {
   background-color: #4CAF5024;
   box-shadow: inset 3px 0 0 #4CAF50AA;
+}
+
+/* in an edited line, only the new part, in the green of the added lines (option 2) */
+.body :deep(.word) {
+  border-radius: 3px;
+  background-color: #4CAF5038;
+  box-shadow: 0 0 0 2px #4CAF5038;
 }
 
 .body :deep(.removed) {

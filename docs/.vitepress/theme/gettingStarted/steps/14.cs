@@ -35,42 +35,33 @@ void ComposeHeader(IContainer container)
         row.RelativeItem().Column(column =>
         {
             column.Item()
-                .Text($"Invoice #{invoice.InvoiceNumber}")
+                .Text("Invoice #1234")
                 .FontSize(20)
                 .Bold()
                 .FontColor(Colors.Blue.Darken1);
 
             column.Item()
-                .ShowOnce()
-                .PaddingTop(10)
                 .Text(text =>
                 {
                     text.Span("Issue date: ").Bold();
-                    text.Span(invoice.IssueDate.ToShortDateString());
+                    text.Span("20.06.26");
                 });
 
             column.Item()
-                .ShowOnce()
                 .Text(text =>
                 {
                     text.Span("Due date: ").Bold();
-                    text.Span(invoice.DueDate.ToShortDateString());
+                    text.Span("20.07.26");
                 });
         });
 
-        row.AutoItem().ShowOnce().Height(50).Image("logo.webp");
+        row.AutoItem().Height(50).Image("logo.webp");
     });
 }
 
 void ComposeContent(IContainer container)
 {
-    container
-        .Column(column =>
-        {
-            column.Item().Element(ComposeTable);
-            
-            column.Item().PaddingTop(15).Element(ComposeGrandTotal);
-        });
+    container.Element(ComposeTable);
 }
 
 void ComposeTable(IContainer container)
@@ -101,29 +92,22 @@ void ComposeTable(IContainer container)
                 .PaddingVertical(5);
         });
         
-        foreach (var (index, product) in invoice.Products.Index())
+        foreach (var i in Enumerable.Range(1, 10))
         {
-            table.Cell().Element(CellStyle).Text($"{index + 1}");
-            table.Cell().Element(CellStyle).Text(product.Name);
-            table.Cell().Element(CellStyle).AlignRight().Text($"${product.UnitPrice:N2}");
-            table.Cell().Element(CellStyle).AlignRight().Text($"{product.Quantity}");
-            table.Cell().Element(CellStyle).AlignRight().Text($"${product.UnitPrice * product.Quantity:N2}");
+            var product = Placeholders.Label();
+            var unitPrice = Random.Shared.Next(10, 100);
+            var quantity = Random.Shared.Next(1, 10);
+            
+            table.Cell().Element(CellStyle).Text(i);
+            table.Cell().Element(CellStyle).Text(product);
+            table.Cell().Element(CellStyle).AlignRight().Text($"${unitPrice:N2}");
+            table.Cell().Element(CellStyle).AlignRight().Text($"{quantity}");
+            table.Cell().Element(CellStyle).AlignRight().Text($"${unitPrice * quantity:N2}");
             
             static IContainer CellStyle(IContainer container)
                 => container.BorderBottom(1).BorderColor(Colors.Grey.Lighten2).PaddingVertical(5);
         }
     });
-}
-
-void ComposeGrandTotal(IContainer container)
-{
-    var grandTotal = invoice.Products.Sum(p => p.UnitPrice * p.Quantity);
-    
-    container
-        .AlignRight()
-        .Text($"Grand Total: ${grandTotal:N2}")
-        .FontSize(14)
-        .SemiBold();
 }
 
 record Invoice(

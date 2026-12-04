@@ -83,17 +83,6 @@ void ComposeContent(IContainer container)
             column.Item().Element(ComposeTable);
             
             column.Item().PaddingTop(15).Element(ComposeGrandTotal);
-            
-            column.Item()
-                .ShowIf(!string.IsNullOrWhiteSpace(invoice.Comments))
-                .PaddingTop(60)
-                .Element(ComposeComments);
-            
-            column.Item()
-                .ExtendVertical()
-                .AlignBottom()
-                .PaddingTop(30)
-                .Element(ComposePayment);
         });
 }
 
@@ -171,62 +160,6 @@ void ComposeGrandTotal(IContainer container)
         .SemiBold();
 }
 
-void ComposeComments(IContainer container)
-{
-    container
-        .Border(0.5f)
-        .Background(Colors.Grey.Lighten3)
-        .CornerRadius(10)
-        .Padding(15)
-        .Column(column =>
-        {
-            column.Spacing(5);
-            column.Item().Text("Comments").Bold();
-            column.Item().Text(invoice.Comments);
-        });
-}
-
-void ComposePayment(IContainer container)
-{
-    container
-        .Background(Colors.Blue.Lighten5)
-        .CornerRadius(10)
-        .Padding(15)
-        .Row(row =>
-        {
-            row.RelativeItem()
-                .DefaultTextStyle(x => x.FontColor(Colors.Blue.Darken4))
-                .Column(column =>
-                {
-                    column.Item().PaddingBottom(10).Text("PAY VIA WIRE TRANSFER").Bold();
-                    
-                    column.Item()
-                        .Text(
-                            $"""
-                            Beneficiary: {invoice.Payment.Beneficiary}
-                            Bank: {invoice.Payment.Bank}
-                            Account: {invoice.Payment.Account}
-                            Routing (US): {invoice.Payment.Routing}
-                            SWIFT (International): {invoice.Payment.Swift}
-                            Reference: Invoice #{invoice.InvoiceNumber}
-                            """
-                        )
-                        .LineHeight(1.5f);
-                });
-            
-            row.ConstantItem(140)
-                .AlignBottom()
-                .Hyperlink(invoice.Payment.Link)
-                .Background(Colors.Blue.Darken1)
-                .CornerRadius(6)
-                .PaddingVertical(10)
-                .AlignCenter()
-                .Text("PAY NOW")
-                .FontColor(Colors.White)
-                .Bold();
-        });
-}
-
 record Invoice(
     string InvoiceNumber,
     DateOnly IssueDate,
@@ -234,11 +167,8 @@ record Invoice(
     Company Seller,
     Company Customer,
     string? Comments,
-    List<Product> Products,
-    Payment Payment);
+    List<Product> Products);
 
 record Company(string Name, string Street, string CityState, string TaxId);
 
 record Product(string Name, decimal UnitPrice, int Quantity);
-
-record Payment(string Beneficiary, string Bank, string Account, string Routing, string Swift, string Link);

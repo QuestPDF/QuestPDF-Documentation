@@ -7,53 +7,106 @@ import { data } from "./steps.data";
 import { useActiveIndex, usePageKeys, useStepScroll } from "./useCopy";
 import GsHero from "./GsHero.vue";
 import GsSetup from "./GsSetup.vue";
+import GsKeyHint from "./GsKeyHint.vue";
+import GsClosing from "./GsClosing.vue";
 import CodePane from "./CodePane.vue";
 import PagePreview from "./PagePreview.vue";
 
 /* PROTOTYPE 2 "Annotated code": two columns, the whole file wide and frameless, the page beside it. The step's
-   description is a speech bubble under the lines the step added, like a comment in a code review, and it rides
-   along while the code scrolls to them: the eye goes from the text straight to its code, never across columns.
-   Scrolling the page moves through the steps (an invisible track of one block per step, as in option 3); the text
-   of every step stays in the page for search and llms.txt, and is what shows on a narrow screen. */
+   description sits in the code as review comments do on GitHub: one bubble under each place the step changed, a
+   strip on top naming its lines ("Lines 13–18"), the text about those lines only. The bubbles ride along while the
+   code scrolls: the eye goes from the text straight to its code, never across columns. The first bubble carries the
+   step's title, the step count and the buttons. Scrolling the page moves through the steps (an invisible track of
+   one block per step, as in option 3); the text of every step stays in the page for search and llms.txt, and is what
+   shows on a narrow screen. */
 const stepEls = ref<HTMLElement[]>([]);
 const active = useActiveIndex(stepEls, 0.5);
 const step = computed(() => data.steps[active.value]);
 
-/* ↑ / ↓ on the keyboard, and the two buttons in the bubble, move one step */
+/* the lines a bubble is about, as GitHub names them over a review comment; step 1 marks nothing, so its one bubble is
+   about the whole file */
+function linesLabel(note: { from: number; to: number }) {
+  if (step.value.number === 1)
+    return { word: "Whole file", range: "" };
+
+  return note.from === note.to ? { word: "Line", range: String(note.from) } : { word: "Lines", range: `${note.from}–${note.to}` };
+}
+
+/* the chapter the step belongs to, named beside the step count */
+const chapterTitle = computed(() => data.chapters.find(chapter => chapter.id === step.value.chapter)?.title);
+
+/* ↓ and ↑ (the keys and the two buttons in the first bubble) walk through a step's bubbles before moving to the next
+   step, so a bubble below the fold is never skipped; arriving from a later step lands on the last bubble */
+const noteIndex = ref(0);
+
+watch(step, (now, before) => {
+  noteIndex.value = before && now.number < before.number ? now.notes.length - 1 : 0;
+}, { flush: "sync" });
+
+function within(direction: 1 | -1) {
+  const next = noteIndex.value + direction;
+
+  if (next < 0 || next >= step.value.notes.length)
+    return false;
+
+  noteIndex.value = next;
+  return true;
+}
+
+/* a step's number in a bubble: 2a, 2b … when the step has several, 5 when it has one */
+function stepLabel(index: number) {
+  return step.value.notes.length > 1 ? `${step.value.number}${String.fromCharCode(97 + index)}` : String(step.value.number);
+}
+
 const track = ref<HTMLElement>();
-const { current, go } = useStepScroll(stepEls, active, track);
+const { current, step: move } = useStepScroll(stepEls, active, track, 0.5, within);
+
+/* the arrows move to another bubble (or step) on every click, so the button pressed leaves the page: a mouse click
+   never focuses it (mousedown.prevent in the template), else the lost focus lands on the menu's button with a ring;
+   from the keyboard, the focus follows to the same arrow in the bubble now in focus */
+function press(direction: 1 | -1, event: MouseEvent) {
+  const fromKeyboard = (event.currentTarget as HTMLElement | null)?.matches(":focus-visible");
+  move(direction);
+
+  if (fromKeyboard)
+    setTimeout(() => codeColumn.value?.querySelector<HTMLElement>(`.card:not(.quiet) .mini[data-direction="${direction}"]`)?.focus({ preventScroll: true }), 950);
+}
+
+const atStart = computed(() => current.value === 0 && noteIndex.value === 0);
 
 /* ← and → turn the pages of a step with more than one */
 const preview = ref<InstanceType<typeof PagePreview>>();
 usePageKeys(() => [preview.value]);
 
-/* the card is a speech bubble under the step's main change (its biggest block of added lines), as an inline
-   comment in a code review: the code scrolls to that block, opens a gap after its last line (a margin on that line),
-   the bubble sits in the gap with its arrow pointing up at the change, and it rides along while the code scrolls.
-   Nothing of the code is covered. The first step adds nothing marked, so its bubble follows the last line. */
+/* one bubble per note (steps.data.ts: the step's text split by the lines it is about), as inline comments in a code
+   review: the code scrolls to the first note, opens a gap after the last line of each (a margin on that line), each
+   bubble sits in its gap and rides along while the code scrolls. Nothing of the code is covered. */
 const codeColumn = ref<HTMLElement>();
-const card = ref<HTMLElement>();
-const cardTop = ref(0);
-let anchor: HTMLElement | null = null;
+const cards = ref<HTMLElement[]>([]);
+const cardTops = ref<number[]>([]);
+let anchors: HTMLElement[] = [];
 let body: HTMLElement | null = null;
 let frame = 0;
 
-/* the last line of the step's main change (steps.data.ts: its biggest block of added lines, using lines aside); the
-   code scrolls to the block's start, or for a long block to its last lines, so the bubble under it is in view */
-function findAnchor(column: HTMLElement) {
-  const lines = column.querySelectorAll<HTMLElement>(".body .line");
-  return lines[Math.min(step.value.mainChange.to, lines.length) - 1] ?? null;
-}
+/* the bubble the code scrolls to: its block's start, or for a long block its last lines, so the bubble is in view */
+const focusNote = computed(() => step.value.notes[noteIndex.value] ?? step.value.notes[0]);
 
-function openGap() {
+function openGaps() {
   const column = codeColumn.value;
 
-  if (!column || !card.value)
+  if (!column)
     return;
 
-  anchor?.style.removeProperty("margin-bottom");
-  anchor = findAnchor(column);
-  anchor?.style.setProperty("margin-bottom", `${card.value.offsetHeight + 28}px`);
+  anchors.forEach(anchor => anchor.style.removeProperty("margin-bottom"));
+  const lines = column.querySelectorAll<HTMLElement>(".body .line");
+
+  anchors = step.value.notes.map((note, index) => {
+    const anchor = lines[Math.min(note.to, lines.length) - 1];
+    const card = cards.value.find(each => Number(each.dataset.index) === index);
+    anchor?.style.setProperty("margin-bottom", `${(card?.offsetHeight ?? 0) + 28}px`);
+    return anchor;
+  });
+
   place();
 }
 
@@ -61,31 +114,32 @@ function place() {
   frame = 0;
   const column = codeColumn.value;
 
-  if (!column || !anchor)
+  if (!column)
     return;
 
-  cardTop.value = anchor.getBoundingClientRect().bottom - column.getBoundingClientRect().top + 14;
+  const top = column.getBoundingClientRect().top;
+  cardTops.value = anchors.map(anchor => anchor ? anchor.getBoundingClientRect().bottom - top + 14 : -9999);
 }
 
 const schedule = () => frame ||= requestAnimationFrame(place);
 
-/* a new step re-renders the code (the old gap goes with it): open the gap again once the new card is measured */
+/* a new step re-renders the code (the old gaps go with it): open the gaps again once the new cards are measured */
 watch(step, async () => {
-  anchor = null;
+  anchors = [];
   await nextTick();
-  openGap();
+  openGaps();
 }, { flush: "post" });
 
 onMounted(() => {
   body = codeColumn.value?.querySelector(".body") ?? null;
   body?.addEventListener("scroll", schedule, { passive: true });
-  window.addEventListener("resize", openGap);
-  openGap();
+  window.addEventListener("resize", openGaps);
+  openGaps();
 });
 
 onBeforeUnmount(() => {
   body?.removeEventListener("scroll", schedule);
-  window.removeEventListener("resize", openGap);
+  window.removeEventListener("resize", openGaps);
   cancelAnimationFrame(frame);
 });
 
@@ -99,6 +153,8 @@ useDotWings(root);
     <div class="content">
       <GsHero />
 
+      <GsKeyHint pages />
+
       <div ref="track" class="track">
         <!-- one block per step: it drives the stage while scrolling, and is the page's text on a narrow screen -->
         <div class="markers">
@@ -110,19 +166,33 @@ useDotWings(root);
 
         <div class="stage">
           <div ref="codeColumn" class="code-column">
-            <CodePane bare class="code" :html="step.html" :code="step.code" :folds="step.folds" no-fold-toggle :scroll-to="Math.max(step.mainChange.from, step.mainChange.to - 8)" />
+            <CodePane bare class="code" :html="step.fineHtml" :code="step.code" :folds="step.folds" no-fold-toggle :scroll-to="Math.max(focusNote.from, focusNote.to - 8)" />
 
-            <div ref="card" class="card" :style="{ transform: `translateY(${cardTop}px)` }">
-              <div :key="step.id" class="card-body">
-                <!-- where you are, and the way to the next and the previous step, in the bubble's top right corner -->
-                <nav class="bubble-nav" aria-label="Steps">
-                  <span class="count">{{ step.number }} / {{ data.steps.length }}</span>
-                  <button type="button" class="mini" aria-label="Previous step" :disabled="current === 0" @click="go(current - 1)"><Icon class="up" :icon="faChevronDown" /></button>
-                  <button type="button" class="mini" aria-label="Next step" :disabled="current === data.steps.length - 1" @click="go(current + 1)"><Icon :icon="faChevronDown" /></button>
-                </nav>
-                <h3>{{ step.title }}</h3>
-                <p v-html="step.text"></p>
-                <p v-if="step.number === 2" class="milestone">Your first PDF is ready. Next: turn it into a real invoice.</p>
+            <div v-for="(note, index) of step.notes" :key="`${step.id}-${index}`" ref="cards" :data-index="index" class="card" :class="{ quiet: step.notes.length > 1 && index !== noteIndex }" :style="{ transform: `translateY(${cardTops[index] ?? -9999}px)` }">
+              <div class="card-body">
+                <!-- as a review comment on GitHub: on the left only the lines it is about; on the right where you are, in one
+                     place: the step's number (2a, 2b when a step has several bubbles). The bubble in focus also carries the
+                     chapter and the way to the next and the previous bubble or step: the controls follow the focus, one
+                     set on screen at a time. The first bubble carries the step's title -->
+                <header class="card-head">
+                  <span class="lines">{{ linesLabel(note).word }} <span v-if="linesLabel(note).range" class="range">{{ linesLabel(note).range }}</span></span>
+                  <nav class="bubble-nav" aria-label="Steps">
+                    <span class="count"><template v-if="index === noteIndex"><span class="chapter">{{ chapterTitle }}</span> · </template>{{ stepLabel(index) }} / {{ data.steps.length }}</span>
+                    <template v-if="index === noteIndex">
+                    <button type="button" class="mini" data-direction="-1" aria-label="Previous" title="Previous (↑)" :disabled="atStart" @mousedown.prevent @click="press(-1, $event)"><Icon class="up" :icon="faChevronDown" /></button>
+                    <button type="button" class="mini" data-direction="1" aria-label="Next" title="Next (↓)" @mousedown.prevent @click="press(1, $event)"><Icon :icon="faChevronDown" /></button>
+                    </template>
+                  </nav>
+                </header>
+                <div class="card-main">
+                  <h3 v-if="index === 0">{{ step.title }}</h3>
+                  <p v-html="note.text"></p>
+                  <!-- the shape of the reader's own data, folded; opening it makes the bubble taller, so its gap grows -->
+                  <details v-if="note.sample" class="sample" @toggle="openGaps">
+                    <summary>{{ note.sample.title }}</summary>
+                    <pre>{{ note.sample.code }}</pre>
+                  </details>
+                </div>
               </div>
             </div>
           </div>
@@ -132,6 +202,8 @@ useDotWings(root);
           </div>
         </div>
       </div>
+
+      <GsClosing />
 
       <!-- the video and the code first; installing comes after, once the reader has seen what they get -->
       <GsSetup compact class="setup after" />
@@ -143,11 +215,20 @@ useDotWings(root);
 /* the stage and the markers share one grid cell: the markers give the height, the stage sticks inside it */
 .track {
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* as wide as the page, never as wide as the longest line of code */
 }
 
 .markers,
 .stage {
   grid-area: 1 / 1;
+}
+
+
+/* step 1 starts the moment the stage sticks: its marker reaches the middle of the window (where a step becomes the
+   current one) just as the track's top reaches the stage's sticky top. Without it, step 1 lasted one wheel notch,
+   and going back to it scrolled up into the video. */
+.markers {
+  padding-top: calc(50vh - var(--vp-nav-height) - 16px);
 }
 
 .marker {
@@ -221,26 +302,17 @@ html.dark .code :deep(.copy:hover) {
 
 .card-body {
   position: relative;
+  overflow: hidden;
   border: 1px solid color-mix(in srgb, #1976D2 45%, var(--vp-c-divider));
   border-radius: 12px;
-  padding: 14px 18px;
   background-color: var(--vp-c-bg-soft);
   box-shadow: 0 12px 32px -14px rgba(16, 24, 40, 0.3);
   animation: bubble-in 0.3s ease;
 }
 
-/* the arrow, a small square turned on its corner, sharing the bubble's border: it points up at the change */
-.card-body::before {
-  content: "";
-  position: absolute;
-  top: -7px;
-  left: 28px;
-  width: 12px;
-  height: 12px;
-  rotate: 45deg;
-  border-top: 1px solid color-mix(in srgb, #1976D2 45%, var(--vp-c-divider));
-  border-left: 1px solid color-mix(in srgb, #1976D2 45%, var(--vp-c-divider));
-  background-color: var(--vp-c-bg-soft);
+/* of several bubbles, the ones not in focus step back: a neutral border */
+.card.quiet .card-body {
+  border-color: var(--vp-c-divider);
 }
 
 html.dark .card-body {
@@ -248,21 +320,80 @@ html.dark .card-body {
   box-shadow: 0 12px 32px -14px rgba(0, 0, 0, 0.7);
 }
 
-html.dark .card-body::before {
-  border-color: color-mix(in srgb, #64B5F6 40%, var(--vp-c-divider));
+/* the strip on top, as GitHub's "Comment on lines +56 to +61": which lines, then the count and the buttons */
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 41px;  /* as tall with the step buttons as without them */
+  padding: 6px 10px 6px 18px;
+  border-bottom: 1px solid var(--vp-c-divider);
+  background-color: var(--vp-c-bg-alt);
+}
+
+.lines {
+  font-size: 0.75rem;
+  color: var(--vp-c-text-2);
+}
+
+/* the numbers in the green of the added lines they point at */
+.range {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #2E7D32;
+}
+
+html.dark .range {
+  color: #81C784;
+}
+
+.card-main {
+  padding: 12px 18px 14px;
+}
+
+.sample {
+  margin-top: 10px;
+}
+
+.sample summary {
+  width: fit-content;
+  font-size: 0.8125rem;
+  color: var(--vp-c-text-2);
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.sample summary:hover {
+  color: #1976D2;
+}
+
+html.dark .sample summary:hover {
+  color: #64B5F6;
+}
+
+.sample pre {
+  margin: 8px 0 0;
+  max-height: 260px;
+  overflow: auto;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-family: var(--vp-font-family-mono);
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  background-color: var(--vp-c-bg);
 }
 
 .bubble-nav {
-  position: absolute;
-  top: 10px;
-  right: 10px;
   display: flex;
   align-items: center;
   gap: 6px;
 }
 
-.card-body h3 {
-  padding-right: 130px;
+.chapter {
+  font-weight: 500;
+  color: var(--vp-c-text-3);
 }
 
 .count {
@@ -334,12 +465,6 @@ html.dark .mini:hover:not(:disabled) {
   background-color: var(--vp-code-bg);
 }
 
-.milestone {
-  margin-top: 8px !important;
-  font-weight: 600;
-  color: #7E57C2 !important;
-}
-
 /* the step number as a tinted chip, as in option 3 */
 .n {
   flex: none;
@@ -380,6 +505,10 @@ html.dark .n {
     display: none;
   }
 
+  .markers {
+    padding-top: 0;
+  }
+
   .marker {
     height: auto;
     padding: 24px 0;
@@ -390,6 +519,6 @@ html.dark .n {
 
 /* the setup under the tutorial, after the code */
 .setup.after {
-  margin: 120px 0 48px;
+  margin: var(--section-gap, 72px) 0 48px;
 }
 </style>

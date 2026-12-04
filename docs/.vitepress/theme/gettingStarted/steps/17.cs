@@ -67,49 +67,10 @@ void ComposeContent(IContainer container)
     container
         .Column(column =>
         {
-            column.Item().Row(row =>
-            {
-                row.Spacing(50);
-                
-                row.RelativeItem().Element(c =>
-                    ComposeAddress(c, "From", invoice.Seller));
-                    
-                row.RelativeItem().Element(c =>
-                    ComposeAddress(c, "For", invoice.Customer));
-            });
-            
-            column.Item().Height(30);
-            
             column.Item().Element(ComposeTable);
             
             column.Item().PaddingTop(15).Element(ComposeGrandTotal);
-            
-            column.Item()
-                .ShowIf(!string.IsNullOrWhiteSpace(invoice.Comments))
-                .PaddingTop(60)
-                .Element(ComposeComments);
         });
-}
-
-static void ComposeAddress(IContainer container, string title, Company company)
-{
-    container.Column(column =>
-    {
-        column.Item()
-            .PaddingBottom(3)
-            .BorderBottom(1)
-            .PaddingBottom(5)
-            .Text(title)
-            .Bold();
-            
-        column.Item().Text(
-            $"""
-            {company.Name}
-            {company.Street}
-            {company.CityState}
-            Tax ID: {company.TaxId}
-            """);
-    });
 }
 
 void ComposeTable(IContainer container)
@@ -163,21 +124,6 @@ void ComposeGrandTotal(IContainer container)
         .Text($"Grand Total: ${grandTotal:N2}")
         .FontSize(14)
         .SemiBold();
-}
-
-void ComposeComments(IContainer container)
-{
-    container
-        .Border(0.5f)
-        .Background(Colors.Grey.Lighten3)
-        .CornerRadius(10)
-        .Padding(15)
-        .Column(column =>
-        {
-            column.Spacing(5);
-            column.Item().Text("Comments").Bold();
-            column.Item().Text(invoice.Comments);
-        });
 }
 
 record Invoice(

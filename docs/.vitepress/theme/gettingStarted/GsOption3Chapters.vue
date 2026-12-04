@@ -5,6 +5,8 @@ import { data } from "./steps.data";
 import { useActiveIndex, usePageKeys, useStepScroll } from "./useCopy";
 import GsHero from "./GsHero.vue";
 import GsSetup from "./GsSetup.vue";
+import GsClosing from "./GsClosing.vue";
+import GsKeyHint from "./GsKeyHint.vue";
 import CodePane from "./CodePane.vue";
 import PagePreview from "./PagePreview.vue";
 
@@ -37,6 +39,8 @@ useDotWings(root);
     <div class="content">
       <GsHero />
 
+      <GsKeyHint pages />
+
       <div ref="track" class="split">
         <div class="steps">
           <section v-for="chapter of data.chapters" :id="chapter.id" :key="chapter.id" class="chapter">
@@ -60,6 +64,8 @@ useDotWings(root);
           <PagePreview ref="preview" fit edge :pages="step.pages" :focus="step.focusPage" :marks="step.marks" />
         </div>
       </div>
+
+      <GsClosing />
 
       <!-- the video and the code first; installing comes after, once the reader has seen what they get -->
       <GsSetup class="setup after" />
@@ -178,6 +184,6 @@ useDotWings(root);
 <style scoped>
 /* the setup under the tutorial, after the code */
 .setup.after {
-  margin: 120px 0 48px;
+  margin: var(--section-gap, 72px) 0 48px; /* under the closing line's dots, as far as the hero's dots are from step 1 */
 }
 </style>

@@ -4,8 +4,9 @@ import Icon from "../Icon.vue";
 import { useCopy } from "./useCopy";
 
 /* PROTOTYPE: one line between the video and the tutorial: the only thing step 1 needs, and a way down to the full
-   setup (a new project, the Companion App, hot reload), which stands under the tutorial. A reader who is only
-   looking reads past it; one who follows along has the package before the first step. */
+   setup (a new project, the Companion App, hot reload), which stands under the tutorial: a ringed blue button,
+   "Full setup ↓". A reader who is only looking reads past it; one who follows along has the package before the
+   first step. */
 const command = "dotnet add package QuestPDF";
 const { copied, copy } = useCopy();
 </script>
@@ -17,7 +18,7 @@ const { copied, copy } = useCopy();
       <code>{{ command }}</code>
       <Icon :icon="copied === command ? faCheck : faCopy" />
     </button>
-    <a class="more" href="#setup">New project and the Companion App ↓</a>
+    <a class="more" href="#setup">Full setup <span aria-hidden="true">↓</span></a>
   </div>
 </template>
 
@@ -65,13 +66,30 @@ html.dark .command:hover {
   color: #43A047;
 }
 
+/* the way down to the full setup: a delicate blue ring that fills lightly on hover */
 .more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #1976D2;
+  border-radius: 10px;
+  padding: 8px 16px;
   font-weight: 600;
-  color: var(--vp-c-brand-1);
+  color: #1976D2;
   text-decoration: none;
+  transition: background-color 0.2s;
 }
 
 .more:hover {
-  text-decoration: underline;
+  background-color: color-mix(in srgb, #1976D2 10%, transparent);
+}
+
+html.dark .more {
+  border-color: #64B5F6;
+  color: #64B5F6;
+}
+
+html.dark .more:hover {
+  background-color: color-mix(in srgb, #64B5F6 12%, transparent);
 }
 </style>

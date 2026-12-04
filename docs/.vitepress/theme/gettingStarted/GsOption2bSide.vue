@@ -5,6 +5,8 @@ import { data } from "./steps.data";
 import { useActiveIndex, usePageKeys, useStepScroll } from "./useCopy";
 import GsHero from "./GsHero.vue";
 import GsSetup from "./GsSetup.vue";
+import GsClosing from "./GsClosing.vue";
+import GsKeyHint from "./GsKeyHint.vue";
 import CodePane from "./CodePane.vue";
 import PagePreview from "./PagePreview.vue";
 
@@ -34,6 +36,8 @@ useDotWings(root);
   <div ref="root" class="custom-page gs-page gs2b texture-dots">
     <div class="content">
       <GsHero />
+
+      <GsKeyHint pages />
 
       <div ref="track" class="track">
         <!-- one block per step: it drives the stage while scrolling, and is the page's text on a narrow screen -->
@@ -66,6 +70,8 @@ useDotWings(root);
         </div>
       </div>
 
+      <GsClosing />
+
       <!-- the video and the code first; installing comes after, once the reader has seen what they get -->
       <GsSetup compact class="setup after" />
     </div>
@@ -80,11 +86,18 @@ useDotWings(root);
 /* the stage and the markers share one grid cell: the markers give the height, the stage sticks inside it */
 .track {
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* as wide as the page, never as wide as the longest line of code */
 }
 
 .markers,
 .stage {
   grid-area: 1 / 1;
+}
+
+/* step 1 starts with the stage settled at the top: the first marker reaches the band only once the stage sticks,
+   so ↑ back to step 1 never scrolls up into the video */
+.markers {
+  padding-top: calc(50vh - var(--vp-nav-height) - 16px);
 }
 
 .marker {
@@ -211,6 +224,10 @@ html.dark .n {
 
 /* narrow screens: no stage, the markers are the page */
 @media (max-width: 959px) {
+  .markers {
+    padding-top: 0;
+  }
+
   .stage {
     display: none;
   }
@@ -227,6 +244,6 @@ html.dark .n {
 <style scoped>
 /* the setup under the tutorial, after the code */
 .setup.after {
-  margin: 120px 0 48px;
+  margin: var(--section-gap, 72px) 0 48px; /* under the closing line's dots, as far as the hero's dots are from step 1 */
 }
 </style>

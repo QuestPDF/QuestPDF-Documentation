@@ -64,52 +64,7 @@ void ComposeHeader(IContainer container)
 
 void ComposeContent(IContainer container)
 {
-    container
-        .Column(column =>
-        {
-            column.Item().Row(row =>
-            {
-                row.Spacing(50);
-                
-                row.RelativeItem().Element(c =>
-                    ComposeAddress(c, "From", invoice.Seller));
-                    
-                row.RelativeItem().Element(c =>
-                    ComposeAddress(c, "For", invoice.Customer));
-            });
-            
-            column.Item().Height(30);
-            
-            column.Item().Element(ComposeTable);
-            
-            column.Item().PaddingTop(15).Element(ComposeGrandTotal);
-            
-            column.Item()
-                .ShowIf(!string.IsNullOrWhiteSpace(invoice.Comments))
-                .PaddingTop(60)
-                .Element(ComposeComments);
-        });
-}
-
-static void ComposeAddress(IContainer container, string title, Company company)
-{
-    container.Column(column =>
-    {
-        column.Item()
-            .PaddingBottom(3)
-            .BorderBottom(1)
-            .PaddingBottom(5)
-            .Text(title)
-            .Bold();
-            
-        column.Item().Text(
-            $"""
-            {company.Name}
-            {company.Street}
-            {company.CityState}
-            Tax ID: {company.TaxId}
-            """);
-    });
+    container.Element(ComposeTable);
 }
 
 void ComposeTable(IContainer container)
@@ -152,32 +107,6 @@ void ComposeTable(IContainer container)
                 => container.BorderBottom(1).BorderColor(Colors.Grey.Lighten2).PaddingVertical(5);
         }
     });
-}
-
-void ComposeGrandTotal(IContainer container)
-{
-    var grandTotal = invoice.Products.Sum(p => p.UnitPrice * p.Quantity);
-    
-    container
-        .AlignRight()
-        .Text($"Grand Total: ${grandTotal:N2}")
-        .FontSize(14)
-        .SemiBold();
-}
-
-void ComposeComments(IContainer container)
-{
-    container
-        .Border(0.5f)
-        .Padding(15)
-        .Background(Colors.Grey.Lighten3)
-        .CornerRadius(10)
-        .Column(column =>
-        {
-            column.Spacing(5);
-            column.Item().Text("Comments").Bold();
-            column.Item().Text(invoice.Comments);
-        });
 }
 
 record Invoice(
