@@ -1,0 +1,185 @@
+/* PROTOTYPE (2b–2g): the bubble in focus, as the homepage's CTA card (HomePageCtaCard.vue): its turning 2px ring of
+   three bright arcs (held back a little: 0.6 against 0.75), a soft blue halo, and
+   on the dark theme a faint glow from the top-left. Quiet bubbles (not in focus, or a step's landing stop) keep the
+   plain border. Global, not scoped, so one file serves every variant; loaded by each variant's component. */
+
+/* the homepage CTA card's colours (HomePageCtaCard.vue defaults) */
+.gs2b .card .card-body {
+  /* the 2px where the ring turns, in the grey of the bar's empty track, on every bubble: the border and, over the 1px
+     padding, an inset line; lit, the ring covers it */
+  --gs-band: inset 0 0 0 1px var(--vp-c-divider);
+  border-color: var(--vp-c-divider);
+  box-shadow: var(--gs-band), 0 12px 32px -14px rgba(16, 24, 40, 0.3);
+  isolation: isolate; /* the glow (z-index −1) paints over the bubble's background but under its text */
+  /* the 2px under the ring: the bubble's own 1px grey border and 1px of air, so the strip's background and the bar's
+     line end just inside the ring and never show through it; on every bubble, so lighting one moves nothing */
+  padding: 1px;
+}
+
+/* the colours on the wrapper, for the ring on it and the bubble in it */
+.gs2b .card {
+  --gs-accent: #0094F9;
+  --gs-accent-2: #2979FF;
+  --gs-peak: #0094F9;
+}
+
+html.dark .gs2b .card {
+  --gs-peak: color-mix(in srgb, #0094F9 80%, #FFF);
+}
+
+/* the ring turns, as on the homepage: a registered angle, so the conic gradient can be animated */
+@property --gs-ring-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes gs-ring-spin {
+  to {
+    --gs-ring-angle: 360deg;
+  }
+}
+
+/* the ring and the glow exist on every bubble, hidden, so focus fades them in and out */
+/* the ring sits on the bubble's wrapper (.card, exactly the bubble's size), not in the bubble, whose overflow: hidden
+   would cut off its outer pixel: so it covers exactly the 2px grey band, border and padding */
+.gs2b .card::after,
+.gs2b .card .card-body::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.gs2b .card::after {
+  z-index: 3;
+  border-radius: 12px;
+  padding: 2px;
+  --ring-base: color-mix(in srgb, var(--gs-accent) 22%, transparent);
+  /* the homepage's ring: three bright arcs, 120° apart, turning once in 12 s */
+  background: conic-gradient(
+      from var(--gs-ring-angle),
+      var(--ring-base) 0deg,
+      var(--gs-accent-2) 24deg,
+      var(--gs-peak) 40deg,
+      var(--ring-base) 72deg,
+      var(--ring-base) 120deg,
+      var(--gs-accent-2) 144deg,
+      var(--gs-peak) 160deg,
+      var(--ring-base) 192deg,
+      var(--ring-base) 240deg,
+      var(--gs-accent-2) 264deg,
+      var(--gs-peak) 280deg,
+      var(--ring-base) 312deg,
+      var(--ring-base) 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+.gs2b .card .card-body::before {
+  z-index: -1;
+  display: none;
+  background-image:
+      radial-gradient(ellipse 70% 90% at 18% 0%, color-mix(in srgb, var(--gs-accent) 8%, transparent), transparent),
+      radial-gradient(ellipse 40% 50% at 18% 0%, color-mix(in srgb, var(--gs-accent-2) 4%, transparent), transparent);
+}
+
+html.dark .gs2b .card .card-body::before {
+  display: block;
+}
+
+/* in focus: 2d marks it `.lit`; the others light every bubble that is not quiet */
+.gs2b:not(.gs2d) .card:not(.quiet) > .card-body,
+.gs2d .card.lit > .card-body {
+  border-color: var(--vp-c-divider); /* the grey border stays under the ring, as on the homepage */
+  box-shadow:
+      var(--gs-band),
+      0 1px 2px rgba(16, 24, 40, 0.04),
+      0 13px 27px -5px color-mix(in srgb, var(--gs-accent) 10%, transparent),
+      0 8px 16px -8px color-mix(in srgb, var(--gs-accent) 14%, transparent);
+}
+
+html.dark .gs2b:not(.gs2d) .card:not(.quiet) > .card-body,
+html.dark .gs2d .card.lit > .card-body {
+  box-shadow: var(--gs-band), 0 0 40px -18px color-mix(in srgb, var(--gs-accent) 32%, transparent);
+}
+
+.gs2b:not(.gs2d) .card:not(.quiet) > .card-body::before,
+.gs2d .card.lit > .card-body::before {
+  opacity: 1;
+}
+
+/* the ring a little held back, as the homepage's (0.75) */
+.gs2b:not(.gs2d) .card:not(.quiet)::after,
+.gs2d .card.lit::after {
+  opacity: 0.6;
+  animation: gs-ring-spin 12s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gs2b .card::after {
+    animation: none !important;
+  }
+}
+
+/* the progress bar: kept clear of the turning ring (2px in from the sides); deep blue along its length, lighter only
+   at its tip, as YouTube's. The bar grows by scaleX(--to), which would stretch a gradient too, so the tip's stop is
+   divided by the same scale: the tip stays `--tip` wide on screen whatever the bar's length */
+/* the track runs from band to band; the bar fades in from nothing at its start, so no two-coloured square where it
+   meets the ring */
+.gs2b .card .card-body .progress {
+  margin-inline: 0;
+}
+
+.gs2b:not(.gs2d) .card:not(.quiet) .card-body .progress span,
+.gs2d .card.lit .card-body .progress span {
+  --tip: 48px;
+  --lead: 40px;   /* from the ring's own dim blue at the left edge into the bar's colour: the bar grows out of the ring */
+  --bar: color-mix(in srgb, #1565C0 80%, transparent);
+  --bar-tip: #42A5F5;
+  --bar-lead: transparent;   /* the bar fades in from nothing at its start: no edge next to the ring */
+  background: linear-gradient(to right,
+      var(--bar-lead),
+      var(--bar) min(calc(var(--lead) / max(var(--to), 0.02)), 50%),
+      var(--bar) calc(100% - var(--tip) / max(var(--to), 0.02)),
+      var(--bar-tip));
+}
+
+html.dark .gs2b:not(.gs2d) .card:not(.quiet) .card-body .progress span,
+html.dark .gs2d .card.lit .card-body .progress span {
+  --bar: color-mix(in srgb, #1976D2 75%, transparent);
+  --bar-tip: #90CAF9;
+}
+
+/* a quiet bubble's bar: the same gradient with the colour taken out (fading in from nothing, a lighter tip), so
+   lighting the bubble just gives the colour back */
+.gs2b:not(.gs2d) .card.quiet .card-body .progress span,
+.gs2d .card:not(.lit) .card-body .progress span {
+  --tip: 48px;
+  --lead: 40px;
+  --bar: color-mix(in srgb, var(--vp-c-text-3) 70%, transparent);
+  --bar-tip: var(--vp-c-text-2);
+  background: linear-gradient(to right,
+      transparent,
+      var(--bar) min(calc(var(--lead) / max(var(--to), 0.02)), 50%),
+      var(--bar) calc(100% - var(--tip) / max(var(--to), 0.02)),
+      var(--bar-tip));
+}
+
+
+/* dark theme: no drop shadow (on the dark code it read as a darker smudge under each bubble); the border and, lit,
+   the blue halo set the bubble off */
+html.dark .gs2b .card .card-body {
+  box-shadow: var(--gs-band);
+}
+
+/* the strip's background has square corners: in the bubble's rounded corners it covered the grey band (and the ring's
+   inner edge). Rounded to the band's inner curve (12px outside − 2px of band), it ends where the band begins */
+.gs2b .card .card-body .card-head {
+  border-radius: 10px 10px 0 0;
+}

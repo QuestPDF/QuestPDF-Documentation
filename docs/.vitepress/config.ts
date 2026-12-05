@@ -76,6 +76,8 @@ export default defineConfig<ThemeConfig>({
 
     head: [
         ['link', { rel: 'icon', href: '/favicon.png', type: 'image/png', sizes: '64x64' }],
+        // PROTOTYPE (Getting started merge): the visitor's folded/open menu choice, applied before the first paint (theme/SidebarRail.vue)
+        ['script', {}, `try{var s=localStorage.getItem('questpdf-sidebar');if(s==='rail'||s==='docked')document.documentElement.dataset.sidebar=s}catch(e){}`],
         ...getPlausibleScript(),
         ['meta', { name: "title", content: "C# PDF Generation Library | QuestPDF for .NET" }],
         ['meta', { name: "description", content: "Generate and edit PDF documents in your C# applications using the QuestPDF library and its C# Fluent API. Build invoices, reports and data exports with ease." }],
@@ -122,6 +124,21 @@ export default defineConfig<ThemeConfig>({
                     { text: 'License configuration', link: '/license/configuration' },
                     { text: 'ASP.NET integration', link: '/examples/aspnet-integration' },
                     { text: 'Companion app', link: '/companion' },
+                ]
+            },
+            {
+                /* PROTOTYPE: Getting started merge options, remove before merging */
+                text: 'Getting started prototypes',
+                icon: faRocketLaunch,
+                collapsed: false,
+                items: [
+                    { text: '2 Annotated code', link: '/getting-started/option-2' },
+                    { text: '2b Chapter strip', link: '/getting-started/option-2b' },
+                    { text: '2c Code locked', link: '/getting-started/option-2c' },
+                    { text: '2d Camera on a rope', link: '/getting-started/option-2d' },
+                    { text: '2e Fit the stage', link: '/getting-started/option-2e' },
+                    { text: '2f 2e + full code', link: '/getting-started/option-2f' },
+                    { text: '2g 2f, camera, no snap', link: '/getting-started/option-2g' },
                 ]
             },
             {
