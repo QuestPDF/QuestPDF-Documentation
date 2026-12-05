@@ -535,11 +535,11 @@ html.dark .edge-glow {
   transition-duration: 0.12s;
 }
 
-/* the copy button on the code itself, clear of the scrollbar */
+/* the copy button on the code itself, centred between the bubbles' ring and the scrollbar */
 .code :deep(.bar) {
   position: absolute;
   top: 36px;
-  right: 24px;
+  right: 13px;
   z-index: 2;
   padding: 0;
 }
