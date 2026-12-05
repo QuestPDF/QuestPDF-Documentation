@@ -125,6 +125,9 @@ let focusSetByCode = false;
 function glide() {
   gliding = true;
   clearTimeout(glideTimer);
+  cancelAnimationFrame(codeFrame);
+  codeFrame = 0;
+  codeGoal = null;
   glideTimer = setTimeout(() => gliding = false, 1000);
 }
 
@@ -137,6 +140,7 @@ watch(active, async (now, before) => {
   }
 
   focusSetByCode = false;
+  codeGoal = null;
   glide();
   codeLine.value = 0;   /* a change for CodePane even when the line is the same as before */
   await nextTick();
@@ -179,6 +183,11 @@ function focusFromCode() {
     }
   });
 
+  /* at the code's bottom, read down to it: the step's last bubble, even when it never reaches the middle (a short
+     file: 2b stays below the middle, 2a nearer to it) */
+  if (body && codeDirection > 0 && body.scrollTop + body.clientHeight >= body.scrollHeight - 1)
+    best = step.value.notes.length - 1;
+
   if (best === noteIndex.value && !landing.value)
     return;
 
@@ -215,32 +224,73 @@ function quietFromCode() {
 const glow = ref<0 | 1 | -1>(0);
 let glowTimer: ReturnType<typeof setTimeout> | undefined;
 
+/* the code's own smooth scrolling: the notches add up to one goal and the code eases towards it frame by frame. The
+   browser's smooth scrollBy restarted its animation on every notch, losing part of each one and stuttering */
+let codeGoal: number | null = null;
+let codeFrame = 0;
+
+function scrollCode(pixels: number) {
+  if (!body)
+    return;
+
+  const max = body.scrollHeight - body.clientHeight;
+  codeGoal = Math.min(max, Math.max(0, (codeGoal ?? body.scrollTop) + pixels));
+  codeFrame ||= requestAnimationFrame(stepCode);
+}
+
+function stepCode() {
+  codeFrame = 0;
+
+  if (!body || codeGoal === null)
+    return;
+
+  const before = body.scrollTop;
+  const gap = codeGoal - before;
+
+  /* at least a whole pixel a frame: the browser rounds scrollTop, so the last fractions of the ease were lost and the
+     code stopped a few pixels short of its goal (never at its end: no glow, the last bubble never lit) */
+  if (Math.abs(gap) <= 1) {
+    body.scrollTop = codeGoal;
+    codeGoal = null;
+    return;
+  }
+
+  body.scrollTop = before + Math.sign(gap) * Math.max(1, Math.round(Math.abs(gap) * 0.22));
+
+  /* the code cannot move further (its end, or a size change): stop here */
+  if (body.scrollTop === before) {
+    codeGoal = null;
+    return;
+  }
+
+  codeFrame = requestAnimationFrame(stepCode);
+}
+
 function onCodeWheel(event: WheelEvent) {
   if (!body || event.ctrlKey || event.deltaY === 0)
     return;
 
   const pixels = event.deltaMode === 1 ? event.deltaY * 40 : event.deltaMode === 2 ? event.deltaY * body.clientHeight : event.deltaY;
 
-  if (!body.contains(event.target as Node)) {
-    event.preventDefault();
-    body.scrollBy({ top: pixels });
-  }
-
   const direction = pixels > 0 ? 1 : -1;
   const atEnd = direction > 0 ? body.scrollTop + body.clientHeight >= body.scrollHeight - 1 : body.scrollTop <= 0;
 
-  if (!atEnd)
-    return;
-
-  /* at the end the browser hands the wheel on to the page despite overscroll-behavior (it does when the code cannot
-     move that way at all, a short file say), and the page snapped to the next step while the glow lit: the code's
-     end stops the wheel here */
+  /* the code is scrolled here, never by the browser: a browser scroll latches the wheel to the code for the rest of
+     the gesture, so a notch given just after moving onto the strip beside it still scrolled the code while the page
+     moved too. A notch glides, a touchpad's small steps follow at once */
   event.preventDefault();
+
+  if (!atEnd) {
+    scrollCode(pixels);
+    return;
+  }
+
+  /* at the end: the code stays, the page stays (the wheel never reaches it from here), the glow lights */
   glow.value = direction;
 
-  /* pushing on at the code's end, down: the code cannot move, but the reader has read the step: its single bubble
+  /* pushing on at the code's end, down: the code cannot move, but the reader has read the step: its last bubble
      lights (codeDirection says down) */
-  if (direction > 0 && landing.value && step.value.notes.length === 1) {
+  if (direction > 0) {
     codeDirection = 1;
     focusFromCode();
   }
@@ -270,6 +320,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   body?.removeEventListener("scroll", onCodeScroll);
   clearTimeout(glideTimer);
+  cancelAnimationFrame(codeFrame);
   codeColumn.value?.removeEventListener("wheel", onCodeWheel);
   clearTimeout(glowTimer);
   window.removeEventListener("resize", openGaps);
@@ -685,15 +736,16 @@ html.dark .n {
   aspect-ratio: 210 / 297;
   max-width: 42%;
   margin-top: 24px;
-  filter: drop-shadow(0 24px 40px rgba(0, 0, 0, 0.35));
 }
 
 .paper :deep(.page-preview) {
   height: 100%;
 }
 
+/* the page's shadow falls below it, not to its sides: a drop-shadow spread 40px sideways and darkened the strip
+   between the code and the page into a second background colour */
 .paper :deep(.sheet) {
-  box-shadow: none;
+  box-shadow: 0 30px 44px -24px rgba(0, 0, 0, 0.55);
 }
 
 /* narrow screens: no stage, the markers are the page */
