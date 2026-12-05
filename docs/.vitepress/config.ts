@@ -132,15 +132,13 @@ export default defineConfig<ThemeConfig>({
                 icon: faRocketLaunch,
                 collapsed: false,
                 items: [
-                    { text: '1 Timeline', link: '/getting-started/option-1' },
                     { text: '2 Annotated code', link: '/getting-started/option-2' },
-                    { text: '3 Code and page', link: '/getting-started/option-3' },
-                    { text: '3b Code and page, step buttons', link: '/getting-started/option-3b' },
-                    { text: '4 Checkpoint player', link: '/getting-started/option-4' },
-                    { text: '5 Chapters', link: '/getting-started/option-5' },
-                    { text: '6 Document first', link: '/getting-started/option-6' },
-                    { text: '7 Commit log', link: '/getting-started/option-7' },
-                    { text: '8 Rows', link: '/getting-started/option-8' },
+                    { text: '2b Chapter strip', link: '/getting-started/option-2b' },
+                    { text: '2c Code locked', link: '/getting-started/option-2c' },
+                    { text: '2d Camera on a rope', link: '/getting-started/option-2d' },
+                    { text: '2e Fit the stage', link: '/getting-started/option-2e' },
+                    { text: '2f 2e + full code', link: '/getting-started/option-2f' },
+                    { text: '2g 2f, camera, no snap', link: '/getting-started/option-2g' },
                 ]
             },
             {

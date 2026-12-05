@@ -83,7 +83,7 @@ function takeKey(event: KeyboardEvent) {
     focused.blur();
 }
 
-/* step by step through a scroll-driven track (options 2, 3, 3b, 5, 6): `go` scrolls the window so a step's marker
+/* step by step through a scroll-driven track (option 2 and its variants): `go` scrolls the window so a step's marker
    crosses the band that picks the active step; a second press during the scroll counts from the step already on its
    way. ↑ and ↓ do the same while the track fills the middle of the window. ↓ after the last step goes on to the
    closing line under the tutorial (GsClosing, found by its class), ↑ from there comes back to the last step; ↑ on
@@ -116,6 +116,7 @@ export function useStepScroll(elements: Ref<HTMLElement[]>, active: Ref<number>,
     const next = current.value + direction;
 
     if (next >= elements.value.length && closing()) {
+      holdSnap();
       closing()!.scrollIntoView({ block: "center", behavior: "smooth" });
       return true;
     }
@@ -144,6 +145,7 @@ export function useStepScroll(elements: Ref<HTMLElement[]>, active: Ref<number>,
 
     if (event.key === "ArrowUp" && box.bottom < window.innerHeight * band && end && end.top < window.innerHeight && end.bottom > 0) {
       takeKey(event);
+      holdSnap();
       go(elements.value.length - 1);
       return;
     }
@@ -204,56 +206,58 @@ export function usePageKeys(previews: () => (Turnable | null | undefined)[]) {
   onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
 }
 
-/* ↑ and ↓ on a long page of steps (no sticky stage): the next step's top, or the previous one's, comes to just
-   under the navbar. They act only while the steps are on screen; ↓ past the last goes on to the closing line
-   (GsClosing), ↑ before the first scrolls the page as usual. `elements` gives the steps' blocks in order. */
-export function useStepJumps(elements: () => HTMLElement[]) {
-  function onKey(event: KeyboardEvent) {
-    if (event.key !== "ArrowDown" && event.key !== "ArrowUp" || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
-      return;
+/* scroll snap on a scroll-driven track (option 2b on): the browser itself brings each stop (a step's bubble, one
+   marker each) to the line where it becomes current, so a notched wheel moves one stop per notch and a smooth wheel
+   or a touchpad glides and settles on a stop. The window snaps (scroll-snap-type on <html>) only while the track is
+   between its first and its last stop; elsewhere (the video above, the setup below) the page scrolls as usual. Two
+   stops just outside (`.snap-exit`, in the page) are the way out: from step 1 up, from step 22 down; landing on one
+   turns the snapping off. The stops carry scroll-snap-align and scroll-margin in the page's CSS. */
+let snapHeldUntil = 0;
 
-    if ((event.target as HTMLElement | null)?.closest("input, textarea, select, [contenteditable]"))
-      return;
+/* a scroll to somewhere else than a stop (the closing line under the track) would end on the nearest stop: the
+   snapping waits a moment */
+export function holdSnap(ms = 1200) {
+  snapHeldUntil = performance.now() + ms;
+  document.documentElement.style.removeProperty("scroll-snap-type");
+}
 
-    const blocks = elements();
+export function useScrollSnap(stops: Ref<HTMLElement[]>, band = 0.5) {
+  let frame = 0;
+  let timer: ReturnType<typeof setTimeout> | undefined;
 
-    if (!blocks.length)
-      return;
+  const update = () => {
+    frame = 0;
+    const root = document.documentElement;
+    const tops = stops.value.map(each => each.getBoundingClientRect().top);
+    const line = window.innerHeight * band;
+    const held = performance.now() < snapHeldUntil;
+    const on = !held && window.innerWidth >= 960 && tops.length > 0 && Math.min(...tops) <= line + 6 && Math.max(...tops) >= line - 6;
 
-    const offset = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--vp-nav-height")) || 64) + 24;
-    const tops = blocks.map(block => block.getBoundingClientRect().top);
+    if (on)
+      root.style.setProperty("scroll-snap-type", "y mandatory");
+    else
+      root.style.removeProperty("scroll-snap-type");
 
-    /* ↑ from the closing line under the tutorial comes back to the last step, even with more between them */
-    const closing = document.querySelector<HTMLElement>(".gs-closing");
-    const end = closing?.getBoundingClientRect();
-
-    if (event.key === "ArrowUp" && end && end.top < window.innerHeight && end.bottom > 0 && tops[tops.length - 1] < offset - 4) {
-      takeKey(event);
-      window.scrollTo({ top: tops[tops.length - 1] + window.scrollY - offset, behavior: "smooth" });
-      return;
+    /* after a hold, look again once it is over, even without scrolling */
+    if (held) {
+      clearTimeout(timer);
+      timer = setTimeout(update, snapHeldUntil - performance.now() + 20);
     }
+  };
 
-    if (tops[0] > window.innerHeight || blocks[blocks.length - 1].getBoundingClientRect().bottom < offset)
-      return;
+  const schedule = () => frame ||= requestAnimationFrame(update);
 
-    const index = event.key === "ArrowDown"
-      ? tops.findIndex(top => top > offset + 4)
-      : tops.reduce((last, top, i) => top < offset - 4 ? i : last, -1);
+  onMounted(() => {
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    update();
+  });
 
-    /* ↓ past the last step: on to the closing line under the tutorial (GsClosing), when it is still below */
-    if (index < 0 && event.key === "ArrowDown" && closing && closing.getBoundingClientRect().top > window.innerHeight / 2) {
-      takeKey(event);
-      closing.scrollIntoView({ block: "center", behavior: "smooth" });
-      return;
-    }
-
-    if (index < 0)
-      return;
-
-    takeKey(event);
-    window.scrollTo({ top: tops[index] + window.scrollY - offset, behavior: "smooth" });
-  }
-
-  onMounted(() => window.addEventListener("keydown", onKey));
-  onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
+  onBeforeUnmount(() => {
+    window.removeEventListener("scroll", schedule);
+    window.removeEventListener("resize", schedule);
+    cancelAnimationFrame(frame);
+    clearTimeout(timer);
+    document.documentElement.style.removeProperty("scroll-snap-type");
+  });
 }

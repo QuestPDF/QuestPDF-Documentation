@@ -2,13 +2,13 @@
 layout: page
 aside: false
 pageClass: sidebar-collapsed sidebar-floating
-title: "Getting started: 8 Rows"
+title: "Getting started: 2f Full code, fit stops"
 ---
 
 <!-- PROTOTYPE: merging Quick start and the invoice tutorial. Remove before merging. -->
 
 <script setup>
-import GsOption7Rows from '../.vitepress/theme/gettingStarted/GsOption7Rows.vue';
+import GsOption2f from '../.vitepress/theme/gettingStarted/GsOption2f.vue';
 </script>
 
-<GsOption7Rows />
+<GsOption2f />

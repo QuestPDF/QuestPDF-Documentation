@@ -2,13 +2,13 @@
 layout: page
 aside: false
 pageClass: sidebar-collapsed sidebar-floating
-title: "Getting started: 5 Chapters"
+title: "Getting started: 2d Camera on a rope"
 ---
 
 <!-- PROTOTYPE: merging Quick start and the invoice tutorial. Remove before merging. -->
 
 <script setup>
-import GsOption3Chapters from '../.vitepress/theme/gettingStarted/GsOption3Chapters.vue';
+import GsOption2d from '../.vitepress/theme/gettingStarted/GsOption2d.vue';
 </script>
 
-<GsOption3Chapters />
+<GsOption2d />
