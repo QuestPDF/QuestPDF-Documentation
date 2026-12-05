@@ -742,10 +742,23 @@ html.dark .n {
   height: 100%;
 }
 
+/* dark theme: the white page dimmed to the docs' example images (opacity 0.75 on the dark background,
+   VitepressAdjustments.css), as brightness so the shadow and background do not show through it */
+html.dark .paper :deep(.page-preview) {
+  filter: brightness(0.78);
+}
+
 /* the page's shadow falls below it, not to its sides: a drop-shadow spread 40px sideways and darkened the strip
    between the code and the page into a second background colour */
 .paper :deep(.sheet) {
   box-shadow: 0 30px 44px -24px rgba(0, 0, 0, 0.55);
+}
+
+/* EXPERIMENT (dark theme): the light theme's shadow as a negative, a faint cool glow, more of it below the page */
+html.dark .paper :deep(.sheet) {
+  box-shadow:
+      0 0 36px -6px rgba(200, 220, 255, 0.07),
+      0 30px 48px -22px rgba(200, 220, 255, 0.12);
 }
 
 /* narrow screens: no stage, the markers are the page */

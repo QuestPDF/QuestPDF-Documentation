@@ -106,7 +106,7 @@ html.dark .gs2b .card .card-body::before {
 
 html.dark .gs2b:not(.gs2d) .card:not(.quiet) > .card-body,
 html.dark .gs2d .card.lit > .card-body {
-  box-shadow: var(--gs-band), 0 12px 32px -14px rgba(0, 0, 0, 0.7), 0 0 40px -18px color-mix(in srgb, var(--gs-accent) 32%, transparent);
+  box-shadow: var(--gs-band), 0 0 40px -18px color-mix(in srgb, var(--gs-accent) 32%, transparent);
 }
 
 .gs2b:not(.gs2d) .card:not(.quiet) > .card-body::before,
@@ -172,8 +172,10 @@ html.dark .gs2d .card.lit .card-body .progress span {
 }
 
 
+/* dark theme: no drop shadow (on the dark code it read as a darker smudge under each bubble); the border and, lit,
+   the blue halo set the bubble off */
 html.dark .gs2b .card .card-body {
-  box-shadow: var(--gs-band), 0 12px 32px -14px rgba(0, 0, 0, 0.7);
+  box-shadow: var(--gs-band);
 }
 
 /* the strip's background has square corners: in the bubble's rounded corners it covered the grey band (and the ring's
