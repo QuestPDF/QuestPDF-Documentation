@@ -1,8 +1,7 @@
 import { defineLoader } from "vitepress";
 import { codeToHtml, codeToTokens, stringifyTokenStyle } from "shiki";
 
-/* The Usage section's code, highlighted during the build in the themes of the documentation's code blocks.
-   Facts from docs/companion/usage.md. */
+/* The Usage section's code, highlighted during the build in the themes of the documentation's code blocks. */
 
 export interface Snippet {
   text: string;

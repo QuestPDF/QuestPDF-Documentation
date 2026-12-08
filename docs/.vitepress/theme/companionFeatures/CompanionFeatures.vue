@@ -22,7 +22,8 @@ useDotWings(page);
         <p class="sub-header">Make a change, see the result. Hot-reload keeps the preview in sync, so every tweak is quick and effortless.</p>
       </header>
 
-      <HomePageCompanionVideo class="film" />
+      <!-- docs/companion.md preloads the screenshot with this same width -->
+      <HomePageCompanionVideo class="film" frame-width="(min-width: 1184px) 1120px, (min-width: 768px) calc(100vw - 64px), calc(100vw - 48px)" />
 
       <CompanionDownload class="download" primary align="center" />
       <ul class="download-facts">

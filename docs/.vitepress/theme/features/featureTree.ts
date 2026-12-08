@@ -301,7 +301,7 @@ export const featureTree: FeatureArea[] = [
             name: "Companion App",
             note: "live preview, hot reload, layout inspection",
             keywords: "ShowInCompanion previewer hot-reload watch inspect hierarchy magnifier measure coordinates search go to implementation runtime exceptions",
-            link: "/companion/usage"
+            link: "/companion"
           }
         ]
       }

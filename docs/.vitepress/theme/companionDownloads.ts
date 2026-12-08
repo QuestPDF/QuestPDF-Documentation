@@ -1,8 +1,7 @@
 import { faApple, faLinux, faWindows } from "@fortawesome/free-brands-svg-icons";
 
-/* the latest release, older ones are on GitHub; keep in sync with docs/companion/usage.md, docs/companion/download.md
-   and public/companion/latest-version */
-export const VERSION = "2026.11.0";
+/* the latest release, older ones are on GitHub; keep in sync with public/companion/latest-version */
+export const VERSION = "2026.11.1";
 export const RELEASES = "https://github.com/QuestPDF/QuestPDF.CompanionApp/releases";
 
 const file = (name: string) => `${RELEASES}/download/${VERSION}/${name}`;

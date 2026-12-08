@@ -1,13 +1,25 @@
 <template>
   <div ref="root" class="companion-video">
     <div class="frame">
+      <!-- part of the built page, so the frame is never empty: the recording covers it once its first frame has loaded -->
+      <img
+        v-for="screenshot of screenshots"
+        :key="screenshot.theme"
+        :class="`${screenshot.theme}-only`"
+        loading="lazy"
+        :sizes="frameWidth"
+        :srcset="screenshot.srcset"
+        :src="screenshot.src"
+        alt=""
+        width="1280"
+        height="720">
+
       <!-- rendered on the client only: the theme and the frame's size in device pixels are not known during the build -->
       <video
         v-if="source"
         :key="source.src"
         ref="video"
         :src="near ? source.src : undefined"
-        :poster="source.poster"
         :width="source.width"
         :height="source.height"
         muted
@@ -26,8 +38,11 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue"
 import { useData } from "vitepress";
 import { observeOnScreen, reducedMotion } from "./ctaTimeline";
 
+/* the frame's width on the page, as an img `sizes` value: the browser picks the screenshot to download from it */
+defineProps<{ frameWidth: string }>();
+
 /* docs/public/companion/video/{theme}-{name}.mp4: H.264 High profile, 60 fps, plays in every browser;
-   {theme}-{name}.webp is its first frame; smallest first */
+   {theme}-{name}.webp is its first frame, a screenshot of the app; smallest first */
 const sizes = [
   { name: "480p", width: 854, height: 480 },
   { name: "720p", width: 1280, height: 720 },
@@ -36,25 +51,31 @@ const sizes = [
 
 type Size = typeof sizes[number];
 
+const file = (theme: string, size: Size, extension: string) => `/companion/video/${theme}-${size.name}.${extension}`;
+
+/* one per theme, the other hidden by its class; a hidden lazy image is never downloaded */
+const screenshots = ["light", "dark"].map(theme => ({
+  theme,
+  src: file(theme, sizes[1], "webp"),
+  srcset: sizes.map(size => `${file(theme, size, "webp")} ${size.width}w`).join(", ")
+}));
+
 const { isDark } = useData();
 
 const root = ref<HTMLElement>();
 const video = ref<HTMLVideoElement>();
 const size = ref<Size>();
 
-/* the video downloads only once the frame is within a screen of the viewport; until then the poster stands in */
+/* the video downloads only once the frame is within a screen of the viewport; until then the screenshot stands in */
 const near = ref(false);
 
 const source = computed(() => {
   if (!size.value)
     return undefined;
 
-  const base = `/companion/video/${isDark.value ? "dark" : "light"}-${size.value.name}`;
-
   return {
     ...size.value,
-    src: `${base}.mp4`,
-    poster: `${base}.webp`
+    src: file(isDark.value ? "dark" : "light", size.value, "mp4")
   };
 });
 
@@ -85,7 +106,7 @@ function sync() {
     return;
 
   if (near.value && visible && !document.hidden && !reducedMotion())
-    element.play().catch(() => { /* autoplay refused, e.g. in low-power mode: the poster stays */ });
+    element.play().catch(() => { /* autoplay refused, e.g. in low-power mode: the first frame stays */ });
   else
     element.pause();
 }
@@ -139,7 +160,10 @@ onBeforeUnmount(() => {
       0 16px 40px -16px light-dark(rgba(16, 24, 40, 0.22), rgba(0, 0, 0, 0.6)));
 }
 
+.frame img,
 .frame video {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;

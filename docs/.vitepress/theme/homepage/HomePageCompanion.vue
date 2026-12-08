@@ -17,7 +17,7 @@
       </div>
     </div>
 
-    <HomePageCompanionVideo class="companion-media" />
+    <HomePageCompanionVideo class="companion-media" frame-width="(min-width: 1440px) 736px, (min-width: 1181px) calc(65vw - 200px), (min-width: 1100px) 920px, calc(100vw - 100px)" />
   </div>
 </template>
 
@@ -27,7 +27,6 @@ import Icon from "../Icon.vue";
 import CompanionDownload from "../CompanionDownload.vue";
 import HomePageCompanionVideo from "./HomePageCompanionVideo.vue";
 
-/* facts from docs/companion/features.md */
 const points = [
   { icon: faFolderTree, text: "Explore the document structure" },
   { icon: faArrowPointer, text: "Inspect any element" },

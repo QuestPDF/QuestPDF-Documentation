@@ -21,8 +21,7 @@ interface ShortcutBlock {
   shortcuts: Shortcut[];
 }
 
-/* Every shortcut of the app, grouped by feature; facts from docs/companion/features.md. The shortcut panel fills its
-   columns in this order, top to bottom. */
+/* Every shortcut of the app, grouped by feature. The shortcut panel fills its columns in this order, top to bottom. */
 export const shortcutBlocks: ShortcutBlock[] = [
   {
     title: "Document hierarchy",
