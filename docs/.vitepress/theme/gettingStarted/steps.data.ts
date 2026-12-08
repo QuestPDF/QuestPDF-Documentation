@@ -139,7 +139,7 @@ const meta: { chapter: string; title: string; text: string; pages: number; sameP
     text: "A document is one <code>Document.Create</code> call. <code>ShowInCompanion()</code> opens it in the Companion App, and <code>dotnet watch</code> refreshes the preview each time you save." },
   { chapter: "first-page", title: "Position and style the text", pages: 1,
     text: "<code>AlignCenter</code> and <code>AlignMiddle</code> place the text; the text itself takes style modifiers such as <code>Bold</code>, <code>FontColor</code> and <code>Underline</code>." },
-  { chapter: "layout", title: "Header, content and footer", pages: 1,
+  { chapter: "layout", title: "Divide the page into header, content and footer", pages: 1,
     text: "Time to turn the page into an invoice. Replace the title with the three slots of a page: the header (1) and the footer (3) repeat on every page; the content (2) fills the space between them and continues on a new page when it runs out of room. Coloured placeholders show where each one ends." },
   { chapter: "layout", title: "Place elements side by side", pages: 1,
     text: "<code>Row</code> divides the width among its items. <code>RelativeItem</code>s share it by weight: <code>RelativeItem(2)</code> gets twice as much as <code>RelativeItem()</code>." },
@@ -147,15 +147,15 @@ const meta: { chapter: string; title: string; text: string; pages: number; sameP
     text: "A <code>ConstantItem</code> takes an exact width, here 150 points; the <code>RelativeItem</code>s divide what is left. Every item in a row is as tall as the tallest one." },
   { chapter: "layout", title: "Add the logo", pages: 1,
     text: "<code>Image</code> draws a logo. Use your own: put any image next to <code>Program.cs</code> and mark it in the project file to be copied to the output (<code>CopyToOutputDirectory</code>). An <code>AutoItem</code> takes only the width its content needs: the logo is 50 points high, and its width follows." },
-  { chapter: "layout", title: "Invoice number and dates", pages: 1,
+  { chapter: "layout", title: "Show the invoice number and dates", pages: 1,
     text: "<code>Column</code> stacks items vertically. Each date is one <code>Text</code> with two spans: a bold label and the value." },
-  { chapter: "layout", title: "Padding versus margin", pages: 1,
+  { chapter: "layout", title: "Add space around the content", pages: 1,
     text: "Margin pushes the whole page in from its edge. Padding works on the single element it is attached to, here the content slot. Order matters: the padding comes before the background, so the grey starts inside the gap. More on this in step 20." },
-  { chapter: "layout", title: "Page numbers in the footer", pages: 1,
+  { chapter: "layout", title: "Show page numbers in the footer", pages: 1,
     text: "<code>CurrentPageNumber</code> and <code>TotalPages</code> fill themselves in on every page." },
   { chapter: "layout", title: "Extract the header to a method", pages: 1, samePage: true,
     text: "A fluent chain is plain C#, so a section can live in its own method. <code>Element(ComposeHeader)</code> keeps the page description short. The page itself stays the same." },
-  { chapter: "table", title: "Organize the code further", pages: 1, samePage: true,
+  { chapter: "table", title: "Give every section its own method", pages: 1, samePage: true,
     text: "The content gets the same treatment as the header: <code>ComposeContent</code> calls <code>ComposeTable</code>, which holds the placeholder for now. Each part of the invoice has its own method." },
   { chapter: "table", title: "Define the table columns and header", pages: 1,
     text: "<code>ColumnsDefinition</code> sets a fixed column for the number and relative ones for the rest. The header row repeats when the table breaks across pages." },
@@ -167,15 +167,15 @@ const meta: { chapter: string; title: string; text: string; pages: number; sameP
     text: "The number, the dates and every product now come from the file. With real data the invoice runs to three pages, and the header repeats on each." },
   { chapter: "data", title: "Show details on the first page only", pages: 3,
     text: "<code>ShowOnce</code> keeps the dates and the logo on the first page only; the invoice number still repeats." },
-  { chapter: "data", title: "Grand total", pages: 3,
+  { chapter: "data", title: "Add a grand total", pages: 3,
     text: "The content becomes a <code>Column</code>, so the total can sit right under the table." },
-  { chapter: "details", title: "Seller and customer addresses", pages: 3,
+  { chapter: "details", title: "Add the seller and customer addresses", pages: 3,
     text: "One <code>ComposeAddress</code> method serves both sides of a row. An empty item with a <code>Height</code> leaves room before the table." },
-  { chapter: "details", title: "A comments card", pages: 3,
+  { chapter: "details", title: "Conditionally show the comments card", pages: 3,
     text: "<code>ShowIf</code> drops the card when there is no comment. The card looks wrong on purpose: see the next step." },
   { chapter: "details", title: "Order of the chain matters", pages: 3,
     text: "Each method wraps everything after it. With <code>Padding</code> before <code>Background</code>, the border and the grey box were apart; moved to the end, they share one rounded box." },
-  { chapter: "details", title: "Payment box at the bottom", pages: 3,
+  { chapter: "details", title: "Place the payment box at the bottom", pages: 3,
     text: "<code>ExtendVertical</code> and <code>AlignBottom</code> push the payment box to the foot of the last page; <code>Hyperlink</code> makes PAY NOW clickable." },
   { chapter: "details", title: "Generate the file", pages: 3, samePage: true,
     text: "When the preview looks right, swap <code>ShowInCompanion()</code> for <code>GeneratePdf(\"invoice.pdf\")</code>. The pages stay the same, now saved as a file." }
@@ -187,14 +187,14 @@ const meta: { chapter: string; title: string; text: string; pages: number; sameP
    notes gets one: its whole text, on its main change. */
 const notes: Record<string, { from: string; to?: string; text?: string; sample?: Sample }[]> = {
   /* one note with the step's own text, over lines an edited line would otherwise split in two */
-  "Header, content and footer": [{ from: "page.Header()", to: "page.Footer()" }],
+  "Divide the page into header, content and footer": [{ from: "page.Header()", to: "page.Footer()" }],
   "Place elements side by side": [{ from: "page.Header().Row(", to: "row.RelativeItem(2)" }],
   "Mix fixed and flexible widths": [{
     from: "row.RelativeItem(2)", to: "row.ConstantItem(150)",
     text: "A <code>ConstantItem</code> takes an exact width, here 150 points; the <code>RelativeItem</code>s divide what is left. The blue box is now 50 points high, and the whole row follows: every item is as tall as the tallest one."
   }],
-  "Invoice number and dates": [{ from: "row.RelativeItem().Column(" }],
-  "Page numbers in the footer": [{ from: "page.Footer().AlignCenter()" }],
+  "Show the invoice number and dates": [{ from: "row.RelativeItem().Column(" }],
+  "Show page numbers in the footer": [{ from: "page.Footer().AlignCenter()" }],
   "Position and style the text": [
     { from: ".AlignCenter()", text: "<code>AlignCenter</code> and <code>AlignMiddle</code> place the text in the middle of the page." },
     { from: ".Bold()", text: "<code>Text</code> returns a style descriptor: chain modifiers such as <code>Bold</code>, <code>FontColor</code> and <code>Underline</code>." }
@@ -203,7 +203,7 @@ const notes: Record<string, { from: string; to?: string; text?: string; sample?:
     { from: "Element(ComposeHeader)", text: "<code>Element</code> hands the header slot over to a method." },
     { from: "void ComposeHeader", text: "<code>ComposeHeader</code> takes an <code>IContainer</code> and fills it with the same chain as before. The page stays the same." }
   ],
-  "Organize the code further": [
+  "Give every section its own method": [
     { from: "Element(ComposeContent)", text: "The content slot calls <code>ComposeContent</code>, as the header calls <code>ComposeHeader</code>." },
     { from: "void ComposeContent", text: "<code>ComposeContent</code> calls <code>ComposeTable</code>, which holds the placeholder for now. Each part of the invoice gets its own method." }
   ],
@@ -219,19 +219,19 @@ const notes: Record<string, { from: string; to?: string; text?: string; sample?:
     { from: ".ShowOnce()", to: ".ShowOnce()", text: "<code>ShowOnce</code> keeps the dates on the first page only; the invoice number still repeats." },
     { from: "row.AutoItem().ShowOnce()", text: "The logo shows once, too." }
   ],
-  "Grand total": [
+  "Add a grand total": [
     { from: ".Column(column =>", text: "The content becomes a <code>Column</code>, so the total can sit right under the table." },
     { from: "void ComposeGrandTotal", text: "<code>ComposeGrandTotal</code> adds up the products and writes the total, aligned right." }
   ],
-  "Seller and customer addresses": [
+  "Add the seller and customer addresses": [
     { from: "column.Item().Row(row =>", text: "A row with the seller on the left and the customer on the right. An empty item with a <code>Height</code> leaves room before the table." },
     { from: "static void ComposeAddress", text: "One <code>ComposeAddress</code> method serves both sides." }
   ],
-  "A comments card": [
+  "Conditionally show the comments card": [
     { from: ".ShowIf(", text: "<code>ShowIf</code> drops the card when there is no comment." },
     { from: "void ComposeComments", text: "The card: border, padding, background and rounded corners. It looks wrong on purpose: see the next step." }
   ],
-  "Payment box at the bottom": [
+  "Place the payment box at the bottom": [
     { from: ".ExtendVertical()", text: "<code>ExtendVertical</code> takes the rest of the last page, and <code>AlignBottom</code> pushes the box to its foot." },
     { from: "void ComposePayment", text: "<code>ComposePayment</code> draws the box; <code>Hyperlink</code> makes PAY NOW clickable." },
     { from: "List<Product> Products,", to: "record Payment(", text: "The payment details come from the data, too: add a <code>payment</code> object to your JSON.", sample: paymentSample }
@@ -270,7 +270,7 @@ const comments: Record<string, Comment[]> = {
     { at: '.Text("Hello, QuestPDF!")' },
     { at: ".FontSize(32)", above: ["Text(…) returns a style descriptor:", "use it to modify the text's look and feel"] }
   ],
-  "Header, content and footer": [
+  "Divide the page into header, content and footer": [
     { at: "page.Header()", above: ["The header repeats at the top of every page"] },
     { at: "page.Content()", above: ["The content fills the space in between", "and flows onto new pages when needed"] },
     { at: "page.Footer()", above: ["The footer repeats at the bottom of every page"] }
@@ -282,23 +282,26 @@ const comments: Record<string, Comment[]> = {
   ],
   "Mix fixed and flexible widths": [
     { at: "row.RelativeItem(2)", above: ["All Row items take the height of the tallest one"] },
-    { at: "row.ConstantItem(150)", above: ["A ConstantItem has a fixed width,", "RelativeItems share the space that is left"] }
+    { at: "row.ConstantItem(150)", above: ["A ConstantItem has a fixed width;", "RelativeItems share the space that is left"] }
   ],
   "Add the logo": [
     { at: "row.AutoItem()", above: ["An AutoItem is as wide as its content", "", "By default, an Image keeps its proportions", "", "Use any JPEG, PNG, BMP or WebP file;", "the path is relative to the working directory"] }
   ],
-  "Invoice number and dates": [
+  "Show the invoice number and dates": [
     { at: "row.RelativeItem().Column(column =>", above: ["A Column stacks its children vertically"] },
     { at: ".Text(text =>", above: ["Use spans to style each part of the text"] }
   ],
-  "Padding versus margin": [
-    { at: "page.Content()", above: ["Padding adds space around its content;", "order here is important: first padding, then background;", "changing the order may change the result"] }
+  "Add space around the content": [
+    { at: "page.Content()", above: ["Padding(…) adds space around everything after it;", "the background comes later, so the grey stays inside;", "swap the two calls and the grey covers the padding"] }
+  ],
+  "Show page numbers in the footer": [
+    { at: "page.Footer()", above: ["Page numbers are special spans: QuestPDF fills in", "their values when each page is rendered"] }
   ],
   "Extract the header to a method": [
     { at: "page.Header().Element(ComposeHeader)", above: ["Use Element(…) to extract content to a separate method", "and keep your code organized"] },
     { at: "void ComposeHeader(", above: ["A method receives a container and fills it with content"] }
   ],
-  "Organize the code further": [
+  "Give every section its own method": [
     { at: "void ComposeContent(", above: ["Divide your document into logical sections,", "one method each: the layout stays easy to read and change"] }
   ],
   "Define the table columns and header": [
@@ -308,27 +311,30 @@ const comments: Record<string, Comment[]> = {
   ],
   "Fill the table with rows": [
     { at: "var product = Placeholders.Label();", above: ["Use the Placeholders class to prototype with random", "labels, sentences, paragraphs, numbers, images, etc."] },
-    { at: "table.Cell().Element(CellStyle).Text(i);", above: ["Cells fill the table one by one, row by row"] }
+    { at: "table.Cell().Element(CellStyle).Text(i);", above: ["There is no row element: cells are placed one by one", "and start a new row when all columns are filled"] }
   ],
   "Load the invoice from JSON": [
-    { at: "var invoice", above: ["In this tutorial, we use a JSON file with sample content;", "your application will likely read its data from a database"] },
-    { at: "record Invoice(", above: ["Records that mirror the structure of invoice.json"] }
+    { at: "var invoice", above: ["QuestPDF works with any C# objects: here they come from", "a JSON file, in your application likely from a database"] },
+    { at: "record Invoice(", above: ["Each record mirrors one object in invoice.json"] }
+  ],
+  "Use the real data": [
+    { at: "foreach (var (index, product)", above: ["Index() pairs each item with its position (.NET 9+)"] }
   ],
   "Show details on the first page only": [
     { at: ".ShowOnce()", above: ["ShowOnce() hides content after the first page;", "it is declared before PaddingTop(…) here,", "so the padding disappears on later pages too"] },
     { at: "row.AutoItem().ShowOnce()", above: ["Hidden elements take no space: the header gets shorter", "and the content gets more room on later pages"] }
   ],
-  "Seller and customer addresses": [
+  "Add the seller and customer addresses": [
     { at: "row.Spacing(50);", above: ["Use Spacing(…) to add equal gaps between items"] },
-    { at: "row.RelativeItem().Element(c =>", above: ["Element(…) accepts a lambda too:", "use it to call a method with extra arguments"] },
+    { at: "row.RelativeItem().Element(c =>", above: ["Use a lambda in Element(…) to call a method", "that needs extra arguments"] },
     { at: "column.Item().Height(30);", above: ["An empty item with a height works as a spacer"] },
     { at: "static void ComposeAddress(", above: ["Add parameters to pass data in and make a method reusable"] },
-    { at: ".PaddingBottom(3)", above: ["Two paddings: one above the line, one below it"] }
+    { at: ".PaddingBottom(3)", above: ["Order matters: the first padding adds space below", "the line, the second between the line and the text"] }
   ],
-  "A comments card": [
-    { at: "column.Item()", above: ["Use ShowIf(…) to show content only when it is needed"] }
+  "Conditionally show the comments card": [
+    { at: "column.Item()", above: ["ShowIf(…) takes a condition: when it is false,", "the content is skipped and takes no space"] }
   ],
-  "Payment box at the bottom": [
+  "Place the payment box at the bottom": [
     { at: "column.Item()", above: ["ExtendVertical() fills the rest of the page,", "so AlignBottom() can push the box to the bottom"] },
     { at: ".Hyperlink(", above: ["Everything after Hyperlink(…) is clickable"] }
   ],
@@ -747,8 +753,8 @@ const marking: Record<string, Marking> = {
   "Mix fixed and flexible widths": { focus: ["row.ConstantItem(150)"] },
   "Extract the header to a method": { focus: ["page.Header().Element(ComposeHeader)"] },
   "Use the real data": { story: true },
-  "A comments card": { focus: [".ShowIf("] },
-  "Payment box at the bottom": { focus: [".ExtendVertical()", ".AlignBottom()"] },
+  "Conditionally show the comments card": { focus: [".ShowIf("] },
+  "Place the payment box at the bottom": { focus: [".ExtendVertical()", ".AlignBottom()"] },
   "Generate the file": { story: true }
 };
 
@@ -1069,7 +1075,7 @@ function resolveNotes(title: string, text: string, lines: string[], kinds: LineK
 
 /* PROTOTYPE 5: a step option 5 does not show on its own (owner, 2026-12-07: the comments card is right from the
    start, the order of its chain is a comment). The step before it, named here, takes its code and its pages */
-const toldBy: Record<string, string> = { "Order of the chain matters": "A comments card" };
+const toldBy: Record<string, string> = { "Order of the chain matters": "Conditionally show the comments card" };
 
 /* PROTOTYPE 5: option 5 saves the PDF from the first step, GeneratePdf instead of ShowInCompanion and no Companion
    using; the Companion App is a link in the closing card. The pages do not change */

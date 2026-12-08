@@ -1,69 +1,65 @@
 <script setup lang="ts">
 import type { IconDefinition } from "@fortawesome/fontawesome-common-types";
-import { faMagnifyingGlass, faScaleBalanced, faWindowRestore } from "@fortawesome/pro-light-svg-icons";
+import { faCode, faFilePdf, faMagnifyingGlass, faWindowRestore } from "@fortawesome/pro-light-svg-icons";
 import { faArrowRight } from "@fortawesome/pro-solid-svg-icons";
 import Icon from "../Icon.vue";
 import { data as featureCount } from "../features/featureCount.data";
 
-/* PROTOTYPE (option 5): what follows the last step, as on /license/: a ringed card that closes the tutorial with the
-   download, then a list of other places to go (owner, 2026-12-07: "split this card into two"). The
-   root keeps `gs-closing`: ↓ after the last step scrolls to it (useStepScroll) */
-type Destination = { icon: IconDefinition; title: string; href: string; external?: boolean };
+/* PROTOTYPE (option 5): what follows the last step: one ringed card that closes the tutorial, its links in the /license/
+   documents-list style (owner, 2026-12-08: "combine buttons from second card to the first one", "use this style").
+   The root keeps `gs-closing`: ↓ after the last step scrolls to it (useStepScroll) */
+type Destination = { icon: IconDefinition; title: string; href: string; external?: boolean; download?: string };
 
-/* the three titles keep within ~20px of each other's width (owner, 2026-12-07: "all buttons should have similar
-   length in text") */
+/* this tutorial's file and project, then where to go next */
 const destinations: Destination[] = [
+  { icon: faFilePdf, title: "Download final PDF", href: "/getting-started/invoice.pdf", download: "invoice.pdf" },
+  { icon: faCode, title: "Show project on GitHub", href: "https://github.com/QuestPDF/QuestPDF-ExampleInvoice", external: true },
   { icon: faMagnifyingGlass, title: `Explore ${featureCount}+ features of QuestPDF`, href: "/features-overview" },
-  { icon: faWindowRestore, title: "Try hot-reload in the Companion App", href: "/companion" },
-  { icon: faScaleBalanced, title: "Compare free and paid license tiers", href: "/pricing" }
+  { icon: faWindowRestore, title: "Try hot-reload in the Companion App", href: "/companion" }
 ];
 </script>
 
 <template>
   <div class="gs-closing next-steps">
     <section class="panel ringed" aria-labelledby="finish-title">
-      <h2 id="finish-title" class="card-title">Congratulations, your invoice is ready</h2>
-      <p class="card-description">You built a real invoice from scratch: the page layout, a products table, data from JSON, and the finishing touches.</p>
-
-      <div class="actions">
-        <a class="action primary" href="https://github.com/QuestPDF/QuestPDF-ExampleInvoice" target="_blank" rel="noopener">Show project on GitHub</a>
-        <a class="action" href="/getting-started/invoice.pdf" download="invoice.pdf">Download final PDF</a>
+      <div class="intro">
+        <h2 id="finish-title" class="card-title">Congratulations, your invoice is ready</h2>
+        <p class="card-description">You built a real invoice from scratch: the page layout, a products table, data from JSON, and the finishing touches.</p>
       </div>
-    </section>
 
-    <nav class="panel destinations" aria-label="Next steps">
-      <a v-for="destination of destinations" :key="destination.href" class="destination" :href="destination.href"
-         :target="destination.external ? '_blank' : undefined" :rel="destination.external ? 'noopener' : undefined">
-        <Icon class="glyph" :icon="destination.icon" />
-        <span>{{ destination.title }}</span>
-        <Icon class="arrow" :icon="faArrowRight" />
-      </a>
-    </nav>
+      <nav class="destinations" aria-label="Next steps">
+        <a v-for="destination of destinations" :key="destination.href" class="destination" :href="destination.href"
+           :target="destination.external ? '_blank' : undefined" :rel="destination.external ? 'noopener' : undefined"
+           :download="destination.download">
+          <Icon class="glyph" :icon="destination.icon" />
+          <span>{{ destination.title }}</span>
+          <Icon class="arrow" :icon="faArrowRight" />
+        </a>
+      </nav>
+    </section>
   </div>
 </template>
 
 <style scoped>
-/* two cards in one centred column under the full-width divider; the page spaces them from the steps */
+/* one centred card under the full-width divider; the page spaces it from the steps */
 .next-steps {
-  display: grid;
-  gap: var(--section-gap);
   width: 100%;
   max-width: 600px; /* the /license/ cards' width (owner, 2026-12-07: "make it narrower") */
   margin-inline: auto;
 }
 
+/* the card's text and its list share one left edge: the rows' glyphs sit 8 + 20px inside the border */
+.next-steps .panel {
+  padding: 0;
+}
 
-/* Closing card: text and the download, no figure (owner, 2026-12-07: "remove the image") */
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: var(--actions-gap);
+/* with the first row's 16px padding the description keeps --actions-gap (28px) to the first title */
+.intro {
+  padding: 28px 28px 12px;
 }
 
 
-/* Destinations: the /license/ documents list, rows 8px inside the card */
+/* Destinations: the /license/ documents list without its dividers (owner, 2026-12-08), rows 8px inside the card */
 
 .destinations {
   display: grid;
@@ -113,6 +109,10 @@ const destinations: Destination[] = [
 }
 
 @media screen and (max-width: 700px) {
+  .intro {
+    padding: 24px 20px 8px;
+  }
+
   .destination {
     padding-inline: 12px;
   }
