@@ -5,9 +5,7 @@ import { faArrowRight } from "@fortawesome/pro-solid-svg-icons";
 import Icon from "../Icon.vue";
 import { data as featureCount } from "../features/featureCount.data";
 
-/* PROTOTYPE (option 5): what follows the last step: one ringed card that closes the tutorial, its links in the /license/
-   documents-list style (owner, 2026-12-08: "combine buttons from second card to the first one", "use this style").
-   The root keeps `gs-closing`: ↓ after the last step scrolls to it (useStepScroll) */
+/* the card that closes the tutorial, its links in the /license/ documents-list style */
 type Destination = { icon: IconDefinition; title: string; href: string; external?: boolean; download?: string };
 
 /* this tutorial's file and project, then where to go next */
@@ -20,7 +18,7 @@ const destinations: Destination[] = [
 </script>
 
 <template>
-  <div class="gs-closing next-steps">
+  <div class="next-steps">
     <section class="panel ringed" aria-labelledby="finish-title">
       <div class="intro">
         <h2 id="finish-title" class="card-title">Congratulations, your invoice is ready</h2>
@@ -44,7 +42,7 @@ const destinations: Destination[] = [
 /* one centred card under the full-width divider; the page spaces it from the steps */
 .next-steps {
   width: 100%;
-  max-width: 600px; /* the /license/ cards' width (owner, 2026-12-07: "make it narrower") */
+  max-width: 600px; /* the /license/ cards' width */
   margin-inline: auto;
 }
 
@@ -59,7 +57,7 @@ const destinations: Destination[] = [
 }
 
 
-/* Destinations: the /license/ documents list without its dividers (owner, 2026-12-08), rows 8px inside the card */
+/* Destinations: the /license/ documents list without its dividers, rows 8px inside the card */
 
 .destinations {
   display: grid;

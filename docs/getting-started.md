@@ -6,7 +6,7 @@ title: Getting started
 ---
 
 <script setup>
-import GsOption3Chapters from './.vitepress/theme/gettingStarted/GsOption3Chapters.vue';
+import GettingStarted from './.vitepress/theme/gettingStarted/GettingStarted.vue';
 </script>
 
-<GsOption3Chapters />
+<GettingStarted />

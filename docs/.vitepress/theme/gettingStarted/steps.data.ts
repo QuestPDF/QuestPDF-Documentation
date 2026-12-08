@@ -4,43 +4,26 @@ import { basename, dirname, resolve } from "node:path";
 import { createHash } from "node:crypto";
 import { codeToHtml } from "shiki";
 
-/* PROTOTYPE (Getting started merge): the invoice tutorial as 22 compiling checkpoints, taken from the
-   CodeAnimationPlayer scene (snapshots/invoice), one Program.cs per step in ./steps. Every step carries the whole
-   file, the lines it adds, a short diff and its rendered pages (public/getting-started/steps). */
+/* The Getting started tutorial: one Program.cs per step in ./steps, each the video tutorial's saved state
+   (QuestPDF/CodeAnimationPlayer, snapshots/invoice) byte for byte, so change the video's code first. Their rendered
+   pages are in public/getting-started/steps. */
 
-export type LineKind = "same" | "added" | "removed" | "gap" | "changed"; // "changed": new code shown without its diff (option 5)
+export type LineKind = "same" | "added" | "removed" | "changed"; // "changed": new code shown without its diff
 
-export interface Step {
-  number: number;
-  id: string;
-  chapter: string;
+/* a program as a code block shows it */
+export interface Listing {
   title: string;
-  text: string;          // HTML, inline <code> only
-  code: string;          // the whole Program.cs after this step
-  html: string;          // the whole file highlighted, added lines marked
-  fineHtml: string;      // the same, but only new lines marked whole; in a changed line only the new part (option 2)
-  lines: number;
-  added: number;
-  removed: number;
-  diffHtml: string;      // only the changed hunks, with two lines of context
-  outlineHtml: string;   // the whole diff by its structure: changed parts open, the rest folded behind { … } pills (option 5)
-  wholeHtml: string;     // the whole file after the step, marked as outlineHtml, without comments (option 5's Expand)
-  pdfCode: string;       // the whole file as option 5 has it: GeneratePdf from the first step, no Companion using (option 5's Copy)
-  pdfFirstChange: number; // firstChange in pdfCode (option 5's Expand)
-  pdfPages: string[];    // the pages beside the step in option 5: those of the step its code is taken from
-  pdfSkipped: boolean;   // option 5 leaves the step out: there it changes nothing
-  files: { name: string; code: string; html: string }[]; // other files the step brings in, each shown as a point of its own before it (option 5)
-  firstChange: number;   // 1-based line of the first added line, to scroll the code to
-  mainChange: { from: number; to: number }; // 1-based lines of the step's biggest block of added lines (using lines aside)
-  changes: { from: number; to: number }[];  // 1-based lines of every block of added lines but the using lines, top to bottom
-  notes: Note[];         // the step's description split by the lines it is about, one bubble each (option 2)
-  folds: { from: number; to: number }[];   // 1-based lines of method bodies ({ to }) this step leaves untouched: shown folded
+  code: string;          // the whole program after the step, for Copy
+  outlineHtml: string;   // the step's changes open, the rest folded behind { … } pills, with the step's comments
+  wholeHtml: string;     // the whole program, marked as outlineHtml, without comments (Expand)
+  firstChange: number;   // 1-based line of the first new line in wholeHtml, to scroll the expanded code to
+}
+
+export interface Step extends Listing {
   pages: string[];       // rendered page images
-  samePage: boolean;     // the code changes, the page does not (the previous step's pages are reused)
-  changedPages: string[]; // only the pages that look different from the previous step's (new pages included)
-  focusPage: number;      // the page a preview opens on: the first changed one, or -1 to keep the page in view
-  pageSteps: string;     // the steps that show this page: "8", or "7 & 8" when a step only changed the code
-  marks: (Mark | null)[]; // per page, the part this step changed, framed in blue on a whole page (marks.json); none when the page is the previous step's
+  focusPage: number;     // the page the preview opens on: the first changed one, or -1 to keep the page in view
+  marks: (Mark | null)[]; // per page, the part the step changed (marks.json); none when the page did not change
+  file?: CodeFile;       // a file the step reads, shown as a point of its own before it
 }
 
 /* what to point at on a page, in fractions of its width and height: a box to frame, or numbered rings for a step
@@ -53,211 +36,67 @@ export interface Mark {
   badges?: { label: string; x: number; y: number }[];
 }
 
-/* a part of the step's description and the lines it is about (1-based, inclusive) */
-export interface Note {
-  from: number;
-  to: number;
-  text: string;          // HTML, inline <code> only
-  sample?: Sample;       // a folded example under the text: what the reader's own data looks like
-}
-
-/* the reader brings their own logo and data, no files to download: a bubble about the data can show its shape */
-export interface Sample {
-  title: string;
+export interface CodeFile {
+  name: string;
   code: string;
+  html: string;
 }
 
-const invoiceSample: Sample = {
-  title: "Example invoice.json",
-  code: `{
-  "invoiceNumber": "7564",
-  "issueDate": "2026-06-20",
-  "dueDate": "2026-07-20",
-  "seller": {
-    "name": "Acme Corporation",
-    "street": "123 Main Street",
-    "cityState": "New York, NY 10001",
-    "taxId": "12-3456789"
-  },
-  "customer": { … },
-  "comments": "Payment is due within 30 days.",
-  "products": [
-    { "name": "Wireless Mouse", "unitPrice": 85.99, "quantity": 2 },
-    { "name": "USB-C Hub", "unitPrice": 7.5, "quantity": 12 },
-    …
-  ]
-}`
-};
-
-const paymentSample: Sample = {
-  title: "Example payment in invoice.json",
-  code: `"payment": {
-  "beneficiary": "Acme Corporation",
-  "bank": "Hudson Trust Bank",
-  "account": "482019375521",
-  "routing": "026014927",
-  "swift": "HUDTUS33",
-  "link": "https://pay.acme.example/invoice/7564"
-}`
-};
-
-export interface Chapter {
-  id: string;
-  title: string;
-  lead: string;
-  steps: number[];
-}
-
-/* option 5's points beyond the steps: the setup commands and the licence */
+/* the setup commands */
 export interface Command {
   title: string;
   code: string;          // the commands alone, for Copy
-  html: string;          // a comment line, then the commands
+  html: string;          // the commands with their comment lines
 }
 
-export interface Extra {
-  title: string;
-  code: string;
-  outlineHtml: string;
-  wholeHtml: string;
-  firstChange: number;
-}
-
-declare const data: { steps: Step[]; chapters: Chapter[]; setup: Command[]; license: Extra };
+declare const data: { steps: Step[]; setup: Command; license: Listing };
 export { data };
 
-const chapters: Omit<Chapter, "steps">[] = [
-  { id: "first-page", title: "Your first page", lead: "One file, one page, live in the Companion App." },
-  { id: "layout", title: "Page layout", lead: "Header, content and footer, and how space is divided." },
-  { id: "table", title: "The products table", lead: "Columns, rows and a reusable cell style." },
-  { id: "data", title: "Real data", lead: "Load the invoice from JSON and let it run across pages." },
-  { id: "details", title: "Finishing touches", lead: "Addresses, a comments card and a payment box." }
+/* one entry per file in ./steps; `samePage`: the code changes, the page does not (the previous step's pages are reused) */
+const meta: { title: string; pages: number; samePage?: boolean }[] = [
+  { title: "Hello, QuestPDF!", pages: 1 },
+  { title: "Position and style the text", pages: 1 },
+  { title: "Divide the page into header, content and footer", pages: 1 },
+  { title: "Place elements side by side", pages: 1 },
+  { title: "Mix fixed and flexible widths", pages: 1 },
+  { title: "Add the logo", pages: 1 },
+  { title: "Show the invoice number and dates", pages: 1 },
+  { title: "Add space around the content", pages: 1 },
+  { title: "Show page numbers in the footer", pages: 1 },
+  { title: "Extract the header to a method", pages: 1, samePage: true },
+  { title: "Give every section its own method", pages: 1, samePage: true },
+  { title: "Define the table columns and header", pages: 1 },
+  { title: "Fill the table with rows", pages: 1 },
+  { title: "Load the invoice from JSON", pages: 1, samePage: true },
+  { title: "Use the real data", pages: 3 },
+  { title: "Show details on the first page only", pages: 3 },
+  { title: "Add a grand total", pages: 3 },
+  { title: "Add the seller and customer addresses", pages: 3 },
+  { title: "Conditionally show the comments card", pages: 3 },
+  { title: "Order of the chain matters", pages: 3 },
+  { title: "Place the payment box at the bottom", pages: 3 },
+  { title: "Generate the file", pages: 3, samePage: true }
 ];
 
-const meta: { chapter: string; title: string; text: string; pages: number; samePage?: boolean }[] = [
-  { chapter: "first-page", title: "Hello, QuestPDF!", pages: 1,
-    text: "A document is one <code>Document.Create</code> call. <code>ShowInCompanion()</code> opens it in the Companion App, and <code>dotnet watch</code> refreshes the preview each time you save." },
-  { chapter: "first-page", title: "Position and style the text", pages: 1,
-    text: "<code>AlignCenter</code> and <code>AlignMiddle</code> place the text; the text itself takes style modifiers such as <code>Bold</code>, <code>FontColor</code> and <code>Underline</code>." },
-  { chapter: "layout", title: "Divide the page into header, content and footer", pages: 1,
-    text: "Time to turn the page into an invoice. Replace the title with the three slots of a page: the header (1) and the footer (3) repeat on every page; the content (2) fills the space between them and continues on a new page when it runs out of room. Coloured placeholders show where each one ends." },
-  { chapter: "layout", title: "Place elements side by side", pages: 1,
-    text: "<code>Row</code> divides the width among its items. <code>RelativeItem</code>s share it by weight: <code>RelativeItem(2)</code> gets twice as much as <code>RelativeItem()</code>." },
-  { chapter: "layout", title: "Mix fixed and flexible widths", pages: 1,
-    text: "A <code>ConstantItem</code> takes an exact width, here 150 points; the <code>RelativeItem</code>s divide what is left. Every item in a row is as tall as the tallest one." },
-  { chapter: "layout", title: "Add the logo", pages: 1,
-    text: "<code>Image</code> draws a logo. Use your own: put any image next to <code>Program.cs</code> and mark it in the project file to be copied to the output (<code>CopyToOutputDirectory</code>). An <code>AutoItem</code> takes only the width its content needs: the logo is 50 points high, and its width follows." },
-  { chapter: "layout", title: "Show the invoice number and dates", pages: 1,
-    text: "<code>Column</code> stacks items vertically. Each date is one <code>Text</code> with two spans: a bold label and the value." },
-  { chapter: "layout", title: "Add space around the content", pages: 1,
-    text: "Margin pushes the whole page in from its edge. Padding works on the single element it is attached to, here the content slot. Order matters: the padding comes before the background, so the grey starts inside the gap. More on this in step 20." },
-  { chapter: "layout", title: "Show page numbers in the footer", pages: 1,
-    text: "<code>CurrentPageNumber</code> and <code>TotalPages</code> fill themselves in on every page." },
-  { chapter: "layout", title: "Extract the header to a method", pages: 1, samePage: true,
-    text: "A fluent chain is plain C#, so a section can live in its own method. <code>Element(ComposeHeader)</code> keeps the page description short. The page itself stays the same." },
-  { chapter: "table", title: "Give every section its own method", pages: 1, samePage: true,
-    text: "The content gets the same treatment as the header: <code>ComposeContent</code> calls <code>ComposeTable</code>, which holds the placeholder for now. Each part of the invoice has its own method." },
-  { chapter: "table", title: "Define the table columns and header", pages: 1,
-    text: "<code>ColumnsDefinition</code> sets a fixed column for the number and relative ones for the rest. The header row repeats when the table breaks across pages." },
-  { chapter: "table", title: "Fill the table with rows", pages: 1,
-    text: "A <code>foreach</code> adds five cells per product. A small <code>CellStyle</code> method gives every cell the same border and spacing." },
-  { chapter: "data", title: "Load the invoice from JSON", pages: 1, samePage: true,
-    text: "Records describe the invoice; <code>JsonSerializer</code> reads them from <code>invoice.json</code>. Use your own data: any file that matches the records will do. The page does not use the data yet." },
-  { chapter: "data", title: "Use the real data", pages: 3,
-    text: "The number, the dates and every product now come from the file. With real data the invoice runs to three pages, and the header repeats on each." },
-  { chapter: "data", title: "Show details on the first page only", pages: 3,
-    text: "<code>ShowOnce</code> keeps the dates and the logo on the first page only; the invoice number still repeats." },
-  { chapter: "data", title: "Add a grand total", pages: 3,
-    text: "The content becomes a <code>Column</code>, so the total can sit right under the table." },
-  { chapter: "details", title: "Add the seller and customer addresses", pages: 3,
-    text: "One <code>ComposeAddress</code> method serves both sides of a row. An empty item with a <code>Height</code> leaves room before the table." },
-  { chapter: "details", title: "Conditionally show the comments card", pages: 3,
-    text: "<code>ShowIf</code> drops the card when there is no comment. The card looks wrong on purpose: see the next step." },
-  { chapter: "details", title: "Order of the chain matters", pages: 3,
-    text: "Each method wraps everything after it. With <code>Padding</code> before <code>Background</code>, the border and the grey box were apart; moved to the end, they share one rounded box." },
-  { chapter: "details", title: "Place the payment box at the bottom", pages: 3,
-    text: "<code>ExtendVertical</code> and <code>AlignBottom</code> push the payment box to the foot of the last page; <code>Hyperlink</code> makes PAY NOW clickable." },
-  { chapter: "details", title: "Generate the file", pages: 3, samePage: true,
-    text: "When the preview looks right, swap <code>ShowInCompanion()</code> for <code>GeneratePdf(\"invoice.pdf\")</code>. The pages stay the same, now saved as a file." }
-];
-
-/* PROTOTYPE 2: the steps whose marked lines sit in several places, described place by place. A note covers the
-   blocks of marked lines (new or edited) from the one with a line containing `from` to the one with a line
-   containing `to` (just `from`'s block when there is no `to`); a note without a text has the step's. A step without
-   notes gets one: its whole text, on its main change. */
-const notes: Record<string, { from: string; to?: string; text?: string; sample?: Sample }[]> = {
-  /* one note with the step's own text, over lines an edited line would otherwise split in two */
-  "Divide the page into header, content and footer": [{ from: "page.Header()", to: "page.Footer()" }],
-  "Place elements side by side": [{ from: "page.Header().Row(", to: "row.RelativeItem(2)" }],
-  "Mix fixed and flexible widths": [{
-    from: "row.RelativeItem(2)", to: "row.ConstantItem(150)",
-    text: "A <code>ConstantItem</code> takes an exact width, here 150 points; the <code>RelativeItem</code>s divide what is left. The blue box is now 50 points high, and the whole row follows: every item is as tall as the tallest one."
-  }],
-  "Show the invoice number and dates": [{ from: "row.RelativeItem().Column(" }],
-  "Show page numbers in the footer": [{ from: "page.Footer().AlignCenter()" }],
-  "Position and style the text": [
-    { from: ".AlignCenter()", text: "<code>AlignCenter</code> and <code>AlignMiddle</code> place the text in the middle of the page." },
-    { from: ".Bold()", text: "<code>Text</code> returns a style descriptor: chain modifiers such as <code>Bold</code>, <code>FontColor</code> and <code>Underline</code>." }
-  ],
-  "Extract the header to a method": [
-    { from: "Element(ComposeHeader)", text: "<code>Element</code> hands the header slot over to a method." },
-    { from: "void ComposeHeader", text: "<code>ComposeHeader</code> takes an <code>IContainer</code> and fills it with the same chain as before. The page stays the same." }
-  ],
-  "Give every section its own method": [
-    { from: "Element(ComposeContent)", text: "The content slot calls <code>ComposeContent</code>, as the header calls <code>ComposeHeader</code>." },
-    { from: "void ComposeContent", text: "<code>ComposeContent</code> calls <code>ComposeTable</code>, which holds the placeholder for now. Each part of the invoice gets its own method." }
-  ],
-  "Load the invoice from JSON": [
-    { from: "JsonSerializer.Deserialize", text: "<code>JsonSerializer</code> reads <code>invoice.json</code> into an <code>Invoice</code>. Use your own data: any file that matches the records below will do.", sample: invoiceSample },
-    { from: "record Invoice(", text: "Records describe the invoice. The page does not use the data yet." }
-  ],
-  "Use the real data": [
-    { from: "invoice.InvoiceNumber", to: "invoice.DueDate", text: "The invoice number and both dates come from the file." },
-    { from: "foreach (var (index, product)", to: "table.Cell().Element(CellStyle).Text($\"{index + 1}\")", text: "One row per product. With real data the invoice runs to three pages, and the header repeats on each." }
-  ],
-  "Show details on the first page only": [
-    { from: ".ShowOnce()", to: ".ShowOnce()", text: "<code>ShowOnce</code> keeps the dates on the first page only; the invoice number still repeats." },
-    { from: "row.AutoItem().ShowOnce()", text: "The logo shows once, too." }
-  ],
-  "Add a grand total": [
-    { from: ".Column(column =>", text: "The content becomes a <code>Column</code>, so the total can sit right under the table." },
-    { from: "void ComposeGrandTotal", text: "<code>ComposeGrandTotal</code> adds up the products and writes the total, aligned right." }
-  ],
-  "Add the seller and customer addresses": [
-    { from: "column.Item().Row(row =>", text: "A row with the seller on the left and the customer on the right. An empty item with a <code>Height</code> leaves room before the table." },
-    { from: "static void ComposeAddress", text: "One <code>ComposeAddress</code> method serves both sides." }
-  ],
-  "Conditionally show the comments card": [
-    { from: ".ShowIf(", text: "<code>ShowIf</code> drops the card when there is no comment." },
-    { from: "void ComposeComments", text: "The card: border, padding, background and rounded corners. It looks wrong on purpose: see the next step." }
-  ],
-  "Place the payment box at the bottom": [
-    { from: ".ExtendVertical()", text: "<code>ExtendVertical</code> takes the rest of the last page, and <code>AlignBottom</code> pushes the box to its foot." },
-    { from: "void ComposePayment", text: "<code>ComposePayment</code> draws the box; <code>Hyperlink</code> makes PAY NOW clickable." },
-    { from: "List<Product> Products,", to: "record Payment(", text: "The payment details come from the data, too: add a <code>payment</code> object to your JSON.", sample: paymentSample }
-  ]
-};
-
-/* PROTOTYPE 5: the step's explanation as comments in its code, in place of a description. They exist only in the
-   folded view: Copy and the whole file stay the program itself, and a comment never carries into the next step.
+/* The steps' explanations, as comments in their code, in place of a description. They exist only in the folded view:
+   Copy and the whole file stay the program itself, and a comment never carries into the next step.
    `at` is a snippet of the line a comment is about, looked up among the shown lines after the previous comment (new
    lines first); `above` goes over that line at its indentation, `beside` at its end, a label where the line stays short.
 
-   Style (owner's rewrites, 2026-12-07): plain, friendly sentences that teach how an element behaves in general ("a
-   Row divides the horizontal space among its children") or how to use it ("use weights to make the items smaller
-   or bigger"), not this step's numbers ("one third") or edge cases. Keep gotchas that prevent real errors (C# rules,
-   .NET versions, culture). Never what the step did ("now", "too"). One or two lines; a line that would run past the
-   pane fails the build.
+   Style: plain, friendly sentences that teach how an element behaves in general ("a Row divides the horizontal space
+   among its children") or how to use it ("use weights to make the items smaller or bigger"), not this step's numbers
+   ("one third") or edge cases. Keep gotchas that prevent real errors (C# rules, .NET versions, culture). Never what
+   the step did ("now", "too"). One or two lines; a line that would run past the pane fails the build.
 
-   Empty lines (owner's rules, 2026-12-07): where comments split code into blocks of meaning, an empty line between
-   the blocks. A comment `above` brings its own: over it, unless the line before is empty already or opens the block
-   (`page.Content()`, `{`). An entry with `at` alone starts a block that has no comment, with the same empty line. The
-   line lives as long as its comment: this step's folded view only, never Copy, the whole file or a later step. */
-/* `wide` lets a comment run past `commentWidth` (owner asked for this sentence on one line, 2026-12-08) */
+   Empty lines: where comments split code into blocks of meaning, an empty line between the blocks. A comment `above`
+   brings its own: over it, unless the line before is empty already or opens the block (`page.Content()`, `{`). An
+   entry with `at` alone starts a block that has no comment, with the same empty line. The line lives as long as its
+   comment: this step's folded view only, never Copy, the whole file or a later step. */
+/* `wide` lets a comment run past `commentWidth` */
 type Comment = { at: string; above?: string[]; beside?: string; wide?: boolean };
 
-/* the characters option 5's code pane shows without scrolling at 1280 wide, indentation included
-   (measured 2026-12-08: 67 at 1280×800, 73 at 1280×720) */
+/* the characters the code pane shows without scrolling at 1280 wide, indentation included (67 at 1280×800, 73 at
+   1280×720) */
 const commentWidth = 67;
 
 const comments: Record<string, Comment[]> = {
@@ -337,9 +176,6 @@ const comments: Record<string, Comment[]> = {
   "Place the payment box at the bottom": [
     { at: "column.Item()", above: ["ExtendVertical() fills the rest of the page,", "so AlignBottom() can push the box to the bottom"] },
     { at: ".Hyperlink(", above: ["Everything after Hyperlink(…) is clickable"] }
-  ],
-  "Generate the file": [
-    { at: ".GeneratePdf(", above: ["Saves the PDF instead of opening the preview"] }
   ]
 };
 
@@ -373,196 +209,6 @@ function diffLines(before: string[], after: string[]): { kind: LineKind; text: s
 
 const isBlank = (text: string) => text.trim() === "";
 
-/* the methods a step leaves alone, to fold in the whole file: a signature at the start of a line, its body from
-   the "{" to the "}" at the start of a line; folded when no line from the signature to the "}" was added, and the
-   body is long enough to be worth it */
-function folds(lines: string[], kinds: LineKind[]) {
-  const result: { from: number; to: number }[] = [];
-
-  for (let i = 0; i + 1 < lines.length; i++) {
-    if (!/^[A-Za-z][\w<>\[\], ]*\s\w+\(.*\)\s*$/.test(lines[i]) || lines[i + 1] !== "{")
-      continue;
-
-    const close = lines.indexOf("}", i + 2);
-
-    if (close < 0)
-      continue;
-
-    if (close - (i + 1) >= 5 && !kinds.slice(i, close + 1).includes("added"))
-      result.push({ from: i + 2, to: close + 1 });
-
-    i = close;
-  }
-
-  return result;
-}
-
-/* the step's blocks of added lines: runs of added lines going on over blank lines, each marked when it is nothing but
-   using lines */
-function changeRuns(lines: string[], kinds: LineKind[]) {
-  const runs: { from: number; to: number; size: number; usings: boolean }[] = [];
-
-  for (let i = 0; i < lines.length; i++) {
-    if (kinds[i] !== "added")
-      continue;
-
-    const run = { from: i + 1, to: i + 1, size: 0, usings: true };
-
-    for (; i < lines.length && (kinds[i] === "added" || isBlank(lines[i])); i++) {
-      if (kinds[i] !== "added")
-        continue;
-
-      run.to = i + 1;
-      run.size++;
-      run.usings &&= lines[i].trimStart().startsWith("using ");
-    }
-
-    runs.push(run);
-  }
-
-  return runs;
-}
-
-/* the step's main change: of its blocks of added lines, the one with the most lines wins; a block of nothing but
-   using lines counts only when there is no other. No added line (step 1): the whole file. */
-function mainChange(lines: string[], kinds: LineKind[]) {
-  const best = [...changeRuns(lines, kinds)].sort((a, b) => Number(a.usings) - Number(b.usings) || b.size - a.size)[0];
-  return best ? { from: best.from, to: best.to } : { from: 1, to: lines.length };
-}
-
-/* PROTOTYPE 2: an added line that only edits a removed one is not new. Within each run of removed and added lines,
-   an added line is paired with the most similar removed line (by tokens); paired, only its new tokens are marked,
-   and a line that only lost something is not marked at all. A line equal to its pair was moved: it stays new. */
-const tokenize = (line: string) => line.match(/\w+|\s+|[^\w\s]/g) ?? [];
-
-/* which tokens of `after` are kept from `before` (longest common subsequence of tokens) */
-function keptTokens(before: string[], after: string[]) {
-  const table = Array.from({ length: before.length + 1 }, () => new Uint16Array(after.length + 1));
-
-  for (let i = before.length - 1; i >= 0; i--)
-    for (let j = after.length - 1; j >= 0; j--)
-      table[i][j] = before[i] === after[j] ? table[i + 1][j + 1] + 1 : Math.max(table[i + 1][j], table[i][j + 1]);
-
-  const kept = after.map(() => false);
-  let i = 0, j = 0;
-
-  while (i < before.length && j < after.length) {
-    if (before[i] === after[j]) {
-      kept[j] = true;
-      i++; j++;
-    } else if (table[i + 1][j] >= table[i][j + 1]) {
-      i++;
-    } else {
-      j++;
-    }
-  }
-
-  return kept;
-}
-
-/* how much two lines share, by words and numbers only: brackets and dots are common to any two lines of C# */
-function similarity(before: string, after: string) {
-  const words = (line: string) => line.match(/\w+/g) ?? [];
-  const a = words(before), b = words(after);
-  const common = keptTokens(a, b).filter(Boolean).length;
-  return a.length + b.length ? 2 * common / (a.length + b.length) : 0;
-}
-
-/* per shown line (the file after the step): whether it is new as a whole, and the character ranges of its new part */
-function refineLines(diff: { kind: LineKind; text: string }[]) {
-  const result: { added: boolean; words: [number, number][] }[] = [];
-
-  for (let start = 0; start < diff.length;) {
-    if (diff[start].kind === "same") {
-      result.push({ added: false, words: [] });
-      start++;
-      continue;
-    }
-
-    let end = start;
-
-    while (end < diff.length && diff[end].kind !== "same")
-      end++;
-
-    const group = diff.slice(start, end);
-    const removed = group.filter(line => line.kind === "removed" && !isBlank(line.text)).map(line => line.text);
-    const used = new Set<number>();
-
-    for (const line of group) {
-      if (line.kind !== "added")
-        continue;
-
-      if (isBlank(line.text)) {
-        result.push({ added: false, words: [] });
-        continue;
-      }
-
-      let best = -1, score = 0.5;
-
-      removed.forEach((text, index) => {
-        const value = used.has(index) ? 0 : similarity(text, line.text);
-
-        if (value >= score) {
-          best = index;
-          score = value;
-        }
-      });
-
-      if (best < 0 || removed[best].trim() === line.text.trim()) {
-        result.push({ added: true, words: [] });
-        continue;
-      }
-
-      used.add(best);
-      const tokens = tokenize(line.text);
-      const kept = keptTokens(tokenize(removed[best]), tokens);
-      const words: [number, number][] = [];
-      let at = 0;
-
-      tokens.forEach((token, index) => {
-        if (!kept[index] && token.trim()) {
-          const last = words[words.length - 1];
-
-          /* new tokens with only spaces between them make one mark */
-          if (last && tokens.slice(0, index).join("").slice(last[1]).trim() === "")
-            last[1] = at + token.length;
-          else
-            words.push([at, at + token.length]);
-        }
-
-        at += token.length;
-      });
-
-      result.push({ added: false, words });
-    }
-
-    start = end;
-  }
-
-  return result;
-}
-
-async function highlightFine(text: string, refined: { added: boolean; words: [number, number][] }[]) {
-  const html = await codeToHtml(text, {
-    lang: "csharp",
-    themes,
-    defaultColor: false,
-    decorations: refined.flatMap((line, index) => line.words.map(([from, to]) => ({
-      start: { line: index, character: from },
-      end: { line: index, character: to },
-      properties: { class: "word" }
-    }))),
-    transformers: [{
-      line(node, line) {
-        if (refined[line - 1]?.added)
-          this.addClassToHast(node, "added");
-      }
-    }]
-  });
-
-  return html.match(/<code>([\s\S]*)<\/code>/)![1];
-}
-
 async function highlight(text: string, kinds: LineKind[]) {
   const html = await codeToHtml(text, {
     lang: "csharp",
@@ -581,40 +227,11 @@ async function highlight(text: string, kinds: LineKind[]) {
   return html.match(/<code>([\s\S]*)<\/code>/)![1];
 }
 
-/* the changed lines with two lines of context, hunks separated by a gap line */
-function hunks(diff: { kind: LineKind; text: string }[]) {
-  const keep = diff.map(() => false);
-
-  diff.forEach((line, index) => {
-    if (line.kind === "same" || isBlank(line.text))
-      return;
-
-    for (let k = Math.max(0, index - 2); k <= Math.min(diff.length - 1, index + 2); k++)
-      keep[k] = true;
-  });
-
-  const lines: { kind: LineKind; text: string }[] = [];
-
-  diff.forEach((line, index) => {
-    if (!keep[index])
-      return;
-
-    if (index > 0 && !keep[index - 1] && lines.length)
-      lines.push({ kind: "gap", text: "" });
-
-    lines.push(line);
-  });
-
-  /* drop the common indentation, so a deep hunk does not start halfway across */
-  const indent = Math.min(...lines.filter(line => !isBlank(line.text)).map(line => line.text.match(/^ */)![0].length));
-  return lines.map(line => ({ ...line, text: line.text.slice(indent) }));
-}
-
-/* PROTOTYPE 5: the step's diff folded by its structure, not by line counts. The file (removed lines included) is read
-   as a tree of statements: a statement is its first line, the more indented lines below it, and same-indent lines
-   that begin with a bracket (Allman braces, closing parens). A statement with a change opens and its parts are walked
-   the same way; an untouched one folds to its first line, so every method, record and slot stays in view at its
-   place; one removed whole folds too, in red. Every line stays in the HTML: a pill opens its fold in place. */
+/* The step's diff folded by its structure, not by line counts. The file (removed lines included) is read as a tree of
+   statements: a statement is its first line, the more indented lines below it, and same-indent lines that begin with
+   a bracket (Allman braces, closing parens). A statement with a change opens and its parts are walked the same way;
+   an untouched one folds to its first line, so every method, record and slot stays in view at its place; one removed
+   whole folds too, in red. Every line stays in the HTML: a pill opens its fold in place. */
 type Row = { kind: LineKind; text: string };
 type Fold = { head: number; from: number; to: number; pill: string; tail: string };
 type Part = { start: number; end: number; children: Part[]; changed: boolean; removed: boolean };
@@ -740,7 +357,7 @@ function outlineFolds(rows: Row[]) {
 
 const escapeHtml = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 
-/* PROTOTYPE 5: how a step marks its changes (the owner's rules of 2026-12-07, for later editions too):
+/* How a step marks its changes:
    - red and green only where the old code next to the new tells the story: `story` is every change of the step
      (true), or the changes with a line containing one of the snippets;
    - any other change shows the new code alone, on a grey block (`.changed`), the full width of the code, over the
@@ -754,14 +371,13 @@ const marking: Record<string, Marking> = {
   "Extract the header to a method": { focus: ["page.Header().Element(ComposeHeader)"] },
   "Use the real data": { story: true },
   "Conditionally show the comments card": { focus: [".ShowIf("] },
-  "Place the payment box at the bottom": { focus: [".ExtendVertical()", ".AlignBottom()"] },
-  "Generate the file": { story: true }
+  "Place the payment box at the bottom": { focus: [".ExtendVertical()", ".AlignBottom()"] }
 };
 
 /* a change outside the story loses its removed lines, and its added lines become "changed".
-   A told change reads as two blocks (owner, 2026-12-07: "one block of red, and then one block of green"): the old code
-   whole, then the new code whole. Changes with only a bracket or a blank line between them are one change, and that
-   line shows in both blocks: `foreach (…)`, `{` and the body stay together on each side */
+   A told change reads as two blocks: the old code whole, then the new code whole. Changes with only a bracket or a
+   blank line between them are one change, and that line shows in both blocks: `foreach (…)`, `{` and the body stay
+   together on each side */
 const isBridge = (text: string) => /^[\s{}()\[\];]*$/.test(text);
 
 function markChanges(title: string, diff: Row[]): Row[] {
@@ -845,10 +461,10 @@ function placeComments(title: string, rows: Row[], shown: boolean[], list: Comme
   });
 }
 
-/* `notes: false` is the whole file as it is after the step: no comments, no removed lines, the same marks */
-async function outlineHtml(title: string, source: Row[], { fold: foldParts, notes = true }: { fold: boolean; notes?: boolean }) {
+/* `comments: false` is the whole file as it is after the step: no comments, no removed lines, the same marks */
+async function outlineHtml(title: string, source: Row[], { fold: foldParts, comments: withComments = true }: { fold: boolean; comments?: boolean }) {
   const marked = markChanges(title, source);
-  const diff = notes ? marked : marked.filter(row => row.kind !== "removed");
+  const diff = withComments ? marked : marked.filter(row => row.kind !== "removed");
   /* removed lines are coloured within the old file and the others within the new one: old and new lines in one text
      are not valid C#, and the grammar lost its place for the rest of the file */
   const paint = async (rows: Row[]) => (await highlight(rows.map(row => row.text).join("\n"), rows.map(row => row.kind === "changed" ? "same" : row.kind))).split("\n");
@@ -860,12 +476,12 @@ async function outlineHtml(title: string, source: Row[], { fold: foldParts, note
   });
   const folds = foldParts ? outlineFolds(diff) : [];
   const shown = diff.map((_, i) => !folds.some(fold => fold.from <= i && i <= fold.to));
-  const placed = notes ? placeComments(title, diff, shown, comments[title] ?? []) : [];
+  const placed = withComments ? placeComments(title, diff, shown, comments[title] ?? []) : [];
   const focus = focusLines(title, diff);
 
   /* the comments highlighted as C#, all at once: one line each, `above` lines at their line's indentation. Every line
-     starts lower-case (the owner's style, 2026-12-07): "// a row divides its width…". A first word that is a name
-     from the code (AutoItem, Document.Create) or an acronym (IDE) keeps its case; "(1) Repeats" becomes "(1) repeats" */
+     starts lower-case: "// a row divides its width…". A first word that is a name from the code (AutoItem,
+     Document.Create) or an acronym (IDE) keeps its case; "(1) Repeats" becomes "(1) repeats" */
   const lowerFirst = (text: string) => text.replace(/^(\(\d+\) )?([A-Z][a-z]*)(?=[\s,:;]|$)/, (_, number = "", word: string) => number + word.toLowerCase());
   const sources = placed.flatMap(({ line, comment }) => [
     ...(comment.above ?? []).filter(text => text).map(text => `${" ".repeat(indentOf(diff[line].text))}// ${lowerFirst(text)}`),
@@ -894,7 +510,7 @@ async function outlineHtml(title: string, source: Row[], { fold: foldParts, note
     if ((comment.above || !comment.beside) && !isBlank(before) && indentOf(before) >= indentOf(diff[line].text))
       spaced.add(top);
 
-    /* an empty string in `above` is an empty line between two comments of one block (owner, 2026-12-07) */
+    /* an empty string in `above` is an empty line between two comments of one block */
     for (const text of comment.above ?? [])
       above.set(line, [...above.get(line) ?? [], text ? highlighted[next++].replace('<span class="line">', '<span class="line note">') : '<span class="line note"></span>']);
 
@@ -903,8 +519,8 @@ async function outlineHtml(title: string, source: Row[], { fold: foldParts, note
       beside.set(line, highlighted[next++].replace(/^<span class="line">|<\/span>$/g, ""));
   }
 
-  /* an empty line between a red block and its green block (owner, 2026-12-07), when either has more than one line of
-     code: a single line swapped for another stays a pair */
+  /* an empty line between a red block and its green block, when either has more than one line of code: a single line
+     swapped for another stays a pair */
   diff.forEach((row, i) => {
     if (row.kind !== "added" || diff[i - 1]?.kind !== "removed")
       return;
@@ -986,8 +602,8 @@ async function outlineHtml(title: string, source: Row[], { fold: foldParts, note
     previous = i;
   });
 
-  /* a comment over new code belongs to it (owner, 2026-12-07): the comment lines right above a grey block or a green
-     line take its colour, also over the red lines that green line replaces */
+  /* a comment over new code belongs to it: the comment lines right above a grey block or a green line take its colour,
+     also over the red lines that green line replaces */
   const green = out.map(() => false);
 
   out.forEach((entry, i) => {
@@ -1018,10 +634,10 @@ async function outlineHtml(title: string, source: Row[], { fold: foldParts, note
   }).join("");
 }
 
-/* PROTOTYPE 5: invoice.json, the data the tutorial's pages were rendered from (the video project's file, with the
-   payment details the last steps show; fields the records do not have yet are skipped when it is read). Shown as a
-   point of its own before the step that loads it, the products folded after the first three; Copy takes the whole file. */
-async function invoiceFile(path: string) {
+/* invoice.json, the data the tutorial's pages were rendered from (the video project's file, with the payment details
+   the last steps show; fields the records do not have yet are skipped when it is read). The products fold after the
+   first three; Copy takes the whole file. */
+async function invoiceFile(path: string): Promise<CodeFile> {
   const code = readFileSync(path, "utf8").replace(/\r\n/g, "\n").trimEnd();
   const lines = (await codeToHtml(code, { lang: "json", themes, defaultColor: false })).match(/<code>([\s\S]*)<\/code>/)![1].split("\n");
   const rows = code.split("\n");
@@ -1044,51 +660,32 @@ async function invoiceFile(path: string) {
   return { name: "invoice.json", code, html };
 }
 
-/* a step's notes as lines: `from` is looked up among the added lines after the previous note, `to` below `from` */
-function resolveNotes(title: string, text: string, lines: string[], kinds: LineKind[], main: { from: number; to: number }): Note[] {
-  const sources = notes[title];
-
-  if (!sources)
-    return [{ ...main, text }];
-
-  const runs = changeRuns(lines, kinds);
-  let after = 0;
-
-  return sources.map(note => {
-    const find = (snippet: string, start: number) => {
-      const index = lines.findIndex((line, i) => i >= start && kinds[i] === "added" && line.includes(snippet));
-
-      if (index < 0)
-        throw new Error(`steps.data.ts: "${title}" has no added line with ${JSON.stringify(snippet)}`);
-
-      return index + 1;
-    };
-
-    const runOf = (line: number) => runs.find(run => run.from <= line && line <= run.to)!;
-    const first = find(note.from, after);
-    const last = note.to ? find(note.to, first) : first;
-    const from = runOf(first).from, to = runOf(last).to;
-    after = to;
-    return { from, to, text: note.text ?? text, sample: note.sample };
-  });
-}
-
-/* PROTOTYPE 5: a step option 5 does not show on its own (owner, 2026-12-07: the comments card is right from the
-   start, the order of its chain is a comment). The step before it, named here, takes its code and its pages */
-const toldBy: Record<string, string> = { "Order of the chain matters": "Conditionally show the comments card" };
-
-/* PROTOTYPE 5: option 5 saves the PDF from the first step, GeneratePdf instead of ShowInCompanion and no Companion
-   using; the Companion App is a link in the closing card. The pages do not change */
+/* the video previews every step in the Companion App; the tutorial saves the PDF from the first step instead, with no
+   Companion using, and the Companion App is a link in the closing card. The pages do not change */
 const toPdf = (code: string) => code.replace(/^using QuestPDF\.Companion;\n/m, "").replace(".ShowInCompanion();", '.GeneratePdf("invoice.pdf");');
 
-/* a code comment shows only in the step that adds its line (owner, 2026-12-07): later code blocks drop it from
-   unchanged lines. Copy keeps the program as it is */
+/* a step told together with the one before it, named here: that one shows its code and its pages. The comments card
+   is right from the start, and the order of its chain is a comment */
+const toldBy: Record<string, string> = { "Order of the chain matters": "Conditionally show the comments card" };
+
+/* a code comment shows only in the step that adds its line: later code blocks drop it from unchanged lines. Copy
+   keeps the program as it is */
 const commentOnce = (rows: Row[]): Row[] => rows.map(row => row.kind === "same" ? { ...row, text: row.text.replace(/\s+\/\/ .*$/, "") } : row);
 
 /* 1-based, among the lines Expand shows (removed ones left out): the first new line, else 1 */
 const firstAdded = (rows: Row[]) => Math.max(1, rows.filter(row => row.kind !== "removed").findIndex(row => row.kind === "added" && !isBlank(row.text)) + 1);
 
-/* a setup point: commands with comment lines; Copy takes the commands alone (zsh does not take # lines typed in) */
+async function listing(title: string, code: string, rows: Row[], fold: boolean): Promise<Listing> {
+  return {
+    title,
+    code,
+    outlineHtml: await outlineHtml(title, rows, { fold }),
+    wholeHtml: await outlineHtml(title, rows, { fold: false, comments: false }),
+    firstChange: firstAdded(rows)
+  };
+}
+
+/* commands with comment lines; Copy takes the commands alone (zsh does not take # lines typed in) */
 async function command(title: string, script: string): Promise<Command> {
   const html = await codeToHtml(script, { lang: "shellscript", themes, defaultColor: false });
   const code = script.split("\n").filter(line => line && !line.startsWith("#")).join("\n");
@@ -1098,125 +695,88 @@ async function command(title: string, script: string): Promise<Command> {
 export default defineLoader({
   watch: ["./steps/*.cs"],
   async load(files): Promise<typeof data> {
-    const sources = files
+    const programs = files
       .sort((a, b) => basename(a).localeCompare(basename(b)))
-      .map(file => readFileSync(file, "utf8").replace(/\r\n/g, "\n").replace(/[ \t]+$/gm, "").trimEnd());
+      .map(file => toPdf(readFileSync(file, "utf8").replace(/\r\n/g, "\n").replace(/[ \t]+$/gm, "").trimEnd()));
 
-    const steps: Step[] = [];
+    if (programs.length !== meta.length)
+      throw new Error(`steps.data.ts: ${programs.length} programs in ./steps, ${meta.length} entries in meta`);
+
+    const directory = resolve(dirname(files[0]), "..");
 
     /* the rendered pages live in docs/public; a page counts as changed when its image differs from the previous step's */
-    const publicDir = resolve(dirname(files[0]), "../../../../public");
+    const publicDir = resolve(directory, "../../../public");
     const hashOf = (url: string) => createHash("md5").update(readFileSync(publicDir + url)).digest("hex");
 
     /* the changed part of each page, measured from the page images (with hand-picked boxes where the content only
        reflowed); keyed by the image of the step that made the change. A change here needs a dev-server restart. */
-    const marks: Record<string, Mark> = JSON.parse(readFileSync(resolve(dirname(files[0]), "../marks.json"), "utf8"));
+    const marks: Record<string, Mark> = JSON.parse(readFileSync(resolve(directory, "marks.json"), "utf8"));
 
-    /* the steps that show the same page as this one: back to the last step that changed it, "8, 9 & 10" */
-    const pageSteps = (index: number) => {
-      let first = index;
-      while (first > 0 && meta[first].samePage)
-        first--;
-      const numbers = Array.from({ length: index - first + 1 }, (_, i) => first + i + 1);
-      return numbers.length > 1 ? `${numbers.slice(0, -1).join(", ")} & ${numbers[numbers.length - 1]}` : String(numbers[0]);
+    const imagesOf = (index: number) => Array.from({ length: meta[index].pages }, (_, page) => `/getting-started/steps/step-${String(index + 1).padStart(2, "0")}-${page}.webp`);
+
+    const pagesOf = (index: number) => {
+      while (meta[index].samePage)
+        index--;
+      return imagesOf(index);
     };
 
-    /* the step whose code option 5 shows for this one: the next step, when this one tells it too */
-    const pdfSource = (index: number) => meta[index + 1] && toldBy[meta[index + 1].title] === meta[index].title ? index + 1 : index;
+    const steps: Step[] = [];
+    let shownCode: string | undefined;
+    let shownPages: string[] = [];
 
-    for (const [index, code] of sources.entries()) {
-      const number = index + 1;
-      const before = index ? sources[index - 1].split("\n") : [];
-      const lines = code.split("\n");
-      const diff = diffLines(before, lines);
-      const shown = diff.filter(line => line.kind !== "removed");
-      const kinds = shown.map(line => line.kind === "added" && !isBlank(line.text) && index ? "added" : "same") as LineKind[];
-      const short = index ? hunks(diff) : lines.map(text => ({ kind: "same" as LineKind, text }));
-      const refined = index ? refineLines(diff) : shown.map(() => ({ added: false, words: [] as [number, number][] }));
+    for (const [index, { title }] of meta.entries()) {
+      if (toldBy[title])
+        continue;
 
-      /* option 2 points its bubbles at the new lines only; a step that only edits lines points at the edited ones */
-      const fine = refined.map(line => line.added ? "added" : "same") as LineKind[];
-      const pointKinds = fine.includes("added") ? fine : kinds;
-      /* a note may point at an edited line as well as at a new one */
-      const marked = index ? refined.map(line => line.added || line.words.length ? "added" : "same") as LineKind[] : kinds;
-      const m = meta[index];
+      /* the next step, when this one tells it too */
+      const source = index + 1 < meta.length && toldBy[meta[index + 1].title] === title ? index + 1 : index;
+      const code = programs[source];
+      const rows = shownCode === undefined ? code.split("\n").map(text => ({ kind: "same" as LineKind, text })) : commentOnce(diffLines(shownCode.split("\n"), code.split("\n")));
 
-      /* option 5 saves the PDF from the first step, and tells some steps together with the one before them */
-      const pdfCode = toPdf(sources[pdfSource(index)]);
-      const pdfRows = index ? commentOnce(diffLines(toPdf(sources[pdfSource(index - 1)]).split("\n"), pdfCode.split("\n"))) : pdfCode.split("\n").map(text => ({ kind: "same" as LineKind, text }));
+      /* a step that changes nothing here (it only swaps the Companion preview for GeneratePdf) is left out */
+      if (shownCode !== undefined && rows.every(row => row.kind === "same"))
+        continue;
+
+      const pages = pagesOf(source);
+      const changed = pages.findIndex((url, page) => !shownPages[page] || hashOf(url) !== hashOf(shownPages[page]));
 
       steps.push({
-        number,
-        id: `step-${number}`,
-        chapter: m.chapter,
-        title: m.title,
-        text: m.text,
-        code,
-        html: await highlight(code, kinds),
-        fineHtml: await highlightFine(code, refined),
-        lines: lines.length,
-        added: diff.filter(line => line.kind === "added" && !isBlank(line.text)).length,
-        removed: diff.filter(line => line.kind === "removed" && !isBlank(line.text)).length,
-        diffHtml: await highlight(short.map(line => line.text).join("\n"), short.map(line => line.kind)),
-        outlineHtml: await outlineHtml(m.title, pdfRows, { fold: index > 0 }),
-        wholeHtml: await outlineHtml(m.title, pdfRows, { fold: false, notes: false }),
-        pdfCode,
-        pdfFirstChange: firstAdded(pdfRows),
-        pdfPages: [],
-        pdfSkipped: index > 0 && pdfRows.every(row => row.kind === "same"),
-        files: m.title === "Load the invoice from JSON" ? [await invoiceFile(resolve(dirname(files[0]), "../invoice.json"))] : [],
-        firstChange: Math.max(1, kinds.indexOf("added") + 1),
-        mainChange: mainChange(shown.map(line => line.text), pointKinds),
-        changes: changeRuns(shown.map(line => line.text), kinds).filter(run => !run.usings).map(({ from, to }) => ({ from, to })),
-        notes: resolveNotes(m.title, m.text, shown.map(line => line.text), marked, mainChange(shown.map(line => line.text), pointKinds)),
-        folds: index ? folds(shown.map(line => line.text), kinds) : [],
-        pages: m.samePage ? steps[index - 1].pages : Array.from({ length: m.pages }, (_, page) => `/getting-started/steps/step-${String(number).padStart(2, "0")}-${page}.webp`),
-        samePage: !!m.samePage,
-        pageSteps: pageSteps(index),
-        changedPages: [],
-        focusPage: -1,
-        marks: m.samePage ? [] : Array.from({ length: m.pages }, (_, page) => marks[`/getting-started/steps/step-${String(number).padStart(2, "0")}-${page}.webp`] ?? null)
+        ...await listing(title, code, rows, shownCode !== undefined),
+        pages,
+        focusPage: changed,
+        marks: meta[source].samePage ? [] : imagesOf(source).map(url => marks[url] ?? null),
+        file: title === "Load the invoice from JSON" ? await invoiceFile(resolve(directory, "invoice.json")) : undefined
       });
 
-      const current = steps[steps.length - 1];
-      const previous = steps[steps.length - 2];
-      current.changedPages = current.pages.filter((url, page) => !previous || !previous.pages[page] || hashOf(url) !== hashOf(previous.pages[page]));
-      current.focusPage = current.changedPages.length ? current.pages.indexOf(current.changedPages[0]) : -1;
+      shownCode = code;
+      shownPages = pages;
     }
 
-    steps.forEach((step, index) => step.pdfPages = steps[pdfSource(index)].pages);
+    for (const title of [...Object.keys(comments), ...Object.keys(marking)])
+      if (!steps.some(step => step.title === title))
+        throw new Error(`steps.data.ts: "${title}" in the comments or marking table is no step the page shows`);
 
-    /* option 5's licence point: the program after "Position and style the text", with a comment naming the other
-       licence types under its licence line. The point's text describes the licences */
-    const extra = async (title: string, code: string, rows: Row[]): Promise<Extra> => ({
-      title,
-      code,
-      outlineHtml: await outlineHtml(title, rows, { fold: true }),
-      wholeHtml: await outlineHtml(title, rows, { fold: false, notes: false }),
-      firstChange: firstAdded(rows)
-    });
-    const titled = steps.find(step => step.title === "Position and style the text")!.pdfCode;
+    /* the licence point: the program after "Position and style the text", with a comment naming the other licence
+       types under its licence line */
+    const titled = steps.find(step => step.title === "Position and style the text")!.code;
     const licenseLine = titled.split("\n").findIndex(text => text.startsWith("QuestPDF.Settings.License"));
     const licenseRows: Row[] = titled.split("\n").flatMap((text, index) => index === licenseLine
       ? [{ kind: "same", text }, { kind: "added", text: "// Community, Professional or Enterprise" }]
       : [{ kind: "same", text }]);
-    const license = await extra("Choose a license", licenseRows.map(row => row.text).join("\n"), commentOnce(licenseRows));
+    const license = await listing("Choose a license", licenseRows.map(row => row.text).join("\n"), commentOnce(licenseRows), true);
     license.firstChange = licenseLine + 1;
 
     return {
       steps,
-      chapters: chapters.map(chapter => ({ ...chapter, steps: steps.filter(step => step.chapter === chapter.id).map(step => step.number) })),
-      setup: [
-        await command("Set up the project", [
-          "# create a fresh, empty dotnet project",
-          "dotnet new console -n SampleInvoice",
-          "cd SampleInvoice",
-          "",
-          "# install the QuestPDF NuGet package via the command-line tool,",
-          "# or via your IDE's NuGet package manager",
-          "dotnet add package QuestPDF"
-        ].join("\n"))
-      ],
+      setup: await command("Set up the project", [
+        "# create a fresh, empty dotnet project",
+        "dotnet new console -n SampleInvoice",
+        "cd SampleInvoice",
+        "",
+        "# install the QuestPDF NuGet package via the command-line tool,",
+        "# or via your IDE's NuGet package manager",
+        "dotnet add package QuestPDF"
+      ].join("\n")),
       license
     };
   }
