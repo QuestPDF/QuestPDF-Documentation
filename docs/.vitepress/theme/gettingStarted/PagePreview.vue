@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { faArrowLeft, faArrowRight } from "@fortawesome/pro-regular-svg-icons";
 import Icon from "../Icon.vue";
+import PageMark from "./PageMark.vue";
 import { isArrowKey, takeKey } from "./arrowKeys";
 import type { Mark } from "./steps.data";
 
@@ -9,7 +10,7 @@ import type { Mark } from "./steps.data";
    one. The buttons on the page's two edges and the ← → keys turn the pages. */
 const props = defineProps<{ pages: string[]; focus: number; marks: (Mark | null)[] }>();
 
-const page = ref(0);
+const page = ref(Math.max(0, props.focus));
 
 /* a new step opens on `focus` (the page it changed); with none (-1) the page shown stays, if the step has it */
 watch(() => props.pages, pages => {
@@ -65,18 +66,9 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
           <Transition name="fade">
             <img :key="src" :src="src" alt="" loading="lazy" />
           </Transition>
-          <template v-if="index === page">
-            <Transition name="mark">
-              <span v-if="mark?.w" :key="src" class="mark" aria-hidden="true"
-                    :style="{ left: `${mark.x! * 100}%`, top: `${mark.y! * 100}%`, width: `${mark.w * 100}%`, height: `${mark.h! * 100}%` }"></span>
-            </Transition>
-            <Transition name="mark">
-              <span v-if="mark?.badges" :key="src" class="badges" aria-hidden="true">
-                <span v-for="badge of mark.badges" :key="badge.label" class="badge"
-                      :style="{ left: `${badge.x * 100}%`, top: `${badge.y * 100}%` }">{{ badge.label }}</span>
-              </span>
-            </Transition>
-          </template>
+          <Transition name="mark">
+            <PageMark v-if="index === page && mark" :key="src" :mark="mark" />
+          </Transition>
         </div>
       </div>
       <button v-if="page > 0" type="button" class="edge prev" aria-label="Previous page" @click="turn(-1)"><Icon :icon="faArrowLeft" /></button>
@@ -171,41 +163,7 @@ html.dark .sheet:not(.behind) {
   object-fit: contain;
 }
 
-/* Marks: what the step changed on the page; they appear once the new page has faded in */
-.mark {
-  position: absolute;
-  z-index: 1;
-  border: 2px solid #1976D2;
-  border-radius: 6px;
-  box-shadow: 0 0 0 4px color-mix(in srgb, #1976D2 16%, transparent);
-  pointer-events: none;
-}
-
-.badges {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  container-type: inline-size;
-}
-
-.badge {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  width: clamp(22px, 9cqw, 44px);
-  aspect-ratio: 1;
-  translate: -50% -50%;
-  border: 1.5px solid #1976D2;
-  border-radius: 50%;
-  font-size: clamp(0.75rem, 4.2cqw, 1.125rem);
-  font-weight: 700;
-  line-height: 1;
-  color: #1976D2;
-  background-color: rgba(255, 255, 255, 0.9);
-  box-shadow: 0 0 0 4px color-mix(in srgb, #1976D2 14%, transparent);
-}
-
+/* Marks (PageMark.vue) appear once the new page has faded in */
 .mark-enter-active {
   transition: opacity 0.4s ease 0.3s, transform 0.4s ease 0.3s;
 }

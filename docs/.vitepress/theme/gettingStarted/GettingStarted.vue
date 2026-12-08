@@ -6,6 +6,7 @@ import { useStepKeys } from "./arrowKeys";
 import NextSteps from "./NextSteps.vue";
 import CodePane from "./CodePane.vue";
 import PagePreview from "./PagePreview.vue";
+import StepResult from "./StepResult.vue";
 
 /* the steps' elements, in the order of `points` */
 const steps: HTMLElement[] = [];
@@ -14,6 +15,10 @@ const steps: HTMLElement[] = [];
 const band = 0.45;
 const active = ref(0);
 const preview = computed(() => points[active.value]);
+
+/* Below 960px there is no room for the page beside the steps: each step that changed the pages shows its result above
+   its code (StepResult.vue), and the finished invoice closes the tutorial */
+const finished = points[points.length - 1].pages;
 
 /* the step whose heading is pinned under the navbar: only that heading covers the code passing under it. At rest the
    cover would hide the canvas's glow, dots and grain behind the heading */
@@ -78,6 +83,7 @@ useDotWings(root);
               <div v-if="point.links" class="links">
                 <a v-for="link of point.links" :key="link.href" class="action" :href="link.href">{{ link.label }}</a>
               </div>
+              <StepResult v-if="point.focusPage >= 0" class="result" :pages="point.pages" :focus="point.focusPage" :marks="point.marks" />
               <CodePane class="code" :html="point.html" :code="point.code" :whole-html="point.wholeHtml" />
             </article>
           </template>
@@ -89,6 +95,9 @@ useDotWings(root);
       </div>
 
       <div class="dotted-divider closing-divider" aria-hidden="true"></div>
+      <div class="finished">
+        <PagePreview :pages="finished" :focus="0" :marks="[]" />
+      </div>
       <NextSteps ref="closing" />
     </div>
   </div>
@@ -127,8 +136,14 @@ useDotWings(root);
   opacity: 1;
 }
 
-.code {
+.code,
+.result {
   margin-top: calc(32px - var(--title-gap));
+}
+
+.result,
+.finished {
+  display: none;
 }
 
 /* the licence point's links, between its text and its code */
@@ -226,6 +241,24 @@ useDotWings(root);
 
   .paper {
     display: none;
+  }
+
+  .result {
+    display: block;
+  }
+
+  .result + .code {
+    margin-top: calc(8px - var(--title-gap));
+  }
+
+  /* a page's shape for the preview to fill, with room on the left for its two pages behind */
+  .finished {
+    box-sizing: content-box;
+    display: grid;
+    aspect-ratio: 210 / 297;
+    width: min(100% - 28px, 520px);
+    margin: 0 auto var(--section-gap);
+    padding-left: 28px;
   }
 
   /* here the navbar scrolls away and VitePress pins its 48px "Return to top" bar to the top instead */
