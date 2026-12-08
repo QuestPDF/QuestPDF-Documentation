@@ -35,7 +35,7 @@
         <button v-if="license.price" type="button" class="action" @click="paddle.startCheckout(license.paddlePriceId)">
           Purchase License
         </button>
-        <a v-else class="action" href="/quick-start.html">Get Started</a>
+        <a v-else class="action" href="/getting-started.html">Get Started</a>
 
         <p class="footnote" v-html="license.footnote" />
       </section>

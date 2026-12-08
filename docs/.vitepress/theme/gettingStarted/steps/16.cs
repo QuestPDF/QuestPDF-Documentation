@@ -1,0 +1,126 @@
+using System.Globalization;
+using System.Text.Json;
+using QuestPDF.Companion;
+using QuestPDF.Fluent;
+using QuestPDF.Helpers;
+using QuestPDF.Infrastructure;
+
+QuestPDF.Settings.License = LicenseType.Evaluation;
+
+CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-US");
+
+var invoice = JsonSerializer.Deserialize<Invoice>(
+    File.ReadAllText("invoice.json"),
+    new JsonSerializerOptions { PropertyNameCaseInsensitive = true })!;
+
+Document
+    .Create(container => container.Page(page =>
+    {
+        page.Margin(2, Unit.Centimetre);
+        
+        page.Header().Element(ComposeHeader);
+        
+        page.Content().PaddingVertical(30).Element(ComposeContent);
+        
+        page.Footer().AlignCenter().Text(text =>
+        {
+            text.CurrentPageNumber();
+            text.Span(" / ");
+            text.TotalPages();
+        });
+    }))
+    .ShowInCompanion();
+    
+void ComposeHeader(IContainer container)
+{
+    container.Row(row =>
+    {
+        row.RelativeItem().Column(column =>
+        {
+            column.Item()
+                .Text($"Invoice #{invoice.InvoiceNumber}")
+                .FontSize(20)
+                .Bold()
+                .FontColor(Colors.Blue.Darken1);
+
+            column.Item()
+                .ShowOnce()
+                .PaddingTop(10)
+                .Text(text =>
+                {
+                    text.Span("Issue date: ").Bold();
+                    text.Span(invoice.IssueDate.ToString("MMMM d, yyyy"));
+                });
+
+            column.Item()
+                .ShowOnce()
+                .Text(text =>
+                {
+                    text.Span("Due date: ").Bold();
+                    text.Span(invoice.DueDate.ToString("MMMM d, yyyy"));
+                });
+        });
+
+        row.AutoItem().ShowOnce().Height(50).Image("logo.webp");
+    });
+}
+
+void ComposeContent(IContainer container)
+{
+    container.Element(ComposeTable);
+}
+
+void ComposeTable(IContainer container)
+{
+    container.Table(table =>
+    {
+        table.ColumnsDefinition(columns =>
+        {
+            columns.ConstantColumn(30);
+            columns.RelativeColumn(3);
+            columns.RelativeColumn();
+            columns.RelativeColumn();
+            columns.RelativeColumn();
+        });
+        
+        table.Header(header =>
+        {
+            header.Cell().Element(CellStyle).Text("#");
+            header.Cell().Element(CellStyle).PaddingBottom(5).Text("Product");
+            header.Cell().Element(CellStyle).AlignRight().Text("Unit price");
+            header.Cell().Element(CellStyle).AlignRight().Text("Quantity");
+            header.Cell().Element(CellStyle).AlignRight().Text("Total");
+            
+            static IContainer CellStyle(IContainer container) => container
+                .DefaultTextStyle(x => x.Bold())
+                .BorderBottom(1)
+                .BorderColor(Colors.Black)
+                .PaddingVertical(5);
+        });
+        
+        foreach (var (index, product) in invoice.Products.Index())
+        {
+            table.Cell().Element(CellStyle).Text($"{index + 1}");
+            table.Cell().Element(CellStyle).Text(product.Name);
+            table.Cell().Element(CellStyle).AlignRight().Text($"${product.UnitPrice:N2}");
+            table.Cell().Element(CellStyle).AlignRight().Text($"{product.Quantity}");
+            table.Cell().Element(CellStyle).AlignRight().Text($"${product.UnitPrice * product.Quantity:N2}");
+            
+            static IContainer CellStyle(IContainer container)
+                => container.BorderBottom(1).BorderColor(Colors.Grey.Lighten2).PaddingVertical(5);
+        }
+    });
+}
+
+record Invoice(
+    string InvoiceNumber,
+    DateOnly IssueDate,
+    DateOnly DueDate,
+    Company Seller,
+    Company Customer,
+    string? Comments,
+    List<Product> Products);
+
+record Company(string Name, string Street, string CityState, string TaxId);
+
+record Product(string Name, decimal UnitPrice, int Quantity);
