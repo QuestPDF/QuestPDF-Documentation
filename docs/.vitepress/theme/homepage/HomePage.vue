@@ -9,7 +9,7 @@
           <HomePageCtaCard
               title="Invoice in 10 minutes"
               description="Learn the core concepts step by step, from blank page to finished PDF in under 200 lines of C# code."
-              href="/quick-start.html">
+              href="/getting-started.html">
             <template #visual="{ active, visible }">
               <HomePageCtaBuildVisual :active="active" :visible="visible" />
             </template>
