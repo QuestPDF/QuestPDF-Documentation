@@ -8,7 +8,7 @@
         <template v-if="plannedCardsReady">
           <HomePageCtaCard
               title="Invoice in 10 minutes"
-              description="Learn the core concepts step by step, from blank page to finished PDF in under 200 lines of C# code."
+              description="Learn the core concepts step by step, from blank page to finished PDF in under 250 lines of C# code."
               href="/getting-started.html">
             <template #visual="{ active, visible }">
               <HomePageCtaBuildVisual :active="active" :visible="visible" />
@@ -31,7 +31,7 @@
         <template v-else>
           <HomePageCtaCard
               title="Read the tutorial"
-              description="Learn the library and build a professional invoice under 200 lines of C# code"
+              description="Learn the library and build a professional invoice under 250 lines of C# code"
               href="/getting-started.html">
             <template #visual="{ active, visible }">
               <HomePageCtaBuildVisual :active="active" :visible="visible" />

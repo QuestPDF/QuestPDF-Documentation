@@ -1,10 +1,10 @@
 import {readFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
-import {defineConfig, type DefaultTheme, HeadConfig} from 'vitepress'
+import {defineConfig, HeadConfig} from 'vitepress'
 import llmstxt from 'vitepress-plugin-llms'
 import {
-    faCode, faFileLines, faImage, faLayerGroup, faLink, faPageBreak, faRocketLaunch, faRulerCombined, faSignsPost,
-    faTableLayout, faText, faUniversalAccess
+    faCode, faFileLines, faImage, faLayerGroup, faLink, faPageBreak, faRocketLaunch, faRulerCombined,
+    faTableLayout, faText, faUniversalAccess, faWindowRestore
 } from '@fortawesome/pro-light-svg-icons'
 import imageSizePlugin from "./markdownit-imagesize-plugin.ts";
 import {getOgImageHead, writeOgImage} from "./ogImage.ts";
@@ -22,14 +22,6 @@ function getPlausibleScript() : HeadConfig[] {
         ['script', { src: 'https://plausible.io/js/pa-PaMEMtNHk1CpgVNx3BvS3.js', crossorigin: 'anonymous', async: "" }],
         ['script', {}, `window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()`],
     ]
-}
-
-
-/* llms.txt lists documentation pages only; an external sidebar link (GitHub releases) has no markdown source */
-function withoutExternalLinks(items: DefaultTheme.SidebarItem[]): DefaultTheme.SidebarItem[] {
-    return items
-        .filter(item => !item.link || !/^https?:\/\//.test(item.link))
-        .map(item => item.items ? { ...item, items: withoutExternalLinks(item.items) } : item);
 }
 
 export default defineConfig<ThemeConfig>({
@@ -50,7 +42,6 @@ export default defineConfig<ThemeConfig>({
           statisticsPlugin(),
 
           llmstxt({
-              sidebar: sidebar => Array.isArray(sidebar) ? withoutExternalLinks(sidebar) : sidebar,
               domain: 'https://www.questpdf.com',
               customLLMsTxtTemplate: llmsTxtTemplate,
               ignoreFiles: [
@@ -113,27 +104,8 @@ export default defineConfig<ThemeConfig>({
         ],
         docFooter: { prev: false, next: false },
         sidebar: [
-            {
-                text: 'Getting started',
-                icon: faRocketLaunch,
-                collapsed: true,
-                items: [
-                    { text: 'Getting started', link: '/getting-started' },
-                    { text: 'License configuration', link: '/license/configuration' },
-                    { text: 'ASP.NET integration', link: '/examples/aspnet-integration' },
-                    { text: 'Companion app', link: '/companion' },
-                ]
-            },
-            {
-                text: 'Project',
-                icon: faSignsPost,
-                collapsed: true,
-                items: [
-                    { text: 'Roadmap', link: '/roadmap' },
-                    { text: 'Releases', link: 'https://github.com/QuestPDF/QuestPDF/releases' },
-                    { text: 'Acknowledgements', link: '/acknowledgements' },
-                ]
-            },
+            { text: 'Getting started', icon: faRocketLaunch, link: '/getting-started' },
+            { text: 'Companion app', icon: faWindowRestore, link: '/companion' },
             {
                 text: 'PDF operations',
                 icon: faLayerGroup,

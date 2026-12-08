@@ -1,29 +1,35 @@
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { faArrowLeft, faArrowRight } from "@fortawesome/pro-regular-svg-icons";
 import Icon from "../Icon.vue";
+import { isArrowKey, takeKey } from "./arrowKeys";
 import type { Mark } from "./steps.data";
 
-/* The step's rendered pages as a pile: the page shown in front, at the preview's full height, the others behind it,
+/* A step's rendered pages as a pile: the page shown in front, at the preview's full height, the others behind it,
    each 14px further left and 3% smaller, so it is plain there is more than one page. The ‹ › buttons on the page's
-   two edges turn the pages. A change of step crossfades: the old image stays under the new one until it has loaded. */
-const props = defineProps<{ pages: string[]; focus?: number; marks?: (Mark | null)[] }>();
+   two edges and the ← → keys turn the pages. A change of step crossfades: the old image stays under the new one
+   until it has loaded. */
+const props = defineProps<{ pages: string[]; focus: number; marks: (Mark | null)[] }>();
 
-/* a preview made for one step opens on its `focus` page straight away */
-const page = ref(props.focus !== undefined && props.focus > 0 ? Math.min(props.focus, props.pages.length - 1) : 0);
+const page = ref(0);
 
-/* a new step opens on `focus` (the page that changed) when given; otherwise the page shown stays, if it still exists */
+/* a new step opens on `focus` (the page it changed); with none (-1) the page shown stays, if the step has it */
 watch(() => props.pages, pages => {
-  if (props.focus !== undefined && props.focus >= 0)
+  if (props.focus >= 0)
     page.value = Math.min(props.focus, pages.length - 1);
   else if (page.value >= pages.length)
     page.value = 0;
 });
 
-/* the part of the page shown that the step changed; framed in blue so the eye knows where to look */
-const mark = computed(() => props.marks?.[page.value] ?? null);
+/* the part of the page shown that the step changed, framed in blue so the eye knows where to look */
+const mark = computed(() => props.marks[page.value]);
 
-/* a page owning the keyboard can turn the pages: `turn(1)` and `turn(-1)`; false when there is no page that way */
+/* the pages from the one shown to the deepest in the pile: the nearest first, at equal distance the next page before
+   the previous one */
+const pile = computed(() => props.pages.map((_, index) => index)
+  .sort((a, b) => Math.abs(a - page.value) - Math.abs(b - page.value) || b - a));
+
+/* false when there is no page that way */
 function turn(delta: number) {
   const to = page.value + delta;
 
@@ -34,86 +40,73 @@ function turn(delta: number) {
   return true;
 }
 
-defineExpose({ turn });
+/* the keys are left alone while the preview is not on screen (it is hidden on narrow screens) */
+const root = ref<HTMLElement>();
 
-/* how far behind the page shown another page lies, the nearest first; at equal distance the next page before the
-   previous one */
-const rank = (index: number) => {
-  if (index === page.value)
-    return 0;
+function onKey(event: KeyboardEvent) {
+  const box = root.value!.getBoundingClientRect();
+  const onScreen = box.height > 0 && box.bottom >= 0 && box.top <= window.innerHeight;
 
-  const others = props.pages.map((_, other) => other).filter(other => other !== page.value)
-    .sort((a, b) => Math.abs(a - page.value) - Math.abs(b - page.value) || b - a);
+  if (onScreen && isArrowKey(event, ["ArrowLeft", "ArrowRight"]) && turn(event.key === "ArrowRight" ? 1 : -1))
+    takeKey(event);
+}
 
-  return others.indexOf(index) + 1;
-};
+onMounted(() => window.addEventListener("keydown", onKey));
+onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
 </script>
 
 <template>
-  <figure class="page-preview">
-    <div class="sheets">
-      <!-- keyed by page number, so a new step with as many pages only swaps the images -->
-      <div class="pile-frame">
-        <!-- the sheets in a layer of their own: a page can fade the pile as a whole (dark theme) without the pile showing
-             through the page in front, and without fading the buttons -->
-        <div class="pile-sheets">
-          <div v-for="(src, index) of pages" :key="index" class="sheet" :class="{ behind: index !== page }"
-               :style="{ '--r': rank(index) }" :aria-hidden="index !== page">
-            <Transition name="fade">
-              <img :key="src" :src="src" alt="" loading="lazy" />
+  <figure ref="root" class="page-preview">
+    <div class="pile">
+      <!-- the sheets in a layer of their own: the dark theme fades the pile as a whole, without the pile showing
+           through the page in front, and without fading the buttons -->
+      <div class="sheets">
+        <!-- keyed by page number, so a new step with as many pages only swaps the images -->
+        <div v-for="(src, index) of pages" :key="index" class="sheet" :class="{ behind: index !== page }"
+             :style="{ '--r': pile.indexOf(index) }" :aria-hidden="index !== page">
+          <Transition name="fade">
+            <img :key="src" :src="src" alt="" loading="lazy" />
+          </Transition>
+          <template v-if="index === page">
+            <Transition name="mark">
+              <span v-if="mark?.w" :key="src" class="mark" aria-hidden="true"
+                    :style="{ left: `${mark.x! * 100}%`, top: `${mark.y! * 100}%`, width: `${mark.w * 100}%`, height: `${mark.h! * 100}%` }"></span>
             </Transition>
-            <template v-if="index === page">
-              <Transition name="mark">
-                <span v-if="mark?.w" :key="src" class="mark" aria-hidden="true"
-                      :style="{ left: `${mark.x! * 100}%`, top: `${mark.y! * 100}%`, width: `${mark.w * 100}%`, height: `${mark.h! * 100}%` }"></span>
-              </Transition>
-              <Transition name="mark">
-                <span v-if="mark?.badges" :key="src" class="badges" aria-hidden="true">
-                  <span v-for="badge of mark.badges" :key="badge.label" class="badge"
-                        :style="{ left: `${badge.x * 100}%`, top: `${badge.y * 100}%` }">{{ badge.label }}</span>
-                </span>
-              </Transition>
-            </template>
-          </div>
+            <Transition name="mark">
+              <span v-if="mark?.badges" :key="src" class="badges" aria-hidden="true">
+                <span v-for="badge of mark.badges" :key="badge.label" class="badge"
+                      :style="{ left: `${badge.x * 100}%`, top: `${badge.y * 100}%` }">{{ badge.label }}</span>
+              </span>
+            </Transition>
+          </template>
         </div>
-        <template v-if="pages.length > 1">
-          <button v-if="page > 0" type="button" class="edge prev" aria-label="Previous page" @click="page--"><Icon :icon="faArrowLeft" /></button>
-          <button v-if="page < pages.length - 1" type="button" class="edge next" aria-label="Next page" @click="page++"><Icon :icon="faArrowRight" /></button>
-        </template>
       </div>
+      <button v-if="page > 0" type="button" class="edge prev" aria-label="Previous page" @click="turn(-1)"><Icon :icon="faArrowLeft" /></button>
+      <button v-if="page < pages.length - 1" type="button" class="edge next" aria-label="Next page" @click="turn(1)"><Icon :icon="faArrowRight" /></button>
     </div>
   </figure>
 </template>
 
 <style scoped>
+/* the page keeps A4's shape within the preview's width and height, so it is often narrower than the preview: it sits
+   on the right, level with the navigation bar's last item, not centred */
 .page-preview {
-  margin: 0;
   display: flex;
-  flex-direction: column;
-  gap: 12px;
-  height: 100%;
-  min-height: 0;
-}
-
-.sheets {
-  flex: 1;
-  display: flex;
-  gap: 12px;
-  justify-content: center;
+  justify-content: flex-end;
   align-items: flex-start;
-  min-height: 0;
+  height: 100%;
+  margin: 0;
   container-type: size;
 }
 
-/* the page in front keeps A4's shape within the preview's width and height */
-.pile-frame {
+.pile {
   position: relative;
   flex: none;
   width: min(100cqw, 100cqh * 210 / 297);
   aspect-ratio: 210 / 297;
 }
 
-.pile-sheets {
+.sheets {
   position: absolute;
   inset: 0;
 }
@@ -122,8 +115,6 @@ const rank = (index: number) => {
   position: absolute;
   inset: 0;
   z-index: 10;
-  aspect-ratio: 210 / 297;
-  width: 100%;
   border-radius: 4px;
   background-color: #FFF;
   box-shadow: 0 0 0 1px rgba(16, 24, 40, 0.08), 0 12px 32px -12px rgba(16, 24, 40, 0.35);
@@ -157,6 +148,22 @@ const rank = (index: number) => {
 
 html.dark .sheet.behind {
   --shade: calc(0.3 + var(--r) * 0.12);
+}
+
+/* dark theme: the white page is toned down a little and lit softly, so it does not glare against the dark canvas. The
+   opacity is on the whole pile, not on each sheet or image: the images crossfade between steps, and two half-faded
+   images over the canvas would dip darker mid-fade; a sheet faded on its own would let the pages behind show through */
+html.dark .sheets {
+  opacity: 0.85;
+}
+
+html.dark .sheet {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+/* the glow once, around the page in front: on every sheet of the pile it added up */
+html.dark .sheet:not(.behind) {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 0 48px 0 rgba(255, 255, 255, 0.06);
 }
 
 .sheet img {
@@ -269,7 +276,7 @@ html.dark .sheet.behind {
   color: #1976D2;
 }
 
-.pile-frame:hover .edge,
+.pile:hover .edge,
 .edge:focus-visible {
   visibility: visible;
 }

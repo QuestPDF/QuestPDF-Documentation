@@ -32,6 +32,7 @@ const columns: FooterColumn[] = [
       { label: "Getting started", href: "/getting-started.html" },
       { label: "Features overview", href: "/features-overview.html" },
       { label: "Companion app", href: "/companion.html" },
+      { label: "Acknowledgements", href: "/acknowledgements.html" },
     ]
   },
   {
@@ -47,6 +48,7 @@ const columns: FooterColumn[] = [
     title: "Licensing & Pricing",
     links: [
       { label: "Pricing", href: "/pricing.html" },
+      { label: "License Configuration", href: "/license/configuration.html" },
       { label: "License Selection Guide", href: "/license/guide.html" },
       { label: "Community License", href: "/license/community.html" },
       { label: "Professional & Enterprise", href: "/license/professional-enterprise.html" },

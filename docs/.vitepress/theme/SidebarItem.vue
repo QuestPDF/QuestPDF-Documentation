@@ -7,9 +7,9 @@ import Icon from "./Icon.vue";
 import { sidebarChapter, splitLink } from "./sidebarChapter";
 import type { SidebarItem } from "./themeConfig";
 
-/* One entry of the documentation menu: a section (top level, with an icon and a fold button), a sub-section (a label
-   over its pages) or a link to a page or to a chapter of one ("/page#chapter"). It takes the place of VitePress's
-   VPSidebarItem through the alias in config.ts. */
+/* One entry of the documentation menu: a section (top level, with an icon and a fold button), a top-level link drawn
+   like a section, a sub-section (a label over its pages) or a link to a page or to a chapter of one ("/page#chapter").
+   It takes the place of VitePress's VPSidebarItem through the alias in config.ts. */
 const { item, depth } = defineProps<{ item: SidebarItem; depth: number }>();
 
 const route = useRoute();
@@ -58,7 +58,15 @@ const { close: closeDrawer } = useSidebarControl();
 </script>
 
 <template>
+  <!-- VitePress gathers top-level links into a group without a name, which has no row of its own -->
+  <ul v-if="!item.text && !item.link" class="links">
+    <li v-for="child in item.items" :key="child.link ?? child.text">
+      <SidebarItem :item="child" :depth="depth" />
+    </li>
+  </ul>
+
   <component
+      v-else
       :is="hasItems ? 'section' : 'div'"
       class="sidebar-item"
       :class="[kind, { 'is-collapsed': collapsed, 'is-current': isCurrent, 'has-current': hasCurrent }]">
@@ -72,7 +80,8 @@ const { close: closeDrawer } = useSidebarControl();
           :target="item.target"
           :aria-current="isCurrent ? 'page' : undefined"
           @click="closeDrawer">
-        <span class="marker" />
+        <Icon v-if="item.icon" class="section-icon" :icon="item.icon" />
+        <span v-if="depth > 0" class="marker" />
         <p class="text"><bdi v-html="item.text" /></p>
       </VPLink>
 
@@ -139,6 +148,14 @@ const { close: closeDrawer } = useSidebarControl();
 
 .is-section > .row:hover {
   background-color: var(--doc-hover);
+}
+
+/* a top-level link fills its row, so the whole highlighted row opens the page */
+.is-section > .row > .page-link {
+  align-self: stretch;
+  gap: 10px;
+  margin-inline: -12px -8px;
+  padding-inline: 12px 8px;
 }
 
 .section-icon {

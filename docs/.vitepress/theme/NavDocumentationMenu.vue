@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import {
-  faBadgeCheck,
   faGift,
   faObjectsColumn,
   faRocketLaunch,
@@ -21,7 +20,6 @@ const route = useRoute();
 const groups = [
   [
     { icon: faRocketLaunch, title: "Getting started", link: "/getting-started" },
-    { icon: faBadgeCheck, title: "License configuration", link: "/license/configuration" },
     { icon: faObjectsColumn, title: "Features overview", link: "/features-overview" },
     { icon: faWindowRestore, title: "Companion app", link: "/companion" }
   ],

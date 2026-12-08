@@ -1,21 +1,12 @@
 <script setup lang="ts">
-import { nextTick, ref, watch } from "vue";
+import { ref, watch } from "vue";
 import { faAnglesUpDown, faClipboard, faClipboardCheck } from "@fortawesome/pro-regular-svg-icons";
 import type { IconDefinition } from "@fortawesome/fontawesome-common-types";
 import Icon from "../Icon.vue";
 
-/* Highlighted code with Copy, and Expand / Collapse when the page has a whole file to swap in. `scrollTo` scrolls the
-   pane itself (never the page) so that line sits near the top third. */
-const props = defineProps<{
-  html: string;
-  code: string;
-  scrollTo?: number;
-  numbers?: boolean;
-  expandable?: boolean;
-  expanded?: boolean;
-}>();
-
-const emit = defineEmits<{ expand: [] }>();
+/* Highlighted code with Copy. With `wholeHtml`, Expand swaps the folded code for the whole file, numbered, in a pane
+   of its own height. */
+const props = defineProps<{ html: string; code: string; wholeHtml?: string }>();
 
 /* Font Awesome has no inward pair of angles for Collapse: this is its angles-up-down with the two angles swapped */
 const faAnglesDownUp = {
@@ -39,40 +30,39 @@ async function copy() {
   copiedTimer = setTimeout(() => copied.value = false, 1500);
 }
 
+const expanded = ref(false);
 const body = ref<HTMLElement>();
 
-/* a folded part (steps.data.ts `outlineHtml`) opens in place on a click on its pill */
+/* the whole file opens at the step's first change: the pane itself scrolls (never the page) until that line sits near
+   its top third */
+watch(expanded, () => {
+  const change = expanded.value ? body.value?.querySelector<HTMLElement>(".changed, .added") : null;
+
+  if (change)
+    body.value!.scrollTo({ top: Math.max(0, change.offsetTop - body.value!.clientHeight / 3), behavior: "smooth" });
+}, { flush: "post" });
+
+/* a folded part (codeHtml.ts) opens in place on a click on its pill */
 function openFold(event: MouseEvent) {
-  const toggle = (event.target as Element).closest<HTMLElement>(".fold-toggle");
+  const pill = (event.target as Element).closest<HTMLElement>(".fold-toggle");
 
-  if (!toggle || !body.value)
+  if (!pill)
     return;
 
-  body.value.querySelector<HTMLElement>(`.fold-lines[data-fold="${toggle.dataset.fold}"]`)?.removeAttribute("hidden");
-  toggle.nextElementSibling?.classList.contains("fold-tail") && toggle.nextElementSibling.setAttribute("hidden", "");
-  toggle.hidden = true;
+  body.value!.querySelector(`.fold-lines[data-fold="${pill.dataset.fold}"]`)?.removeAttribute("hidden");
 
-  /* a pill on a line of its own (invoice.json's products) takes its line with it */
-  toggle.closest(".fold-only")?.setAttribute("hidden", "");
+  /* the pill goes with what follows it (`}));`) and, when it has a line of its own (invoice.json's products), with
+     that line */
+  pill.hidden = true;
+  pill.nextElementSibling?.setAttribute("hidden", "");
+  pill.closest(".fold-only")?.setAttribute("hidden", "");
 }
-
-watch(() => [props.html, props.scrollTo], async () => {
-  await nextTick();
-
-  if (!body.value || !props.scrollTo)
-    return;
-
-  const line = body.value.querySelectorAll<HTMLElement>(".line")[props.scrollTo - 1];
-
-  if (line)
-    body.value.scrollTo({ top: Math.max(0, line.offsetTop - body.value.clientHeight / 3), behavior: "smooth" });
-}, { immediate: true, flush: "post" });
 </script>
 
 <template>
-  <div class="code-pane">
+  <div class="code-pane" :class="{ expanded }">
     <div class="bar">
-      <button v-if="expandable" type="button" class="pane-button expand" :aria-expanded="expanded" @click="emit('expand')">
+      <button v-if="wholeHtml" type="button" class="pane-button" :aria-expanded="expanded" @click="expanded = !expanded">
         <Icon :icon="expanded ? faAnglesDownUp : faAnglesUpDown" />
         <span>{{ expanded ? "Collapse" : "Expand" }}</span>
       </button>
@@ -81,8 +71,8 @@ watch(() => [props.html, props.scrollTo], async () => {
         <span>{{ copied ? "Copied" : "Copy" }}</span>
       </button>
     </div>
-    <div ref="body" class="body" :class="{ numbers }" @click="openFold">
-      <pre class="shiki"><code v-html="html"></code></pre>
+    <div ref="body" class="body" @click="openFold">
+      <pre class="shiki"><code v-html="expanded ? wholeHtml : html"></code></pre>
     </div>
   </div>
 </template>
@@ -113,8 +103,12 @@ html.dark .code-pane {
   border-color: rgba(255, 255, 255, 0.06);
 }
 
+.code-pane.expanded {
+  height: 560px;
+}
+
 /* no title bar: Expand and Copy sit over the code's top right corner, on the pane's colour, and show only while the
-   pointer is over the code or a button has focus. Always shown where there is no hover (touch) */
+   pointer is over the code or a button has the keyboard focus. Always shown where there is no hover (touch) */
 .bar {
   position: absolute;
   top: 8px;
@@ -122,7 +116,7 @@ html.dark .code-pane {
   z-index: 1;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 4px;
   border-radius: 8px;
   font-size: 0.8125rem;
   color: var(--vp-c-text-2);
@@ -130,7 +124,7 @@ html.dark .code-pane {
 }
 
 @media (hover: hover) {
-  .code-pane:not(:hover, :focus-within) .bar {
+  .code-pane:not(:hover, :has(:focus-visible)) .bar {
     opacity: 0;
   }
 }
@@ -139,7 +133,6 @@ html.dark .code-pane {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-left: auto;
   border-radius: 8px;
   padding: 4px 10px;
   color: var(--vp-c-text-2);
@@ -154,11 +147,6 @@ html.dark .code-pane {
 .pane-button .icon {
   width: 1rem;
   height: 1rem;
-}
-
-/* Expand comes first and takes the push to the right; Copy sits right beside it */
-.expand + .pane-button {
-  margin-left: -8px;
 }
 
 .pane-button.done {
@@ -208,12 +196,13 @@ html.dark .code-pane {
   transition: background-color 0.4s;
 }
 
-.numbers :deep(.line) {
+/* the whole file has line numbers */
+.expanded :deep(.line) {
   padding-left: 56px;
   position: relative;
 }
 
-.numbers :deep(.line)::before {
+.expanded :deep(.line)::before {
   counter-increment: line;
   content: counter(line);
   position: absolute;
@@ -226,7 +215,7 @@ html.dark .code-pane {
 
 
 /* Changes: red and green where the old code tells the story, a grey block for new code shown alone, light blue on
-   the few lines that need the reader's eye (steps.data.ts `marking`) */
+   the few lines that need the reader's eye (steps.data.ts) */
 
 .body :deep(.added) {
   background-color: #4CAF5024;
