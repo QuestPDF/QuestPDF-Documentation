@@ -86,7 +86,7 @@ function takeKey(event: KeyboardEvent) {
 /* step by step through a scroll-driven track (options 2, 3, 3b, 5, 6): `go` scrolls the window so a step's marker
    crosses the band that picks the active step; a second press during the scroll counts from the step already on its
    way. ↑ and ↓ do the same while the track fills the middle of the window. ↓ after the last step goes on to the
-   closing line under the tutorial (GsClosing, found by its class), ↑ from there comes back to the last step; ↑ on
+   closing line under the tutorial (GsNextSteps, found by its class), ↑ from there comes back to the last step; ↑ on
    the first step scrolls the page as usual, out of the track.
    `within` (option 2): a step with several bubbles walks through them first; it returns true when it moved inside
    the step, and the step stays. `step` is what the keys do, for the buttons of a page to do the same. */
@@ -206,7 +206,7 @@ export function usePageKeys(previews: () => (Turnable | null | undefined)[]) {
 
 /* ↑ and ↓ on a long page of steps (no sticky stage): the next step's top, or the previous one's, comes to just
    under the navbar. They act only while the steps are on screen; ↓ past the last goes on to the closing line
-   (GsClosing), ↑ before the first scrolls the page as usual. `elements` gives the steps' blocks in order. */
+   (GsNextSteps), ↑ before the first scrolls the page as usual. `elements` gives the steps' blocks in order. */
 export function useStepJumps(elements: () => HTMLElement[]) {
   function onKey(event: KeyboardEvent) {
     if (event.key !== "ArrowDown" && event.key !== "ArrowUp" || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
@@ -240,7 +240,7 @@ export function useStepJumps(elements: () => HTMLElement[]) {
       ? tops.findIndex(top => top > offset + 4)
       : tops.reduce((last, top, i) => top < offset - 4 ? i : last, -1);
 
-    /* ↓ past the last step: on to the closing line under the tutorial (GsClosing), when it is still below */
+    /* ↓ past the last step: on to the closing line under the tutorial (GsNextSteps), when it is still below */
     if (index < 0 && event.key === "ArrowDown" && closing && closing.getBoundingClientRect().top > window.innerHeight / 2) {
       takeKey(event);
       closing.scrollIntoView({ block: "center", behavior: "smooth" });

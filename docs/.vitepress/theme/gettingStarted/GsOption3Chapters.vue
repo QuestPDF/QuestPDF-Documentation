@@ -96,7 +96,7 @@ useDotWings(root);
 <template>
   <div ref="root" class="custom-page gs-page gs3 texture-dots">
     <div class="content">
-      <GsHero plain lead="QuestPDF is a .NET library for creating PDF documents in C#. Learn it by building a professional, multi-page invoice, one small step at a time." />
+      <GsHero lead="QuestPDF is a .NET library for creating PDF documents in C#. Learn it by building a professional, multi-page invoice, one small step at a time." />
 
       <div ref="track" class="columns">
         <div class="steps">

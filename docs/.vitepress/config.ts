@@ -77,8 +77,6 @@ export default defineConfig<ThemeConfig>({
 
     head: [
         ['link', { rel: 'icon', href: '/favicon.png', type: 'image/png', sizes: '64x64' }],
-        // PROTOTYPE (Getting started merge): the visitor's folded/open menu choice, applied before the first paint (theme/SidebarRail.vue)
-        ['script', {}, `try{var s=localStorage.getItem('questpdf-sidebar');if(s==='rail'||s==='docked')document.documentElement.dataset.sidebar=s}catch(e){}`],
         ...getPlausibleScript(),
         ['meta', { name: "title", content: "C# PDF Generation Library | QuestPDF for .NET" }],
         ['meta', { name: "description", content: "Generate and edit PDF documents in your C# applications using the QuestPDF library and its C# Fluent API. Build invoices, reports and data exports with ease." }],
@@ -124,23 +122,6 @@ export default defineConfig<ThemeConfig>({
                     { text: 'License configuration', link: '/license/configuration' },
                     { text: 'ASP.NET integration', link: '/examples/aspnet-integration' },
                     { text: 'Companion app', link: '/companion' },
-                ]
-            },
-            {
-                /* PROTOTYPE: Getting started merge options, remove before merging */
-                text: 'Getting started prototypes',
-                icon: faRocketLaunch,
-                collapsed: false,
-                items: [
-                    { text: '1 Timeline', link: '/getting-started/option-1' },
-                    { text: '2 Annotated code', link: '/getting-started/option-2' },
-                    { text: '3 Code and page', link: '/getting-started/option-3' },
-                    { text: '3b Code and page, step buttons', link: '/getting-started/option-3b' },
-                    { text: '4 Checkpoint player', link: '/getting-started/option-4' },
-                    { text: '5 Chapters', link: '/getting-started/option-5' },
-                    { text: '6 Document first', link: '/getting-started/option-6' },
-                    { text: '7 Commit log', link: '/getting-started/option-7' },
-                    { text: '8 Rows', link: '/getting-started/option-8' },
                 ]
             },
             {
