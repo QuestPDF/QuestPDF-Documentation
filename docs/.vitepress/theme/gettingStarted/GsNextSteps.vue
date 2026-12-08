@@ -26,7 +26,8 @@ const destinations: Destination[] = [
       <p class="card-description">You built a real invoice from scratch: the page layout, a products table, data from JSON, and the finishing touches.</p>
 
       <div class="actions">
-        <a class="action primary" href="https://github.com/QuestPDF/QuestPDF-ExampleInvoice" target="_blank" rel="noopener">Download from GitHub</a>
+        <a class="action primary" href="https://github.com/QuestPDF/QuestPDF-ExampleInvoice" target="_blank" rel="noopener">Show project on GitHub</a>
+        <a class="action" href="/getting-started/invoice.pdf" download="invoice.pdf">Download final PDF</a>
       </div>
     </section>
 

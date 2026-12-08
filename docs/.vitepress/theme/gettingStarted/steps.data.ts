@@ -135,15 +135,15 @@ const chapters: Omit<Chapter, "steps">[] = [
 ];
 
 const meta: { chapter: string; title: string; text: string; pages: number; samePage?: boolean }[] = [
-  { chapter: "first-page", title: "Hello, QuestPDF", pages: 1,
+  { chapter: "first-page", title: "Hello, QuestPDF!", pages: 1,
     text: "A document is one <code>Document.Create</code> call. <code>ShowInCompanion()</code> opens it in the Companion App, and <code>dotnet watch</code> refreshes the preview each time you save." },
-  { chapter: "first-page", title: "Center and style the title", pages: 1,
+  { chapter: "first-page", title: "Position and style the text", pages: 1,
     text: "<code>AlignCenter</code> and <code>AlignMiddle</code> place the text; the text itself takes style modifiers such as <code>Bold</code>, <code>FontColor</code> and <code>Underline</code>." },
-  { chapter: "layout", title: "Header, content, footer", pages: 1,
+  { chapter: "layout", title: "Header, content and footer", pages: 1,
     text: "Time to turn the page into an invoice. Replace the title with the three slots of a page: the header (1) and the footer (3) repeat on every page; the content (2) fills the space between them and continues on a new page when it runs out of room. Coloured placeholders show where each one ends." },
-  { chapter: "layout", title: "Split the header with a row", pages: 1,
+  { chapter: "layout", title: "Place elements side by side", pages: 1,
     text: "<code>Row</code> divides the width among its items. <code>RelativeItem</code>s share it by weight: <code>RelativeItem(2)</code> gets twice as much as <code>RelativeItem()</code>." },
-  { chapter: "layout", title: "A fixed width: ConstantItem", pages: 1,
+  { chapter: "layout", title: "Mix fixed and flexible widths", pages: 1,
     text: "A <code>ConstantItem</code> takes an exact width, here 150 points; the <code>RelativeItem</code>s divide what is left. Every item in a row is as tall as the tallest one." },
   { chapter: "layout", title: "Add the logo", pages: 1,
     text: "<code>Image</code> draws a logo. Use your own: put any image next to <code>Program.cs</code> and mark it in the project file to be copied to the output (<code>CopyToOutputDirectory</code>). An <code>AutoItem</code> takes only the width its content needs: the logo is 50 points high, and its width follows." },
@@ -153,19 +153,19 @@ const meta: { chapter: string; title: string; text: string; pages: number; sameP
     text: "Margin pushes the whole page in from its edge. Padding works on the single element it is attached to, here the content slot. Order matters: the padding comes before the background, so the grey starts inside the gap. More on this in step 20." },
   { chapter: "layout", title: "Page numbers in the footer", pages: 1,
     text: "<code>CurrentPageNumber</code> and <code>TotalPages</code> fill themselves in on every page." },
-  { chapter: "layout", title: "Move the header to a method", pages: 1, samePage: true,
+  { chapter: "layout", title: "Extract the header to a method", pages: 1, samePage: true,
     text: "A fluent chain is plain C#, so a section can live in its own method. <code>Element(ComposeHeader)</code> keeps the page description short. The page itself stays the same." },
-  { chapter: "table", title: "Split the content into methods", pages: 1, samePage: true,
+  { chapter: "table", title: "Organize the code further", pages: 1, samePage: true,
     text: "The content gets the same treatment as the header: <code>ComposeContent</code> calls <code>ComposeTable</code>, which holds the placeholder for now. Each part of the invoice has its own method." },
-  { chapter: "table", title: "Table columns and header", pages: 1,
+  { chapter: "table", title: "Define the table columns and header", pages: 1,
     text: "<code>ColumnsDefinition</code> sets a fixed column for the number and relative ones for the rest. The header row repeats when the table breaks across pages." },
-  { chapter: "table", title: "Table rows", pages: 1,
+  { chapter: "table", title: "Fill the table with rows", pages: 1,
     text: "A <code>foreach</code> adds five cells per product. A small <code>CellStyle</code> method gives every cell the same border and spacing." },
   { chapter: "data", title: "Load the invoice from JSON", pages: 1, samePage: true,
     text: "Records describe the invoice; <code>JsonSerializer</code> reads them from <code>invoice.json</code>. Use your own data: any file that matches the records will do. The page does not use the data yet." },
   { chapter: "data", title: "Use the real data", pages: 3,
     text: "The number, the dates and every product now come from the file. With real data the invoice runs to three pages, and the header repeats on each." },
-  { chapter: "data", title: "Show the dates and logo once", pages: 3,
+  { chapter: "data", title: "Show details on the first page only", pages: 3,
     text: "<code>ShowOnce</code> keeps the dates and the logo on the first page only; the invoice number still repeats." },
   { chapter: "data", title: "Grand total", pages: 3,
     text: "The content becomes a <code>Column</code>, so the total can sit right under the table." },
@@ -187,23 +187,23 @@ const meta: { chapter: string; title: string; text: string; pages: number; sameP
    notes gets one: its whole text, on its main change. */
 const notes: Record<string, { from: string; to?: string; text?: string; sample?: Sample }[]> = {
   /* one note with the step's own text, over lines an edited line would otherwise split in two */
-  "Header, content, footer": [{ from: "page.Header()", to: "page.Footer()" }],
-  "Split the header with a row": [{ from: "page.Header().Row(", to: "row.RelativeItem(2)" }],
-  "A fixed width: ConstantItem": [{
+  "Header, content and footer": [{ from: "page.Header()", to: "page.Footer()" }],
+  "Place elements side by side": [{ from: "page.Header().Row(", to: "row.RelativeItem(2)" }],
+  "Mix fixed and flexible widths": [{
     from: "row.RelativeItem(2)", to: "row.ConstantItem(150)",
     text: "A <code>ConstantItem</code> takes an exact width, here 150 points; the <code>RelativeItem</code>s divide what is left. The blue box is now 50 points high, and the whole row follows: every item is as tall as the tallest one."
   }],
   "Invoice number and dates": [{ from: "row.RelativeItem().Column(" }],
   "Page numbers in the footer": [{ from: "page.Footer().AlignCenter()" }],
-  "Center and style the title": [
+  "Position and style the text": [
     { from: ".AlignCenter()", text: "<code>AlignCenter</code> and <code>AlignMiddle</code> place the text in the middle of the page." },
     { from: ".Bold()", text: "<code>Text</code> returns a style descriptor: chain modifiers such as <code>Bold</code>, <code>FontColor</code> and <code>Underline</code>." }
   ],
-  "Move the header to a method": [
+  "Extract the header to a method": [
     { from: "Element(ComposeHeader)", text: "<code>Element</code> hands the header slot over to a method." },
     { from: "void ComposeHeader", text: "<code>ComposeHeader</code> takes an <code>IContainer</code> and fills it with the same chain as before. The page stays the same." }
   ],
-  "Split the content into methods": [
+  "Organize the code further": [
     { from: "Element(ComposeContent)", text: "The content slot calls <code>ComposeContent</code>, as the header calls <code>ComposeHeader</code>." },
     { from: "void ComposeContent", text: "<code>ComposeContent</code> calls <code>ComposeTable</code>, which holds the placeholder for now. Each part of the invoice gets its own method." }
   ],
@@ -215,7 +215,7 @@ const notes: Record<string, { from: string; to?: string; text?: string; sample?:
     { from: "invoice.InvoiceNumber", to: "invoice.DueDate", text: "The invoice number and both dates come from the file." },
     { from: "foreach (var (index, product)", to: "table.Cell().Element(CellStyle).Text($\"{index + 1}\")", text: "One row per product. With real data the invoice runs to three pages, and the header repeats on each." }
   ],
-  "Show the dates and logo once": [
+  "Show details on the first page only": [
     { from: ".ShowOnce()", to: ".ShowOnce()", text: "<code>ShowOnce</code> keeps the dates on the first page only; the invoice number still repeats." },
     { from: "row.AutoItem().ShowOnce()", text: "The logo shows once, too." }
   ],
@@ -244,8 +244,8 @@ const notes: Record<string, { from: string; to?: string; text?: string; sample?:
    lines first); `above` goes over that line at its indentation, `beside` at its end, a label where the line stays short.
 
    Style (owner's rewrites, 2026-12-07): plain, friendly sentences that teach how an element behaves in general ("a
-   row divides the horizontal space among its children") or how to use it ("use weights to give some items more
-   space"), not this step's numbers ("one third") or edge cases. Keep gotchas that prevent real errors (C# rules,
+   Row divides the horizontal space among its children") or how to use it ("use weights to make the items smaller
+   or bigger"), not this step's numbers ("one third") or edge cases. Keep gotchas that prevent real errors (C# rules,
    .NET versions, culture). Never what the step did ("now", "too"). One or two lines; a line that would run past the
    pane fails the build.
 
@@ -253,106 +253,84 @@ const notes: Record<string, { from: string; to?: string; text?: string; sample?:
    the blocks. A comment `above` brings its own: over it, unless the line before is empty already or opens the block
    (`page.Content()`, `{`). An entry with `at` alone starts a block that has no comment, with the same empty line. The
    line lives as long as its comment: this step's folded view only, never Copy, the whole file or a later step. */
-type Comment = { at: string; above?: string[]; beside?: string };
+/* `wide` lets a comment run past `commentWidth` (owner asked for this sentence on one line, 2026-12-08) */
+type Comment = { at: string; above?: string[]; beside?: string; wide?: boolean };
 
-/* the characters option 5's code pane shows without scrolling at 1280 wide, indentation included */
-const commentWidth = 65;
+/* the characters option 5's code pane shows without scrolling at 1280 wide, indentation included
+   (measured 2026-12-08: 67 at 1280×800, 73 at 1280×720) */
+const commentWidth = 67;
 
 const comments: Record<string, Comment[]> = {
-  "Hello, QuestPDF": [
-    { at: "Document", above: ["Page(…) is a template, not one sheet:", "content flows onto as many pages as it needs"] },
+  "Hello, QuestPDF!": [
+    { at: "Document", above: ["Page(…) describes properties of many pages:", "size, margins, background, watermark, header, footer and more.", "Page content can continue on as many pages as it needs"] },
     { at: "page.Margin(", above: ["Use points to describe lengths (1 inch = 72 points),", "or other human-readable units (like centimetres)"] },
     { at: ".GeneratePdf(", above: ["Relative to the working directory"] }
   ],
-  "Center and style the title": [
+  "Position and style the text": [
     { at: '.Text("Hello, QuestPDF!")' },
     { at: ".FontSize(32)", above: ["Text(…) returns a style descriptor:", "use it to modify the text's look and feel"] }
   ],
-  "Header, content, footer": [
+  "Header, content and footer": [
     { at: "page.Header()", above: ["The header repeats at the top of every page"] },
     { at: "page.Content()", above: ["The content fills the space in between", "and flows onto new pages when needed"] },
     { at: "page.Footer()", above: ["The footer repeats at the bottom of every page"] }
   ],
-  "Split the header with a row": [
-    { at: "page.Header().Row(row =>", above: ["A row divides the horizontal space among its children"] },
-    { at: "row.RelativeItem().Background", above: ["RelativeItems divide the space", "proportionally among themselves"] },
-    { at: "row.RelativeItem(2)", above: ["Use weights to give some items more space"] }
+  "Place elements side by side": [
+    { at: "page.Header().Row(row =>", above: ["A Row divides the horizontal space among its children"] },
+    { at: "row.RelativeItem().Background", above: ["RelativeItems divide the space proportionally among themselves"], wide: true },
+    { at: "row.RelativeItem(2)", above: ["Use weights to make the items smaller or bigger"] }
   ],
-  "A fixed width: ConstantItem": [
-    { at: "row.RelativeItem(2)", above: ["Row items take the height of the tallest one"] },
+  "Mix fixed and flexible widths": [
+    { at: "row.RelativeItem(2)", above: ["All Row items take the height of the tallest one"] },
     { at: "row.ConstantItem(150)", above: ["A ConstantItem has a fixed width,", "RelativeItems share the space that is left"] }
   ],
   "Add the logo": [
-    { at: "row.AutoItem()", above: ["An AutoItem is as wide as its content", "", "By default, an image keeps its proportions", "", "Use any JPEG, PNG, BMP or WebP file;", "the path is relative to the working directory"] }
+    { at: "row.AutoItem()", above: ["An AutoItem is as wide as its content", "", "By default, an Image keeps its proportions", "", "Use any JPEG, PNG, BMP or WebP file;", "the path is relative to the working directory"] }
   ],
   "Invoice number and dates": [
-    { at: "row.RelativeItem().Column(column =>", above: ["A column stacks its children vertically"] },
+    { at: "row.RelativeItem().Column(column =>", above: ["A Column stacks its children vertically"] },
     { at: ".Text(text =>", above: ["Use spans to style each part of the text"] }
   ],
   "Padding versus margin": [
-    { at: "page.Margin(", above: ["The margin keeps all content away from the page edges"] },
-    { at: "page.Content().PaddingVertical(30)", above: ["Padding adds space around a single element;", "before Background(…), it stays outside the grey"] }
+    { at: "page.Content()", above: ["Padding adds space around its content;", "order here is important: first padding, then background;", "changing the order may change the result"] }
   ],
-  "Page numbers in the footer": [
-    { at: "page.Footer().AlignCenter()", above: ["Page numbers are spans: mix them with any text"] }
-  ],
-  "Move the header to a method": [
-    { at: "page.Header().Element(ComposeHeader)", above: ["Use Element(…) to compose a part in its own method"] },
+  "Extract the header to a method": [
+    { at: "page.Header().Element(ComposeHeader)", above: ["Use Element(…) to extract content to a separate method", "and keep your code organized"] },
     { at: "void ComposeHeader(", above: ["A method receives a container and fills it with content"] }
   ],
-  "Split the content into methods": [
-    { at: "page.Content().PaddingVertical(30).Element(ComposeContent)", above: ["The method receives the space inside the padding"] },
-    { at: "void ComposeContent(", above: ["Use one method per invoice part; they can call each other"] },
-    { at: "void ComposeTable(", above: ["A grey placeholder for the products table"] }
+  "Organize the code further": [
+    { at: "void ComposeContent(", above: ["Divide your document into logical sections,", "one method each: the layout stays easy to read and change"] }
   ],
-  "Table columns and header": [
-    { at: "table.ColumnsDefinition(", above: ["ConstantColumn and RelativeColumn work like row items"] },
-    { at: "columns.ConstantColumn(30);", beside: "number" },
-    { at: "columns.RelativeColumn(3);", beside: "product, 3× wider" },
-    { at: "columns.RelativeColumn();", beside: "unit price" },
-    { at: "columns.RelativeColumn();", beside: "quantity" },
-    { at: "columns.RelativeColumn();", beside: "total" },
-    { at: "table.Header(header =>", above: ["The header repeats on every page the table spans"] },
+  "Define the table columns and header": [
+    { at: "table.ColumnsDefinition(", above: ["Every table requires a list of columns and their widths"] },
+    { at: "table.Header(header =>", above: ["If the table spans multiple pages,", "its header and footer are repeated on every page"] },
     { at: "static IContainer CellStyle(", above: ["Use a method to reuse a style across cells;", "it returns the container, so the chain continues"] }
   ],
-  "Table rows": [
-    { at: "foreach", above: ["Use Placeholders.Label() for random sample text"] },
-    { at: "table.Cell().Element(CellStyle).Text(i);", above: ["Cells fill the table left to right, row by row"] },
-    { at: "static IContainer CellStyle(", above: ["A local function exists only inside its block,", "so both styles can share one name"] }
+  "Fill the table with rows": [
+    { at: "var product = Placeholders.Label();", above: ["Use the Placeholders class to prototype with random", "labels, sentences, paragraphs, numbers, images, etc."] },
+    { at: "table.Cell().Element(CellStyle).Text(i);", above: ["Cells fill the table one by one, row by row"] }
   ],
   "Load the invoice from JSON": [
-    { at: "var invoice", above: ["QuestPDF works with plain C# objects, loaded any way you like", "JSON names match properties regardless of case"] },
-    { at: "record Invoice(", above: ["Use one record per JSON object", "C# requires types after top-level statements"] }
+    { at: "var invoice", above: ["In this tutorial, we use a JSON file with sample content;", "your application will likely read its data from a database"] },
+    { at: "record Invoice(", above: ["Records that mirror the structure of invoice.json"] }
   ],
-  "Use the real data": [
-    { at: "invoice.InvoiceNumber", above: ["These methods are local functions,", "so they can access invoice directly"] },
-    { at: "column.Item()", above: ["The date format follows your machine's culture"] },
-    { at: "foreach (var (index, product)", above: ["The table flows onto new pages on its own", "Index() pairs each product with its position (.NET 9+)"] }
-  ],
-  "Show the dates and logo once": [
-    { at: ".ShowOnce()", beside: "first page only" },
-    { at: ".PaddingTop(10)", beside: "hidden with the date" },
-    { at: "row.AutoItem().ShowOnce()", above: ["Later pages get a shorter header and more rows"] }
-  ],
-  "Grand total": [
-    { at: ".Column(column =>", above: ["The total follows the table, wherever it ends"] },
-    { at: "var grandTotal", above: ["Layout methods are plain C#: compute anything you need"] }
+  "Show details on the first page only": [
+    { at: ".ShowOnce()", above: ["ShowOnce() hides content after the first page;", "it is declared before PaddingTop(…) here,", "so the padding disappears on later pages too"] },
+    { at: "row.AutoItem().ShowOnce()", above: ["Hidden elements take no space: the header gets shorter", "and the content gets more room on later pages"] }
   ],
   "Seller and customer addresses": [
-    { at: "row.Spacing(50);", beside: "between items only" },
-    { at: "row.RelativeItem().Element(c =>", above: ["Use a lambda to pass extra arguments"] },
+    { at: "row.Spacing(50);", above: ["Use Spacing(…) to add equal gaps between items"] },
+    { at: "row.RelativeItem().Element(c =>", above: ["Element(…) accepts a lambda too:", "use it to call a method with extra arguments"] },
     { at: "column.Item().Height(30);", above: ["An empty item with a height works as a spacer"] },
-    { at: "static void ComposeAddress(", above: ["One method for both companies; static,", "because it uses only its arguments"] },
-    { at: ".PaddingBottom(3)", above: ["Calls wrap each other from the outside in:", "3 points below the line, 5 between it and the text"] }
+    { at: "static void ComposeAddress(", above: ["Add parameters to pass data in and make a method reusable"] },
+    { at: ".PaddingBottom(3)", above: ["Two paddings: one above the line, one below it"] }
   ],
   "A comments card": [
-    { at: "column.Item()", above: ["ShowIf(false) skips the whole item, padding too"] },
-    { at: ".Padding(15)", above: ["The order matters: each call wraps everything after it", "Padding after Background(…) adds space inside the box;", "placed before it, the space would be outside"] }
+    { at: "column.Item()", above: ["Use ShowIf(…) to show content only when it is needed"] }
   ],
   "Payment box at the bottom": [
     { at: "column.Item()", above: ["ExtendVertical() fills the rest of the page,", "so AlignBottom() can push the box to the bottom"] },
-    { at: ".Hyperlink(", above: ["Everything after Hyperlink(…) is clickable"] },
-    { at: "record Payment(", above: ["Matches the \"payment\" object in invoice.json"] }
+    { at: ".Hyperlink(", above: ["Everything after Hyperlink(…) is clickable"] }
   ],
   "Generate the file": [
     { at: ".GeneratePdf(", above: ["Saves the PDF instead of opening the preview"] }
@@ -766,8 +744,8 @@ const escapeHtml = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "
 type Marking = { story?: true | string[]; focus?: string[] };
 
 const marking: Record<string, Marking> = {
-  "A fixed width: ConstantItem": { focus: ["row.ConstantItem(150)"] },
-  "Move the header to a method": { focus: ["page.Header().Element(ComposeHeader)"] },
+  "Mix fixed and flexible widths": { focus: ["row.ConstantItem(150)"] },
+  "Extract the header to a method": { focus: ["page.Header().Element(ComposeHeader)"] },
   "Use the real data": { story: true },
   "A comments card": { focus: [".ShowIf("] },
   "Payment box at the bottom": { focus: [".ExtendVertical()", ".AlignBottom()"] },
@@ -865,7 +843,15 @@ function placeComments(title: string, rows: Row[], shown: boolean[], list: Comme
 async function outlineHtml(title: string, source: Row[], { fold: foldParts, notes = true }: { fold: boolean; notes?: boolean }) {
   const marked = markChanges(title, source);
   const diff = notes ? marked : marked.filter(row => row.kind !== "removed");
-  const lines = (await highlight(diff.map(row => row.text).join("\n"), diff.map(row => row.kind === "changed" ? "same" : row.kind))).split("\n");
+  /* removed lines are coloured within the old file and the others within the new one: old and new lines in one text
+     are not valid C#, and the grammar lost its place for the rest of the file */
+  const paint = async (rows: Row[]) => (await highlight(rows.map(row => row.text).join("\n"), rows.map(row => row.kind === "changed" ? "same" : row.kind))).split("\n");
+  const [older, newer] = [await paint(diff.filter(row => row.kind !== "added")), await paint(diff.filter(row => row.kind !== "removed"))];
+  let [oldAt, newAt] = [0, 0];
+  const lines = diff.map(row => {
+    const [fromOld, fromNew] = [row.kind !== "added" ? older[oldAt++] : "", row.kind !== "removed" ? newer[newAt++] : ""];
+    return row.kind === "removed" ? fromOld : fromNew;
+  });
   const folds = foldParts ? outlineFolds(diff) : [];
   const shown = diff.map((_, i) => !folds.some(fold => fold.from <= i && i <= fold.to));
   const placed = notes ? placeComments(title, diff, shown, comments[title] ?? []) : [];
@@ -879,7 +865,7 @@ async function outlineHtml(title: string, source: Row[], { fold: foldParts, note
     ...(comment.above ?? []).filter(text => text).map(text => `${" ".repeat(indentOf(diff[line].text))}// ${lowerFirst(text)}`),
     ...(comment.beside ? [`// ${lowerFirst(comment.beside)}`] : [])
   ]);
-  const long = sources.find(line => line.length > commentWidth);
+  const long = placed.some(({ comment }) => comment.wide) ? undefined : sources.find(line => line.length > commentWidth);
 
   if (long)
     throw new Error(`steps.data.ts: "${title}" has a comment line over ${commentWidth} characters: ${long.trim()}`);
@@ -1194,7 +1180,7 @@ export default defineLoader({
 
     steps.forEach((step, index) => step.pdfPages = steps[pdfSource(index)].pages);
 
-    /* option 5's licence point: the program after "Center and style the title", with a comment naming the other
+    /* option 5's licence point: the program after "Position and style the text", with a comment naming the other
        licence types under its licence line. The point's text describes the licences */
     const extra = async (title: string, code: string, rows: Row[]): Promise<Extra> => ({
       title,
@@ -1203,7 +1189,7 @@ export default defineLoader({
       wholeHtml: await outlineHtml(title, rows, { fold: false, notes: false }),
       firstChange: firstAdded(rows)
     });
-    const titled = steps.find(step => step.title === "Center and style the title")!.pdfCode;
+    const titled = steps.find(step => step.title === "Position and style the text")!.pdfCode;
     const licenseLine = titled.split("\n").findIndex(text => text.startsWith("QuestPDF.Settings.License"));
     const licenseRows: Row[] = titled.split("\n").flatMap((text, index) => index === licenseLine
       ? [{ kind: "same", text }, { kind: "added", text: "// Community, Professional or Enterprise" }]
@@ -1216,7 +1202,7 @@ export default defineLoader({
       chapters: chapters.map(chapter => ({ ...chapter, steps: steps.filter(step => step.chapter === chapter.id).map(step => step.number) })),
       setup: [
         await command("Set up the project", [
-          "# create a fresh, empty .NET project",
+          "# create a fresh, empty dotnet project",
           "dotnet new console -n SampleInvoice",
           "cd SampleInvoice",
           "",

@@ -38,7 +38,9 @@ Document
             row.AutoItem().Height(50).Image("logo.webp");
         });
         
-        page.Content().PaddingVertical(30).Background(Colors.Grey.Lighten3);
+        page.Content()
+            .PaddingVertical(30)
+            .Background(Colors.Grey.Lighten3);
         
         page.Footer().Background(Colors.Grey.Lighten2).Height(50);
     }))

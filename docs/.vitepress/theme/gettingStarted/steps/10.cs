@@ -12,7 +12,9 @@ Document
         
         page.Header().Element(ComposeHeader);
         
-        page.Content().PaddingVertical(30).Background(Colors.Grey.Lighten3);
+        page.Content()
+            .PaddingVertical(30)
+            .Background(Colors.Grey.Lighten3);
         
         page.Footer().AlignCenter().Text(text =>
         {

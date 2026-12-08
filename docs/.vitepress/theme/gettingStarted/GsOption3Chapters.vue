@@ -28,9 +28,9 @@ const points: Point[] = [
   ...data.setup.map(command => ({ title: command.title, preview: finished, outline: command.html, code: command.code })),
   ...data.steps.filter(step => !step.pdfSkipped).flatMap(step => [
     ...step.files.map(file => ({ title: "Add the invoice data", preview: still(step), file,
-      text: ["The data the invoice shows: number, dates, companies, products and payment details. Save it as invoice.json next to Program.cs; the next step loads it."] })),
+      text: ["So far, the invoice shows placeholders. To fill it with realistic content, save the sample data below as invoice.json, next to Program.cs. The next step loads it."] })),
     { title: step.title, preview: { pages: step.pdfPages, focusPage: step.focusPage, marks: step.marks }, outline: step.outlineHtml, whole: step.number > 1 ? step.wholeHtml : undefined, code: step.pdfCode, firstChange: step.pdfFirstChange },
-    ...step.title === "Center and style the title" ? [{
+    ...step.title === "Position and style the text" ? [{
       ...extra(data.license, still(step)),
       /* who pays, then how to set it (owner, 2026-12-07: "divide into two paragraphs") */
       text: [
