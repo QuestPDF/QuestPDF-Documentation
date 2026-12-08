@@ -18,36 +18,31 @@ const destinations: Destination[] = [
 </script>
 
 <template>
-  <div class="next-steps">
-    <section class="panel ringed" aria-labelledby="finish-title">
-      <div class="intro">
-        <h2 id="finish-title" class="card-title">Congratulations, your invoice is ready</h2>
-        <p class="card-description">You built a real invoice from scratch: the page layout, a products table, data from JSON, and the finishing touches.</p>
-      </div>
+  <section class="panel ringed next-steps" aria-labelledby="finish-title">
+    <div class="intro">
+      <h2 id="finish-title" class="card-title">Congratulations, your invoice is ready</h2>
+      <p class="card-description">You built a real invoice from scratch: the page layout, a products table, data from JSON, and the finishing touches.</p>
+    </div>
 
-      <nav class="destinations" aria-label="Next steps">
-        <a v-for="destination of destinations" :key="destination.href" class="destination" :href="destination.href"
-           :target="destination.external ? '_blank' : undefined" :rel="destination.external ? 'noopener' : undefined"
-           :download="destination.download">
-          <Icon class="glyph" :icon="destination.icon" />
-          <span>{{ destination.title }}</span>
-          <Icon class="arrow" :icon="faArrowRight" />
-        </a>
-      </nav>
-    </section>
-  </div>
+    <nav class="destinations" aria-label="Next steps">
+      <a v-for="destination of destinations" :key="destination.href" class="destination" :href="destination.href"
+         :target="destination.external ? '_blank' : undefined" :rel="destination.external ? 'noopener' : undefined"
+         :download="destination.download">
+        <Icon class="glyph" :icon="destination.icon" />
+        <span>{{ destination.title }}</span>
+        <Icon class="arrow" :icon="faArrowRight" />
+      </a>
+    </nav>
+  </section>
 </template>
 
 <style scoped>
-/* one centred card under the full-width divider; the page spaces it from the steps */
+/* one centred card under the full-width divider; the page spaces it from the steps. No padding of its own: the card's
+   text and its list share one left edge, the rows' glyphs sit 8 + 20px inside the border */
 .next-steps {
   width: 100%;
   max-width: 600px; /* the /license/ cards' width */
   margin-inline: auto;
-}
-
-/* the card's text and its list share one left edge: the rows' glyphs sit 8 + 20px inside the border */
-.next-steps .panel {
   padding: 0;
 }
 

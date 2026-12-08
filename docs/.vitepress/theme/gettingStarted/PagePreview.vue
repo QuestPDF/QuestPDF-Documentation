@@ -5,10 +5,8 @@ import Icon from "../Icon.vue";
 import { isArrowKey, takeKey } from "./arrowKeys";
 import type { Mark } from "./steps.data";
 
-/* A step's rendered pages as a pile: the page shown in front, at the preview's full height, the others behind it,
-   each 14px further left and 3% smaller, so it is plain there is more than one page. The ‹ › buttons on the page's
-   two edges and the ← → keys turn the pages. A change of step crossfades: the old image stays under the new one
-   until it has loaded. */
+/* A step's rendered pages as a pile: the page shown in front, the others behind it, so it is plain there is more than
+   one. The buttons on the page's two edges and the ← → keys turn the pages. */
 const props = defineProps<{ pages: string[]; focus: number; marks: (Mark | null)[] }>();
 
 const page = ref(0);
@@ -136,7 +134,6 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKey));
   }
 }
 
-/* the deeper a page lies, the darker; in dark mode a lot darker, so the white does not glare */
 .sheet.behind::after {
   content: "";
   position: absolute;
@@ -150,9 +147,9 @@ html.dark .sheet.behind {
   --shade: calc(0.3 + var(--r) * 0.12);
 }
 
-/* dark theme: the white page is toned down a little and lit softly, so it does not glare against the dark canvas. The
-   opacity is on the whole pile, not on each sheet or image: the images crossfade between steps, and two half-faded
-   images over the canvas would dip darker mid-fade; a sheet faded on its own would let the pages behind show through */
+/* Dark theme: the opacity is on the whole pile, not on each sheet or image. The images crossfade between steps, and
+   two half-faded images over the canvas would dip darker mid-fade; a sheet faded on its own would let the pages behind
+   show through */
 html.dark .sheets {
   opacity: 0.85;
 }
@@ -174,7 +171,7 @@ html.dark .sheet:not(.behind) {
   object-fit: contain;
 }
 
-/* the changed part: a blue ring with a soft halo; it appears once the new page has faded in */
+/* Marks: what the step changed on the page; they appear once the new page has faded in */
 .mark {
   position: absolute;
   z-index: 1;
@@ -184,7 +181,6 @@ html.dark .sheet:not(.behind) {
   pointer-events: none;
 }
 
-/* numbered rings, as the step numbers: a thin blue ring on a light disc, the number in blue; sized with the page */
 .badges {
   position: absolute;
   inset: 0;
@@ -235,10 +231,7 @@ html.dark .sheet:not(.behind) {
   opacity: 0;
 }
 
-/* the page arrows sit on the page's edges at half height, half over it: a thin ring on an opaque white disc, as the
-   outlined buttons at the top of the homepage; the ring lights up blue when pointed at. The arrow is an icon, centred
-   by the flex box, not a text glyph sitting on its font's baseline. They show while the pointer is over the page or
-   one has the keyboard focus; a touch screen, with no pointer to show them, has them always */
+/* Page buttons: shown while the pointer is over the page or one has the keyboard focus, and always on touch screens */
 .edge {
   position: absolute;
   top: 50%;
@@ -255,7 +248,6 @@ html.dark .sheet:not(.behind) {
   font-size: 1.125rem;
   line-height: 1;
   color: rgba(16, 24, 40, 0.75);
-  /* a tight shadow for the rim, a wide one for the lift */
   background-color: #FFF;
   box-shadow: 0 1px 3px rgba(16, 24, 40, 0.2), 0 6px 16px -2px rgba(16, 24, 40, 0.3);
   transition: border-color 0.2s, color 0.2s;

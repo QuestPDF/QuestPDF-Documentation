@@ -1,6 +1,6 @@
 /* What a tutorial step changes in the program, line by line, and how the page marks it. */
 
-export type LineKind = "same" | "added" | "removed" | "changed"; // "changed": new code shown without the code it replaced
+type LineKind = "same" | "added" | "removed" | "changed"; // "changed": new code shown without the code it replaced
 export type Row = { kind: LineKind; text: string };
 
 export const isBlank = (text: string) => text.trim() === "";
@@ -40,38 +40,31 @@ export const newCodeOnly = (rows: Row[]): Row[] =>
    the new code whole in green. Changes with at most two bracket or blank lines between them are one change, and those
    lines show in both blocks: `foreach (…)`, `{` and the body stay together on each side. */
 export function oldThenNew(rows: Row[]): Row[] {
-  const isBridge = (row: Row) => row.kind === "same" && /^[\s{}()\[\];]*$/.test(row.text);
+  const isBridge = (row: Row) => /^[\s{}()\[\];]*$/.test(row.text);
   const result: Row[] = [];
+  let change: Row[] = [];  // the change being gathered
+  let bridge: Row[] = [];  // the bracket or blank lines after it: part of it when another change follows
 
-  for (let start = 0; start < rows.length;) {
-    if (rows[start].kind === "same") {
-      result.push(rows[start++]);
-      continue;
-    }
-
-    let end = start;
-
-    for (;;) {
-      while (end < rows.length && rows[end].kind !== "same")
-        end++;
-
-      let next = end;
-      while (next < rows.length && isBridge(rows[next]))
-        next++;
-
-      const changeFollows = next > end && next - end <= 2 && next < rows.length && rows[next].kind !== "same";
-
-      if (!changeFollows)
-        break;
-
-      end = next;
-    }
-
-    const change = rows.slice(start, end);
+  const close = () => {
     result.push(...change.filter(row => row.kind !== "added").map(row => ({ ...row, kind: "removed" as const })));
     result.push(...change.filter(row => row.kind !== "removed").map(row => ({ ...row, kind: "added" as const })));
-    start = end;
+    result.push(...bridge);
+    change = [];
+    bridge = [];
+  };
+
+  for (const row of rows) {
+    if (row.kind !== "same") {
+      change.push(...bridge, row);
+      bridge = [];
+    } else if (change.length && isBridge(row) && bridge.length < 2) {
+      bridge.push(row);
+    } else {
+      close();
+      result.push(row);
+    }
   }
 
+  close();
   return result;
 }

@@ -59,7 +59,7 @@ const { close: closeDrawer } = useSidebarControl();
 
 <template>
   <!-- VitePress gathers top-level links into a group without a name, which has no row of its own -->
-  <ul v-if="!item.text && !item.link" class="links">
+  <ul v-if="!item.text && !item.link">
     <li v-for="child in item.items" :key="child.link ?? child.text">
       <SidebarItem :item="child" :depth="depth" />
     </li>

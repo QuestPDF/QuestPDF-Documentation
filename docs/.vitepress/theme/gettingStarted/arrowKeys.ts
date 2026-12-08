@@ -1,4 +1,5 @@
 import { onBeforeUnmount, onMounted, type Ref } from "vue";
+import { inBrowser } from "vitepress";
 
 /* The tutorial's arrow keys: ↑ and ↓ step through the steps (here), ← and → turn the pages (PagePreview.vue). */
 
@@ -13,7 +14,7 @@ export const isArrowKey = (event: KeyboardEvent, keys: string[]) =>
    pointer press, or the Tab key. A focus moved with Tab stays. */
 let focusByPointer = false;
 
-if (typeof document !== "undefined") {
+if (inBrowser) {
   document.addEventListener("pointerdown", () => focusByPointer = true, true);
   document.addEventListener("keydown", event => {
     if (event.key === "Tab")
@@ -32,7 +33,7 @@ export function takeKey(event: KeyboardEvent) {
    top crosses `band`, the fraction of the window's height that picks the active step. ↓ after the last step goes on
    to the card under the tutorial (`closing`), ↑ from there comes back to the last step; ↑ on the first step scrolls
    the page as usual, out of the track. */
-export function useStepKeys(steps: HTMLElement[], active: Ref<number>, track: Ref<HTMLElement | undefined>, band: number, closing: () => HTMLElement | undefined) {
+export function useStepKeys(steps: HTMLElement[], active: Ref<number>, track: Ref<HTMLElement | undefined>, band: number, closing: () => HTMLElement) {
   /* the step a jump is on its way to: a second press during the scroll counts from there */
   let target: number | undefined;
   let settle: ReturnType<typeof setTimeout> | undefined;
@@ -45,27 +46,24 @@ export function useStepKeys(steps: HTMLElement[], active: Ref<number>, track: Re
   }
 
   function onKey(event: KeyboardEvent) {
-    const box = track.value?.getBoundingClientRect();
-
-    if (!box || !isArrowKey(event, ["ArrowDown", "ArrowUp"]))
+    if (!isArrowKey(event, ["ArrowDown", "ArrowUp"]))
       return;
 
     const line = window.innerHeight * band;
+    const box = track.value!.getBoundingClientRect();
     const card = closing();
-    const cardBox = card?.getBoundingClientRect();
-    const cardInView = !!cardBox && cardBox.top < window.innerHeight && cardBox.bottom > 0;
-    const next = (target ?? active.value) + (event.key === "ArrowDown" ? 1 : -1);
+    const cardBox = card.getBoundingClientRect();
+    const down = event.key === "ArrowDown";
+    const next = (target ?? active.value) + (down ? 1 : -1);
 
-    if (event.key === "ArrowUp" && box.bottom < line && cardInView)
+    if (!down && box.bottom < line && cardBox.top < window.innerHeight && cardBox.bottom > 0)
       go(steps.length - 1);
     else if (box.top > line || box.bottom < line || next < 0)
       return;
     else if (next < steps.length)
       go(next);
-    else if (card)
-      card.scrollIntoView({ block: "center", behavior: "smooth" });
     else
-      return;
+      card.scrollIntoView({ block: "center", behavior: "smooth" });
 
     takeKey(event);
   }

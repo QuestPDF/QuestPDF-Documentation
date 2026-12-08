@@ -1,5 +1,5 @@
 import { codeToHtml } from "shiki";
-import { indentOf, isBlank, type LineKind, type Row } from "./codeChanges";
+import { indentOf, isBlank, type Row } from "./codeChanges";
 import { outlineFolds, type Fold } from "./codeFolds";
 
 /* The tutorial's code as HTML for CodePane.vue: Shiki's lines, with a step's comments, folds and change marks. */
@@ -18,29 +18,15 @@ export interface Annotations {
 /* the characters the code pane shows without scrolling at 1280 wide, indentation included */
 const commentWidth = 67;
 
-const themes = { light: "light-plus", dark: "dark-plus" };
 const emptyLine = '<span class="line"></span>';
 
 /* a line of a listing: a line of code (`row`), a comment (`note`) or an empty line added around one; `folded` holds
    the hidden lines of the fold a line opens */
 type Line = { html: string; row?: Row; note?: boolean; folded?: string };
 
-/* Shiki's lines; `kinds` gives the red and green lines their class */
-async function highlight(code: string, lang: string, kinds: LineKind[] = []) {
-  const html = await codeToHtml(code, {
-    lang,
-    themes,
-    defaultColor: false,
-    transformers: [{
-      line(node, line) {
-        const kind = kinds[line - 1];
-
-        if (kind === "added" || kind === "removed")
-          this.addClassToHast(node, kind);
-      }
-    }]
-  });
-
+/* Shiki's lines */
+async function highlight(code: string, lang: string) {
+  const html = await codeToHtml(code, { lang, themes: { light: "light-plus", dark: "dark-plus" }, defaultColor: false });
   return html.match(/<code>([\s\S]*)<\/code>/)![1].split("\n");
 }
 
@@ -49,7 +35,7 @@ async function highlight(code: string, lang: string, kinds: LineKind[] = []) {
 async function highlightRows(rows: Row[]) {
   const older = rows.filter(row => row.kind !== "added");
   const newer = rows.filter(row => row.kind !== "removed");
-  const paint = (side: Row[]) => highlight(side.map(row => row.text).join("\n"), "csharp", side.map(row => row.kind));
+  const paint = (side: Row[]) => highlight(side.map(row => row.text).join("\n"), "csharp");
   const [oldHtml, newHtml] = [await paint(older), await paint(newer)];
 
   return rows.map(row => row.kind === "removed" ? oldHtml[older.indexOf(row)] : newHtml[newer.indexOf(row)]);
@@ -103,65 +89,59 @@ async function commentLines(step: Annotations, comment: Comment, indent: number)
   if (long)
     fail(step, `a comment line over ${commentWidth} characters: ${long.trim()}`);
 
-  return (await highlight(lines.join("\n"), "csharp")).map(html => html.replace('<span class="line">', '<span class="line note">'));
+  return highlight(lines.join("\n"), "csharp");
 }
 
-/* the pill goes at the end of the fold's first line; the folded lines follow, hidden, each with the line break before
-   it, so a closed fold leaves no empty row */
+/* A fold's two halves, linked by its number (CodePane.vue opens it): the pill, and the hidden lines, each with the
+   line break before it, so a closed fold leaves no empty row. */
+const pillHtml = (fold: number, text: string, label: string) =>
+  `<button type="button" class="fold-toggle" data-fold="${fold}" aria-expanded="false" aria-label="${label}">${text}</button>`;
+
+const hiddenHtml = (fold: number, lines: string[]) =>
+  `<span class="fold-lines" data-fold="${fold}" hidden>${lines.map(line => "\n" + line).join("")}</span>`;
+
+/* the pill goes at the end of the line before the fold, with what follows the fold (`}));`) after it */
 function foldedLine(row: Row, html: string[], fold: Fold, index: number): Line {
   const hidden = html.slice(fold.from, fold.to + 1);
-  const pill = `<button type="button" class="fold-toggle" data-fold="${index}" aria-expanded="false" aria-label="Show ${hidden.length} folded lines">${fold.pill}</button>`;
+  const pill = pillHtml(index, fold.pill, `Show ${hidden.length} folded lines`);
   const tail = fold.tail ? `<span class="fold-tail">${fold.tail.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</span>` : "";
 
-  return {
-    html: html[fold.head].replace(/<\/span>$/, `${pill}${tail}</span>`),
-    row,
-    folded: `<span class="fold-lines" data-fold="${index}" hidden>${hidden.map(line => "\n" + line).join("")}</span>`
-  };
+  return { html: html[fold.from - 1].replace(/<\/span>$/, `${pill}${tail}</span>`), row, folded: hiddenHtml(index, hidden) };
 }
 
-/* The class each line gets on top of its own: "changed" draws the grey block of new code, from a changed line on to
-   the next one over blank lines, comments and at most one untouched line, never over a fold or a red or green line.
-   A comment right above new code belongs to it and takes its colour, also over the red lines that code replaces. */
-function blockClasses(lines: Line[]) {
-  const isChanged = (line: Line) => line.row?.kind === "changed" && !isBlank(line.row.text);
-  const classes = lines.map(line => isChanged(line) ? "changed" : "");
+/* The class that marks each line's change: "removed" and "added" on the red and green lines, "changed" on new code
+   shown alone. "changed" draws a grey block: it runs from a changed line on to the next one over blank lines,
+   comments and at most one untouched line, never over a fold. A comment takes the colour of the line it describes. */
+function changeClasses(lines: Line[]) {
+  const classes = lines.map(({ row }) => !row || row.kind === "same" || row.kind === "changed" && isBlank(row.text) ? "" : row.kind);
   let previous = -1;
 
   lines.forEach((line, i) => {
-    if (!isChanged(line))
+    if (classes[i] !== "changed")
       return;
 
     const between = lines.slice(previous + 1, i);
-    const code = between.flatMap(each => each.row && !isBlank(each.row.text) ? [each.row] : []);
+    const untouched = between.filter(each => each.row && !isBlank(each.row.text));
 
-    if (previous >= 0 && code.length <= 1 && code.every(row => row.kind === "same") && !between.some(each => each.folded))
+    if (previous >= 0 && untouched.length <= 1 && !between.some(each => each.folded))
       classes.fill("changed", previous + 1, i);
 
     previous = i;
   });
 
   lines.forEach((line, i) => {
-    const below = line.note ? lines.findIndex((each, j) => j > i && each.row && each.row.kind !== "removed") : -1;
-    const code = lines[below]?.row;
-
-    if (!code)
-      return;
-
-    if (classes[below])
-      classes[i] = "changed";
-    else if (code.kind === "added" && !isBlank(code.text))
-      classes[i] = "added";
+    if (line.note)
+      classes[i] = classes[lines.findIndex((each, j) => j > i && each.row)];
   });
 
   return classes;
 }
 
 function toHtml(lines: Line[], focus: Set<Row>) {
-  const blocks = blockClasses(lines);
+  const changes = changeClasses(lines);
 
   return lines.map((line, i) => {
-    const classes = [blocks[i], line.row && focus.has(line.row) && "focus"].filter(Boolean).join(" ");
+    const classes = [changes[i], line.row && focus.has(line.row) && "focus"].filter(Boolean).join(" ");
     const html = classes ? line.html.replace('<span class="line', `<span class="line ${classes}`) : line.html;
     return (i ? "\n" : "") + html + (line.folded ?? "");
   }).join("");
@@ -205,7 +185,7 @@ export async function outlineHtml(step: Annotations, rows: Row[], fold: boolean)
     for (const note of notes.get(i) ?? [])
       lines.push({ html: note, note: true });
 
-    const index = folds.findIndex(fold => fold.head === i);
+    const index = folds.findIndex(fold => fold.from === i + 1);
 
     if (index < 0) {
       lines.push({ html: html[i], row: rows[i] });
@@ -241,8 +221,8 @@ export async function invoiceJsonHtml(json: string) {
   /* the pill on a line of its own under the last shown product (the product lines run past a narrow pane's edge); the
      line goes, line break included, when the products open */
   const indent = " ".repeat(indentOf(rows[lastShown]));
-  const pill = `<span class="fold-only">\n<span class="line"><span>${indent}</span><button type="button" class="fold-toggle" data-fold="0" aria-expanded="false" aria-label="Show ${hidden.length} more products">… ${hidden.length} more products</button></span></span>`;
-  const folded = `<span class="fold-lines" data-fold="0" hidden>${hidden.map(line => "\n" + line).join("")}</span>`;
+  const pill = pillHtml(0, `… ${hidden.length} more products`, `Show ${hidden.length} more products`);
+  const pillLine = `<span class="fold-only">\n<span class="line"><span>${indent}</span>${pill}</span></span>`;
 
-  return [...html.slice(0, lastShown), html[lastShown] + pill + folded, ...html.slice(last + 1)].join("\n");
+  return [...html.slice(0, lastShown), html[lastShown] + pillLine + hiddenHtml(0, hidden), ...html.slice(last + 1)].join("\n");
 }

@@ -78,7 +78,7 @@ function openFold(event: MouseEvent) {
 </template>
 
 <style>
-/* registered so that it can be transitioned (the fading scrollbar of the code) */
+/* the scrollbar's colour, registered so that it can fade in and out (.body) */
 @property --code-thumb {
   syntax: "<color>";
   inherits: true;
@@ -107,8 +107,8 @@ html.dark .code-pane {
   height: 560px;
 }
 
-/* no title bar: Expand and Copy sit over the code's top right corner, on the pane's colour, and show only while the
-   pointer is over the code or a button has the keyboard focus. Always shown where there is no hover (touch) */
+/* Expand and Copy float over the code's corner: shown while the pointer is over the code or a button has the keyboard
+   focus, and always on touch screens */
 .bar {
   position: absolute;
   top: 8px;
@@ -157,8 +157,6 @@ html.dark .code-pane {
   flex: 1;
   min-height: 0;
   overflow: auto;
-  /* the scrollbar fades in while the pointer is over the code and out after it leaves: the thumb's colour is a
-     registered custom property (above), so it can be transitioned, and scrollbar-color follows it */
   --code-thumb: transparent;
   scrollbar-width: thin;
   scrollbar-color: var(--code-thumb) transparent;
@@ -193,7 +191,6 @@ html.dark .code-pane {
   min-height: round(calc(var(--line) * 1em), 1px);
   vertical-align: top;
   padding-inline: 20px 24px;
-  transition: background-color 0.4s;
 }
 
 /* the whole file has line numbers */

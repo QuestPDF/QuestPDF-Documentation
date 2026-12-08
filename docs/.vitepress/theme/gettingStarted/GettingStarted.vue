@@ -49,7 +49,7 @@ onBeforeUnmount(() => {
 
 const track = ref<HTMLElement>();
 const closing = ref<InstanceType<typeof NextSteps>>();
-useStepKeys(steps, active, track, band, () => closing.value?.$el);
+useStepKeys(steps, active, track, band, () => closing.value!.$el);
 
 const root = ref<HTMLElement>();
 useDotWings(root);
