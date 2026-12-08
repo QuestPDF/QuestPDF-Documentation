@@ -76,6 +76,6 @@ The Evaluation license lets you try every feature before choosing a license, and
 
 ## Are you ready for more?
 
-QuestPDF's Fluent API scales seamlessly with your document complexity. To explore its full potential, check out [the In-Depth Invoice Tutorial](/invoice-tutorial.md), where you'll learn to create a professional invoice in less than 200 lines of code.
+QuestPDF's Fluent API scales seamlessly with your document complexity. To explore its full potential, check out [Getting started](/getting-started.html), where you'll learn to create a professional, multi-page invoice step by step.
 
 ![invoice](/getting-started/invoice.webp)

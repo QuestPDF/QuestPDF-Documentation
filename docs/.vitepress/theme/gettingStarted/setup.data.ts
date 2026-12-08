@@ -20,7 +20,7 @@ async function highlight(text: string): Promise<Command> {
 
 export default defineLoader({
   load: async () => ({
-    create: await highlight("dotnet new console -n Invoice\ncd Invoice\ndotnet add package QuestPDF"),
+    create: await highlight("dotnet new console -n SampleInvoice\ncd SampleInvoice\ndotnet add package QuestPDF"),
     watch: await highlight("dotnet watch")
   })
 });

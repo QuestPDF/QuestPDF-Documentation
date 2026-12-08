@@ -4,7 +4,8 @@ import GsQuickInstall from "./GsQuickInstall.vue";
 
 /* PROTOTYPE: the merged page's title and lead, then the film at the top, as on the Companion App page; the page
    under it goes over the film's content again, calmly and in order */
-defineProps<{ lead?: string }>();
+/* `plain`: the title and the lead alone, no film, install line or dots under them (option 5) */
+defineProps<{ lead?: string; plain?: boolean }>();
 
 </script>
 
@@ -13,10 +14,12 @@ defineProps<{ lead?: string }>();
     <h1>Getting started</h1>
     <p class="sub-header">{{ lead ?? "Build a real invoice from scratch, and watch it take shape as you type." }}</p>
   </header>
-  <GsFilmPlaceholder class="gs-hero-film" />
-  <GsQuickInstall class="gs-hero-install" />
-  <!-- the same dots as between the Companion App page's sections: the introduction ends, the tutorial begins -->
-  <div class="dotted-divider gs-hero-divider"></div>
+  <template v-if="!plain">
+    <GsFilmPlaceholder class="gs-hero-film" />
+    <GsQuickInstall class="gs-hero-install" />
+    <!-- the same dots as between the Companion App page's sections: the introduction ends, the tutorial begins -->
+    <div class="dotted-divider gs-hero-divider"></div>
+  </template>
 </template>
 
 

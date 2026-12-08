@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from "vue";
-import { faCheck, faChevronDown, faCopy } from "@fortawesome/pro-regular-svg-icons";
+import { faAnglesUpDown, faCheck, faChevronDown, faClipboard, faClipboardCheck, faCopy } from "@fortawesome/pro-regular-svg-icons";
+import type { IconDefinition } from "@fortawesome/fontawesome-common-types";
 import Icon from "../Icon.vue";
 import { useCopy } from "./useCopy";
 
@@ -17,6 +18,7 @@ const props = defineProps<{
   added?: number;
   removed?: number;
   barless?: boolean;
+  floating?: boolean; /* no bar: only the buttons, floating in the top right corner while the pointer is over the code */
   expandable?: boolean; /* an Expand / Collapse button beside Copy; the page swaps the diff for the whole file */
   expanded?: boolean;
   folds?: { from: number; to: number }[]; /* method bodies to fold: the lines between "{" (from) and "}" (to) */
@@ -37,6 +39,21 @@ function toggleFolds() {
 }
 
 const { copied, copy } = useCopy();
+
+/* Font Awesome has no inward pair of angles for Collapse: this is its angles-up-down with the two angles swapped */
+const faAnglesDownUp = {
+  prefix: "far",
+  iconName: "angles-up-down",
+  icon: [384, 512, [], "", "M361.5 41c9.4-9.4 9.4-24.6 0-33.9s-24.6-9.4-33.9 0l-135 135-135-135c-9.4-9.4-24.6-9.4-33.9 0s-9.4 24.6 0 33.9l152 152c9.4 9.4 24.6 9.4 33.9 0l152-152zM209.5 319c-9.4-9.4-24.6-9.4-33.9 0L23.5 471c-9.4 9.4-9.4 24.6 0 33.9s24.6 9.4 33.9 0l135-135 135 135c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9L209.5 319z"],
+} as IconDefinition;
+
+/* the floating buttons (option 5): Expand and Collapse with angles pointing out and in, instead of a turning chevron */
+const expandIcon = (open: boolean) => !props.floating ? faChevronDown : open ? faAnglesDownUp : faAnglesUpDown;
+
+/* the floating buttons (option 5) copy with a clipboard, which gets a check once copied */
+const copyIcon = computed(() => copied.value === props.code
+  ? (props.floating ? faClipboardCheck : faCheck)
+  : (props.floating ? faClipboard : faCopy));
 const body = ref<HTMLElement>();
 
 /* folding: the lines between a method's "{" and "}" go into a hidden wrapper (with the line breaks between them,
@@ -74,6 +91,21 @@ function fold() {
   }
 }
 
+/* a folded part of a structure-folded view (steps.data.ts `outlineHtml`) opens in place on a click on its pill */
+function openFold(event: MouseEvent) {
+  const toggle = (event.target as Element).closest<HTMLElement>(".fold-toggle");
+
+  if (!toggle || !body.value)
+    return;
+
+  body.value.querySelector<HTMLElement>(`.fold-lines[data-fold="${toggle.dataset.fold}"]`)?.removeAttribute("hidden");
+  toggle.nextElementSibling?.classList.contains("fold-tail") && toggle.nextElementSibling.setAttribute("hidden", "");
+  toggle.hidden = true;
+
+  /* a pill on a line of its own (invoice.json's products) takes its line with it */
+  toggle.closest(".fold-only")?.setAttribute("hidden", "");
+}
+
 watch(() => [props.html, props.scrollTo], async () => {
   foldsOpen.value = false;
   await nextTick();
@@ -90,26 +122,26 @@ watch(() => [props.html, props.scrollTo], async () => {
 </script>
 
 <template>
-  <div class="code-pane" :class="{ bare, barless }">
+  <div class="code-pane" :class="{ bare, barless, floating }">
     <div class="bar">
       <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
       <span v-if="!bare" class="filename">{{ filename ?? "Program.cs" }}</span>
       <span v-if="label" class="label">{{ label }}</span>
       <span v-if="added !== undefined" class="stat"><b class="plus">+{{ added }}</b><b v-if="removed" class="minus">−{{ removed }}</b></span>
       <button v-if="expandable" type="button" class="copy expand" :aria-expanded="expanded" @click="emit('expand')">
-        <Icon :class="{ flipped: expanded }" :icon="faChevronDown" />
+        <Icon :class="{ flipped: expanded && !floating }" :icon="expandIcon(expanded)" />
         <span>{{ expanded ? "Collapse" : "Expand" }}</span>
       </button>
       <button v-if="canFold" type="button" class="copy expand" :aria-expanded="foldsOpen" @click="toggleFolds">
-        <Icon :class="{ flipped: foldsOpen }" :icon="faChevronDown" />
+        <Icon :class="{ flipped: foldsOpen && !floating }" :icon="expandIcon(foldsOpen)" />
         <span>{{ foldsOpen ? "Collapse" : "Expand" }}</span>
       </button>
       <button type="button" class="copy" :class="{ done: copied === code }" @click="copy(code)">
-        <Icon :icon="copied === code ? faCheck : faCopy" />
+        <Icon :icon="copyIcon" />
         <span>{{ copied === code ? "Copied" : "Copy" }}</span>
       </button>
     </div>
-    <div ref="body" class="body" :class="{ numbers: !noNumbers, 'folds-open': foldsOpen }">
+    <div ref="body" class="body" :class="{ numbers: !noNumbers, 'folds-open': foldsOpen }" @click="openFold">
       <pre class="shiki"><code v-html="html"></code></pre>
     </div>
   </div>
@@ -210,6 +242,12 @@ html.dark .label {
   background-color: var(--surface-hover);
 }
 
+/* the buttons' text is 13px, the icons never under 16px (owner's rule for every icon on the site) */
+.copy .icon {
+  width: 1rem;
+  height: 1rem;
+}
+
 /* Expand comes first and takes the push to the right; Copy sits right beside it */
 .expand + .copy {
   margin-left: -8px;
@@ -306,6 +344,24 @@ html.dark .label {
   counter-increment: none !important;
 }
 
+/* option 5: a grey block where a step changed the code without telling it as a diff, and light blue on the few lines
+   that need the reader's eye */
+.body :deep(.changed) {
+  background-color: rgba(15, 23, 42, 0.05);
+}
+
+html.dark .body :deep(.changed) {
+  background-color: rgba(255, 255, 255, 0.055);
+}
+
+.body :deep(.focus) {
+  background-color: rgba(25, 118, 210, 0.12);
+}
+
+html.dark .body :deep(.focus) {
+  background-color: rgba(100, 181, 246, 0.22);
+}
+
 /* a folded method: the lines hidden, a quiet row in their place, unfolded for good on a click */
 .body :deep(.fold) {
   display: none;
@@ -360,6 +416,34 @@ html.dark .body :deep(.fold-row:hover .fold-pill) {
   color: #64B5F6;
 }
 
+/* a structure-folded view: the homepage code window's "{ … }" chip at the end of a folded part's first line */
+.body :deep(.fold-toggle) {
+  margin-left: 6px;
+  border-radius: 4px;
+  padding: 0 6px;
+  font: inherit;
+  line-height: inherit;
+  color: var(--code-gutter);
+  background-color: var(--surface-inner);
+  cursor: pointer;
+  user-select: none;
+}
+
+.body :deep(.fold-toggle:hover),
+.body :deep(.fold-toggle:focus-visible) {
+  color: #1976D2;
+  background-color: color-mix(in srgb, #1976D2 12%, transparent);
+}
+
+html.dark .body :deep(.fold-toggle:hover),
+html.dark .body :deep(.fold-toggle:focus-visible) {
+  color: #64B5F6;
+}
+
+.body :deep(.fold-tail) {
+  user-select: none;
+}
+
 .body :deep(.gap) {
   height: round(calc(var(--line) * 1em), 1px);
   background: repeating-linear-gradient(90deg, var(--vp-c-divider) 0 4px, transparent 4px 8px) center / 100% 1px no-repeat;
@@ -395,6 +479,39 @@ html.dark .body :deep(.fold-row:hover .fold-pill) {
 
 html.dark .barless .copy {
   background-color: #16181D;
+}
+
+/* floating (option 5): no bar at all; Expand and Copy sit over the code's top right corner, on the pane's colour, and
+   show only while the pointer is over the code or a button has focus. Always shown where there is no hover (touch).
+   The code blocks' background of the documentation pages (DocPages.css) */
+.code-pane.floating,
+html.dark .code-pane.floating {
+  position: relative;
+  background-color: var(--doc-code-bg);
+}
+
+.floating .bar {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+  padding: 0;
+  border-bottom: none;
+  border-radius: 8px;
+  background-color: var(--doc-code-bg);
+}
+
+.floating .dots,
+.floating .filename,
+.floating .label,
+.floating .stat {
+  display: none;
+}
+
+@media (hover: hover) {
+  .floating:not(:hover, :focus-within) .bar {
+    opacity: 0;
+  }
 }
 
 /* no window: the code sits on the page itself, fading out at the top and bottom */

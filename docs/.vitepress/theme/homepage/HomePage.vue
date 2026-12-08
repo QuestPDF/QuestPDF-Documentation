@@ -32,7 +32,7 @@
           <HomePageCtaCard
               title="Read the tutorial"
               description="Learn the library and build a professional invoice under 200 lines of C# code"
-              href="/invoice-tutorial.html">
+              href="/getting-started.html">
             <template #visual="{ active, visible }">
               <HomePageCtaBuildVisual :active="active" :visible="visible" />
             </template>

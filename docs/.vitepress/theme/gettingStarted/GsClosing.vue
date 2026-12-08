@@ -5,7 +5,9 @@ import { useCopy } from "./useCopy";
 /* PROTOTYPE: the end of the tutorial: one quiet line, the whole program to copy and the way on, then the same dots
    as under the hero. The tutorial opened with them and closes with them; the setup follows. ↓ after the last step
    comes here (useStepScroll finds it by its class), ↑ from here goes back. */
-const fullCode = data.steps[data.steps.length - 1].code;
+/* `code`: the program a page ends with, when it is not the last step's (option 5 saves the PDF) */
+const props = defineProps<{ code?: string }>();
+const fullCode = props.code ?? data.steps[data.steps.length - 1].code;
 const { copied, copy } = useCopy();
 </script>
 

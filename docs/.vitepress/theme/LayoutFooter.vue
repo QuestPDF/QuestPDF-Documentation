@@ -29,8 +29,7 @@ const columns: FooterColumn[] = [
   {
     title: "Documentation",
     links: [
-      { label: "Quick start", href: "/quick-start.html" },
-      { label: "Invoice tutorial", href: "/invoice-tutorial.html" },
+      { label: "Getting started", href: "/getting-started.html" },
       { label: "Features overview", href: "/features-overview.html" },
       { label: "Companion app", href: "/companion.html" },
     ]

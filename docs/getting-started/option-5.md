@@ -1,7 +1,7 @@
 ---
 layout: page
+sidebar: false
 aside: false
-pageClass: sidebar-collapsed sidebar-floating
 title: "Getting started: 5 Chapters"
 ---
 
