@@ -35,8 +35,10 @@ export { data };
 /* What a point shows, one of:
    - `commands`: the setup's shell commands;
    - `program`: a step of the program. ./steps/<program>.cs is the video tutorial's saved state of that number
-     (QuestPDF/CodeAnimationPlayer, snapshots/invoice) byte for byte, so change the video's code first. Its rendered
-     pages are public/getting-started/steps/step-<program>-<page>.webp; a step without images keeps the pages before it;
+     (QuestPDF/CodeAnimationPlayer, snapshots/invoice) byte for byte, so change the video's code first. Exception
+     until the video follows: from 13 on, the CultureInfo line and its using, and ToString("MMMM d, yyyy") in place
+     of ToShortDateString(). Its rendered pages are public/getting-started/steps/step-<program>-<page>.webp (QuestPDF
+     GenerateImages at 110 DPI, WebP quality 75); a step without images keeps the pages before it;
    - `licenseNote`: the program so far, with this line under its licence line;
    - `dataFile`: a file the next step reads.
 

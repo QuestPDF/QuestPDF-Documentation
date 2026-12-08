@@ -1,9 +1,12 @@
+using System.Globalization;
 using QuestPDF.Companion;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
 
 QuestPDF.Settings.License = LicenseType.Evaluation;
+
+CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-US");
 
 Document
     .Create(container => container.Page(page =>

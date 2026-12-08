@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using QuestPDF.Companion;
 using QuestPDF.Fluent;
@@ -5,6 +6,8 @@ using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
 
 QuestPDF.Settings.License = LicenseType.Evaluation;
+
+CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-US");
 
 var invoice = JsonSerializer.Deserialize<Invoice>(
     File.ReadAllText("invoice.json"),
@@ -46,7 +49,7 @@ void ComposeHeader(IContainer container)
                 .Text(text =>
                 {
                     text.Span("Issue date: ").Bold();
-                    text.Span(invoice.IssueDate.ToShortDateString());
+                    text.Span(invoice.IssueDate.ToString("MMMM d, yyyy"));
                 });
 
             column.Item()
@@ -54,7 +57,7 @@ void ComposeHeader(IContainer container)
                 .Text(text =>
                 {
                     text.Span("Due date: ").Bold();
-                    text.Span(invoice.DueDate.ToShortDateString());
+                    text.Span(invoice.DueDate.ToString("MMMM d, yyyy"));
                 });
         });
 

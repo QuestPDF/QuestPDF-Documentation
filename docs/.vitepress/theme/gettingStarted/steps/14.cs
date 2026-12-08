@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using QuestPDF.Companion;
 using QuestPDF.Fluent;
@@ -5,6 +6,8 @@ using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
 
 QuestPDF.Settings.License = LicenseType.Evaluation;
+
+CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-US");
 
 var invoice = JsonSerializer.Deserialize<Invoice>(
     File.ReadAllText("invoice.json"),
