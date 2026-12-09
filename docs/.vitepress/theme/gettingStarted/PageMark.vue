@@ -15,12 +15,12 @@ defineProps<{ mark: Mark }>();
 </template>
 
 <style scoped>
+/* the box is the element's own area on the page: the frame lies just outside it, so it covers none of the element */
 .mark {
   position: absolute;
   z-index: 1;
-  border: 2px solid #1976D2;
-  border-radius: 6px;
-  box-shadow: 0 0 0 4px color-mix(in srgb, #1976D2 16%, transparent);
+  border-radius: 4px;
+  box-shadow: 0 0 0 2px #1976D2, 0 0 0 6px color-mix(in srgb, #1976D2 16%, transparent);
   pointer-events: none;
 }
 

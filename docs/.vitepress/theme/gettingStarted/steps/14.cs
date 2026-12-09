@@ -82,17 +82,11 @@ void ComposeTable(IContainer container)
         
         table.Header(header =>
         {
-            header.Cell().Element(CellStyle).Text("#");
-            header.Cell().Element(CellStyle).PaddingBottom(5).Text("Product");
-            header.Cell().Element(CellStyle).AlignRight().Text("Unit price");
-            header.Cell().Element(CellStyle).AlignRight().Text("Quantity");
-            header.Cell().Element(CellStyle).AlignRight().Text("Total");
-            
-            static IContainer CellStyle(IContainer container) => container
-                .DefaultTextStyle(x => x.Bold())
-                .BorderBottom(1)
-                .BorderColor(Colors.Black)
-                .PaddingVertical(5);
+            header.Cell().Element(HeaderCellStyle).Text("#");
+            header.Cell().Element(HeaderCellStyle).Text("Product");
+            header.Cell().Element(HeaderCellStyle).AlignRight().Text("Unit price");
+            header.Cell().Element(HeaderCellStyle).AlignRight().Text("Quantity");
+            header.Cell().Element(HeaderCellStyle).AlignRight().Text("Total");
         });
         
         foreach (var i in Enumerable.Range(1, 10))
@@ -103,14 +97,21 @@ void ComposeTable(IContainer container)
             
             table.Cell().Element(CellStyle).Text(i);
             table.Cell().Element(CellStyle).Text(product);
-            table.Cell().Element(CellStyle).AlignRight().Text($"${unitPrice:N2}");
+            table.Cell().Element(CellStyle).AlignRight().Text($"{unitPrice:C}");
             table.Cell().Element(CellStyle).AlignRight().Text($"{quantity}");
-            table.Cell().Element(CellStyle).AlignRight().Text($"${unitPrice * quantity:N2}");
-            
-            static IContainer CellStyle(IContainer container)
-                => container.BorderBottom(1).BorderColor(Colors.Grey.Lighten2).PaddingVertical(5);
+            table.Cell().Element(CellStyle).AlignRight().Text($"{unitPrice * quantity:C}");
         }
     });
+
+    static IContainer HeaderCellStyle(IContainer container) => container
+        .DefaultTextStyle(x => x.Bold())
+        .BorderBottom(1)
+        .PaddingVertical(5);
+
+    static IContainer CellStyle(IContainer container) => container
+        .BorderBottom(1)
+        .BorderColor(Colors.Grey.Lighten2)
+        .PaddingVertical(5);
 }
 
 record Invoice(
@@ -122,6 +123,6 @@ record Invoice(
     string? Comments,
     List<Product> Products);
 
-record Company(string Name, string Street, string CityState, string TaxId);
+record Company(string Name, string Street, string CityStateZip, string TaxId);
 
 record Product(string Name, decimal UnitPrice, int Quantity);

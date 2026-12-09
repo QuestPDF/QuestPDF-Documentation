@@ -20,7 +20,8 @@ export interface Point {
 }
 
 /* what to point at on a page, in fractions of its width and height: a box to frame, or numbered rings for a step
-   that introduces several parts at once */
+   that introduces several parts at once. A box is the layout area of what the step added, paddings and the room an
+   alignment leaves included, measured on the rendering rather than read from the ink */
 export interface Mark {
   x?: number;
   y?: number;
@@ -34,11 +35,12 @@ export { data };
 
 /* What a point shows, one of:
    - `commands`: the setup's shell commands;
-   - `program`: a step of the program. ./steps/<program>.cs is the video tutorial's saved state of that number
-     (QuestPDF/CodeAnimationPlayer, snapshots/invoice) byte for byte, so change the video's code first. Exception
-     until the video follows: from 13 on, the CultureInfo line and its using, and ToString("MMMM d, yyyy") in place
-     of ToShortDateString(). Its rendered pages are public/getting-started/steps/step-<program>-<page>.webp (QuestPDF
-     GenerateImages at 110 DPI, WebP quality 75); a step without images keeps the pages before it;
+   - `program`: a step of the program, ./steps/<program>.cs. The steps lead to the finished project the page links
+     to, github.com/QuestPDF/QuestPDF-ExampleInvoice: the last one is its Program.cs but for the call that produces
+     the PDF (`toPdf`), and invoice.json is its invoice.json, so change both together. Up to 11 a step is also the
+     video tutorial's saved state of that number (QuestPDF/CodeAnimationPlayer, snapshots/invoice) byte for byte.
+     Its rendered pages are public/getting-started/steps/step-<program>-<page>.webp (QuestPDF GenerateImages at
+     144 DPI, flattened onto white, WebP quality 50); a step without images keeps the pages before it;
    - `licenseNote`: the program so far, with this line under its licence line;
    - `dataFile`: a file the next step reads.
 
@@ -81,7 +83,7 @@ const tutorial: Entry[] = [
     comments: [
       { at: "Document", above: ["Page(…) describes properties of many pages:", "size, margins, background, watermark, header, footer and more.", "page content can continue on as many pages as it needs"] },
       { at: "page.Margin(", above: ["use points to describe lengths (1 inch = 72 points),", "or other human-readable units (like centimetres)"] },
-      { at: ".GeneratePdf(", above: ["relative to the working directory"] }
+      { at: ".GeneratePdfAndShow(", above: ["GeneratePdfAndShow() opens the PDF in your default viewer;", 'use GeneratePdf("invoice.pdf") to save it to a file instead'] }
     ]
   },
   {
@@ -179,7 +181,7 @@ const tutorial: Entry[] = [
     comments: [
       { at: "table.ColumnsDefinition(", above: ["every table requires a list of columns and their widths"] },
       { at: "table.Header(header =>", above: ["if the table spans multiple pages,", "its header and footer are repeated on every page"] },
-      { at: "static IContainer CellStyle(", above: ["use a method to reuse a style across cells;", "it returns the container, so the chain continues"] }
+      { at: "static IContainer HeaderCellStyle(", above: ["use a method to reuse a style across cells;", "it returns the container, so the chain continues"] }
     ]
   },
   {
@@ -236,7 +238,8 @@ const tutorial: Entry[] = [
     program: "20",
     focus: [".ShowIf("],
     comments: [
-      { at: "column.Item()", above: ["ShowIf(…) takes a condition: when it is false,", "the content is skipped and takes no space"] }
+      { at: "column.Item()", above: ["ShowIf(…) takes a condition: when it is false,", "the content is skipped and takes no space"] },
+      { at: ".PreventPageBreak()", above: ["PreventPageBreak() keeps content in one piece:", "when it does not fit, it moves to the next page"] }
     ]
   },
   {
@@ -258,8 +261,8 @@ const images = readdirSync(pathOf(`${publicDirectory}/getting-started/steps`)).s
 const pagesOf = (program: string) => images.filter(name => name.startsWith(`step-${program}-`)).map(name => `/getting-started/steps/${name}`);
 const sameImage = (a: string, b: string) => readFileSync(pathOf(publicDirectory + a)).equals(readFileSync(pathOf(publicDirectory + b)));
 
-/* the video previews every step in the Companion App; the tutorial saves the PDF from the first step instead */
-const toPdf = (code: string) => code.replace(/^using QuestPDF\.Companion;\n/m, "").replace(".ShowInCompanion();", '.GeneratePdf("invoice.pdf");');
+/* the step files preview in the Companion App, as the video does; the tutorial opens the PDF from the first step */
+const toPdf = (code: string) => code.replace(/^using QuestPDF\.Companion;\n/m, "").replace(".ShowInCompanion();", ".GeneratePdfAndShow();");
 
 type Listing = Pick<Point, "code" | "html" | "wholeHtml">;
 

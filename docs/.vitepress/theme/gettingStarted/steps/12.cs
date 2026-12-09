@@ -74,17 +74,16 @@ void ComposeTable(IContainer container)
         
         table.Header(header =>
         {
-            header.Cell().Element(CellStyle).Text("#");
-            header.Cell().Element(CellStyle).PaddingBottom(5).Text("Product");
-            header.Cell().Element(CellStyle).AlignRight().Text("Unit price");
-            header.Cell().Element(CellStyle).AlignRight().Text("Quantity");
-            header.Cell().Element(CellStyle).AlignRight().Text("Total");
-            
-            static IContainer CellStyle(IContainer container) => container
-                .DefaultTextStyle(x => x.Bold())
-                .BorderBottom(1)
-                .BorderColor(Colors.Black)
-                .PaddingVertical(5);
+            header.Cell().Element(HeaderCellStyle).Text("#");
+            header.Cell().Element(HeaderCellStyle).Text("Product");
+            header.Cell().Element(HeaderCellStyle).AlignRight().Text("Unit price");
+            header.Cell().Element(HeaderCellStyle).AlignRight().Text("Quantity");
+            header.Cell().Element(HeaderCellStyle).AlignRight().Text("Total");
         });
     });
+
+    static IContainer HeaderCellStyle(IContainer container) => container
+        .DefaultTextStyle(x => x.Bold())
+        .BorderBottom(1)
+        .PaddingVertical(5);
 }
