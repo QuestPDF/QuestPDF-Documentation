@@ -19,7 +19,7 @@ useDotWings(page);
     <div class="content">
       <header class="section-header with-lead">
         <h1>Companion App</h1>
-        <p class="sub-header">Make a change, see the result. Hot-reload keeps the preview in sync, so every tweak is quick and effortless.</p>
+        <p class="sub-header">Make a change, see the result. Hot-reload keeps the preview in sync, so every tweak to your layout is quick and effortless.</p>
       </header>
 
       <!-- docs/companion.md preloads the screenshot with this same width -->

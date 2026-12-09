@@ -19,7 +19,7 @@ const route = useRoute();
 /* learning the library, project news; each group is its own list, separated by a divider */
 const groups = [
   [
-    { icon: faRocketLaunch, title: "Getting started", link: "/getting-started" },
+    { icon: faRocketLaunch, title: "Getting started tutorial", link: "/getting-started" },
     { icon: faObjectsColumn, title: "Features overview", link: "/features-overview" },
     { icon: faWindowRestore, title: "Companion app", link: "/companion" }
   ],
