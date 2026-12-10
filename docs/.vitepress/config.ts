@@ -49,6 +49,7 @@ export default defineConfig<ThemeConfig>({
 
                   'license.md',
                   'license/community.md',
+                  'license/configuration.md',
                   'license/guide.md',
                   'license/professional-enterprise.md',
                   'license/purchase-success.md',
