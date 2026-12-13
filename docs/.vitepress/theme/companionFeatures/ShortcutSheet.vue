@@ -51,7 +51,7 @@ const keysOf = (shortcut: Shortcut) =>
 
 /* narrower columns with more air between them: the gap grows, and each column gets what is left */
 .sheet-columns {
-  columns: 3 300px;
+  columns: 3 290px;
   column-gap: 88px;
   margin-bottom: -40px; /* the space under the last block of a column */
 }

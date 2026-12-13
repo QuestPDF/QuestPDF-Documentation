@@ -1,7 +1,7 @@
 <template>
   <div class="panel companion">
     <div class="companion-text">
-      <h2 class="card-title">Companion App</h2>
+      <h3 class="card-title">Companion App</h3>
       <p class="card-description">Make a change, see the result. Hot-&#8288;reload keeps the preview in sync, so every tweak is quick and effortless.</p>
 
       <ul class="points" aria-label="What the Companion App does">
@@ -17,7 +17,7 @@
       </div>
     </div>
 
-    <HomePageCompanionVideo class="companion-media" frame-width="(min-width: 1440px) 736px, (min-width: 1181px) calc(65vw - 200px), (min-width: 1100px) 920px, calc(100vw - 100px)" />
+    <HomePageCompanionVideo class="companion-media" frame-width="(min-width: 1440px) 704px, (min-width: 1181px) calc(65vw - 231px), (min-width: 1100px) 920px, calc(100vw - 100px)" />
   </div>
 </template>
 

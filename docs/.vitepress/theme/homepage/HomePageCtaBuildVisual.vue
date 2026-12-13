@@ -2,110 +2,37 @@
 import { faPlay } from "@fortawesome/pro-solid-svg-icons";
 import Icon from "../Icon.vue";
 import { computed, onBeforeUnmount, ref, watch } from "vue";
-import { reducedMotion, Timeline } from "./ctaTimeline";
+import { move, reducedMotion, Timeline } from "./ctaTimeline";
+import { box } from "./figures/figure";
 
-/* The intro-video card's visual: an invoice page in 3D whose sections land on it on hover, or when the card comes
-   into view on a device without hover. A pass always finishes, even if the pointer leaves. Reduced motion: the
-   finished page, nothing moves. */
+/* The intro-video card's visual: where the tutorial starts. On hover, or when the card comes into view on a device
+   without hover, the invoice empties to the tutorial's first output, "Hello, QuestPDF!"; the line moves up and becomes
+   the invoice's title, and the sections land under it. A pass always finishes, even if the pointer leaves. Reduced
+   motion: the finished page, nothing moves. */
 
 const props = defineProps<{ active: boolean; visible: boolean }>();
 const playing = computed(() => props.active || props.visible);
 
-/* play: the play button is shown; it hides when a pass starts and returns with the totals */
+/* play: the play button is shown; it hides when a pass starts and returns while the last sections land */
 const play = ref(true);
 const root = ref<HTMLElement>();
 
-/* the sections in page coordinates (148 x 200): where each sits, its delay after the first, and its bars */
-interface Box {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-}
+/* a pass: the sections fade out and "Hello" shows (SHOW), stays, then moves up to the title's place (LEAVE to
+   ARRIVE) while the sections land one after another from STARTS; the total is marked when the last one is down */
+const TOTAL = 2000;
+const CLEAR = 160;
+const SHOW = 180;
+const LEAVE = 900;
+const ARRIVE = 1200;
+const STARTS = [1040, 1220, 1380, 1540];
+const LAND = 400;
+const DROP = 6;
+const PLAY_AT = 1600;
+const LAND_EASING = "cubic-bezier(0.2, 0.7, 0.2, 1)";
+const OVERSHOOT = "cubic-bezier(0.34, 1.5, 0.64, 1)";
 
-interface Bar extends Box {
-  tone?: "strong" | "soft";
-}
-
-interface Section extends Box {
-  delay: number;
-  bars: Bar[];
-}
-
-const tableRow: Bar[] = [
-  { x: 4, y: 4, w: 44, h: 4 },
-  { x: 60, y: 4, w: 14, h: 4, tone: "soft" },
-  { x: 82, y: 4, w: 18, h: 4, tone: "soft" },
-  { x: 104, y: 4, w: 18, h: 4 }
-];
-
-const sections: Section[] = [
-  /* the title block */
-  {
-    x: 10, y: 12, w: 128, h: 30, delay: 0,
-    bars: [
-      { x: 2, y: 4, w: 14, h: 14, tone: "strong" },
-      { x: 22, y: 5, w: 52, h: 8, tone: "strong" },
-      { x: 22, y: 18, w: 34, h: 4, tone: "soft" },
-      { x: 94, y: 5, w: 32, h: 4 },
-      { x: 94, y: 13, w: 26, h: 4, tone: "soft" },
-      { x: 94, y: 21, w: 30, h: 4, tone: "soft" }
-    ]
-  },
-  /* the two parties */
-  {
-    x: 10, y: 50, w: 128, h: 32, delay: 0.17,
-    bars: [
-      { x: 2, y: 4, w: 30, h: 5, tone: "strong" },
-      { x: 2, y: 13, w: 44, h: 3.5, tone: "soft" },
-      { x: 2, y: 19, w: 38, h: 3.5, tone: "soft" },
-      { x: 2, y: 25, w: 42, h: 3.5, tone: "soft" },
-      { x: 70, y: 4, w: 30, h: 5, tone: "strong" },
-      { x: 70, y: 13, w: 46, h: 3.5, tone: "soft" },
-      { x: 70, y: 19, w: 36, h: 3.5, tone: "soft" },
-      { x: 70, y: 25, w: 40, h: 3.5, tone: "soft" }
-    ]
-  },
-  /* the table header and rows */
-  {
-    x: 10, y: 90, w: 128, h: 12, delay: 0.33,
-    bars: [{ x: 0, y: 0, w: 128, h: 12, tone: "strong" }]
-  },
-  { x: 10, y: 104, w: 128, h: 12, delay: 0.45, bars: tableRow },
-  { x: 10, y: 116, w: 128, h: 12, delay: 0.53, bars: tableRow },
-  { x: 10, y: 128, w: 128, h: 12, delay: 0.6, bars: tableRow },
-  { x: 10, y: 140, w: 128, h: 12, delay: 0.68, bars: tableRow },
-  /* the totals */
-  {
-    x: 74, y: 158, w: 64, h: 26, delay: 0.83,
-    bars: [
-      { x: 10, y: 2, w: 24, h: 3.5, tone: "soft" },
-      { x: 42, y: 2, w: 18, h: 3.5, tone: "soft" },
-      { x: 10, y: 9, w: 24, h: 3.5, tone: "soft" },
-      { x: 42, y: 9, w: 18, h: 3.5, tone: "soft" },
-      { x: 4, y: 17, w: 30, h: 6, tone: "strong" },
-      { x: 38, y: 17, w: 22, h: 6, tone: "strong" }
-    ]
-  },
-  /* the footer line */
-  {
-    x: 10, y: 186, w: 60, h: 8, delay: 0.95,
-    bars: [
-      { x: 0, y: 2, w: 40, h: 3.5, tone: "soft" }
-    ]
-  }
-];
-
-function box(item: Box) {
-  return { left: `${item.x}px`, top: `${item.y}px`, width: `${item.w}px`, height: `${item.h}px` };
-}
-
-/* a pass: the content fades out (0.2s), then the sections land one after another (0.7s each, the last starting
-   0.95s in) and the play button returns 1s into the landings; see ctaTimeline.ts for the waits */
-const FADE = 200;
-const LAND = 700;
-const PLAY_AT = 1000;
-const LAND_EASING = "cubic-bezier(0.3, 0.6, 0.15, 1)";
+/* from the middle of the page to the title's place and size */
+const TITLE = "translate(-3px, -52px) scale(0.42)";
 
 const timeline = new Timeline();
 let busy = false;
@@ -114,27 +41,46 @@ async function pass() {
   busy = true;
   play.value = false;
 
-  const targets = [...root.value!.querySelectorAll(".section")];
+  const options = { duration: TOTAL, fill: "both" as const };
+  const at = (ms: number) => ms / TOTAL;
+  const sections = [...root.value!.querySelectorAll(".section")];
+  const hello = root.value!.querySelector(".hello")!;
+  const down = STARTS[STARTS.length - 1] + LAND;
 
-  const fades = targets.map(section => timeline.animate(section, [{ opacity: 1 }, { opacity: 0 }], { duration: FADE, easing: "ease-out", fill: "both" }));
+  const motions = sections.map((section, index) => timeline.animate(section, [
+    { transform: "translateY(0px)", opacity: 1, offset: 0, easing: "ease-out" },
+    { transform: "translateY(0px)", opacity: 0, offset: at(CLEAR), easing: "step-end" },
+    { transform: `translateY(${-DROP}px)`, opacity: 0, offset: at(STARTS[index]), easing: LAND_EASING },
+    { transform: "translateY(0px)", opacity: 1, offset: at(STARTS[index] + LAND) },
+    { transform: "translateY(0px)", opacity: 1, offset: 1 }
+  ], options));
 
-  if (!await Timeline.settled(fades))
-    return;
-
-  const landings = targets.map((section, index) => timeline.animate(section, [
-    { transform: "translateZ(var(--lift))", opacity: 0, easing: LAND_EASING },
-    { opacity: 1, offset: 0.4, easing: LAND_EASING },
-    { transform: "translateZ(0)", opacity: 1 }
-  ], { duration: LAND, delay: sections[index].delay * 1000, fill: "both" }));
-
-  fades.forEach(fade => fade.cancel()); /* each landing holds its section invisible until its turn */
+  motions.push(
+      timeline.animate(root.value!.querySelector(".total")!,
+          move({ transform: "scale(0.7)" }, { transform: "scale(1)" }, down - 160, Math.min(down + 260, TOTAL), TOTAL, OVERSHOOT), options),
+      timeline.animate(hello, [
+        { transform: "translate(0px, 5px) scale(1)", offset: 0 },
+        { transform: "translate(0px, 5px) scale(1)", offset: at(SHOW), easing: LAND_EASING },
+        { transform: "translate(0px, 0px) scale(1)", offset: at(SHOW + 260) },
+        { transform: "translate(0px, 0px) scale(1)", offset: at(LEAVE), easing: "cubic-bezier(0.6, 0, 0.3, 1)" },
+        { transform: TITLE, offset: at(ARRIVE) },
+        { transform: TITLE, offset: 1 }
+      ], options),
+      timeline.animate(hello, [
+        { opacity: 0, offset: 0 },
+        { opacity: 0, offset: at(SHOW) },
+        { opacity: 1, offset: at(SHOW + 200) },
+        { opacity: 1, offset: at(ARRIVE - 140), easing: "ease-in" },
+        { opacity: 0, offset: at(ARRIVE) },
+        { opacity: 0, offset: 1 }
+      ], options));
 
   Timeline.settled([timeline.wait(root.value!, PLAY_AT)]).then(reached => reached && (play.value = true));
 
-  if (!await Timeline.settled(landings))
+  if (!await Timeline.settled(motions))
     return;
 
-  landings.forEach(landing => landing.cancel()); /* their end state is the page's own */
+  motions.forEach(motion => motion.cancel()); /* their end state is the page's own */
   busy = false;
 }
 
@@ -148,15 +94,35 @@ onBeforeUnmount(() => timeline.cancel());
 
 <template>
   <div ref="root" class="scene build" :class="{ play, active: playing }">
-    <div class="stage">
-      <div class="model">
-        <div class="shadow" />
-        <div class="paper page" />
-
-        <div v-for="(section, index) of sections" :key="index" class="section" :style="box(section)">
-          <span v-for="(bar, barIndex) of section.bars" :key="barIndex" class="shape" :class="bar.tone" :style="box(bar)" />
-        </div>
+    <div class="paper page">
+      <div class="section">
+        <span class="shape tint logo" :style="box(12, 12, 14, 14)" />
+        <span class="shape strong" :style="box(32, 13, 34, 6)" />
+        <span class="shape" :style="box(32, 23, 22)" />
       </div>
+
+      <div class="section">
+        <template v-for="x of [12, 56]" :key="x">
+          <span class="shape strong" :style="box(x, 42, 18)" />
+          <span class="shape" :style="box(x, 51, 30)" />
+        </template>
+      </div>
+
+      <div class="section">
+        <span class="shape strong" :style="box(12, 68, 80, 8)" />
+        <template v-for="row of 3" :key="row">
+          <span class="shape" :style="box(12, 72 + row * 10, 30)" />
+          <span class="shape" :style="box(78, 72 + row * 10, 14)" />
+        </template>
+      </div>
+
+      <div class="section">
+        <span class="shape" :style="box(46, 118, 16)" />
+        <span class="shape tint total" :style="box(68, 116, 24, 8)" />
+      </div>
+
+      <!-- the tutorial's first page; seen during a pass only -->
+      <span class="hello">Hello,<br>QuestPDF!</span>
     </div>
 
     <span class="play-button"><Icon :icon="faPlay" /></span>
@@ -167,19 +133,40 @@ onBeforeUnmount(() => timeline.cancel());
 
 <style scoped>
 
-/* the pose; the rest is shared, see ctaVisual.css */
-.build {
-  --tilt-y: 26deg;
-  --tilt-z: -2deg;
-  --scale: 0.62;
-  --lift: 56px; /* how far in front of the page a section starts */
-  min-height: 148px;
-}
+/* --size: the size of the page in the card; the play button keeps its own */
+.page {
+  --size: 0.92;
 
+  left: 22px;
+  top: 5px;
+  width: 104px;
+  height: 138px;
+  transform: rotate(-5deg) scale(var(--size));
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
 
 .section {
   position: absolute;
-  color: var(--ink);
+  inset: 0;
+}
+
+.logo,
+.total {
+  border-radius: 4px;
+}
+
+/* 14.25px on a page drawn at 0.92 is 13px on screen */
+.hello {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50px;
+  color: rgba(40, 44, 52, 0.88);
+  font-size: 14.25px;
+  line-height: 18px;
+  font-weight: 600;
+  text-align: center;
+  opacity: 0;
 }
 
 /* hidden from the start of a pass until the script sets .play */
@@ -194,17 +181,9 @@ onBeforeUnmount(() => timeline.cancel());
   width: 36px;
   height: 36px;
   border-radius: 50%;
-
   background-color: var(--accent-secondary);
   color: #FFF;
-  box-shadow:
-      0 0 0 4px color-mix(in srgb, var(--accent-secondary) 22%, transparent),
-      0 8px 20px -4px color-mix(in srgb, var(--accent-secondary) 60%, transparent);
   transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
-
-  /* its own compositor layer, so the 3D page next to it cannot make iOS repaint it */
-  will-change: transform, opacity;
-  backface-visibility: hidden;
 }
 
 .play-button .icon {
@@ -219,24 +198,23 @@ onBeforeUnmount(() => timeline.cancel());
   transition-timing-function: ease-in;
 }
 
+/* the halo: one flat, half-transparent disc under the button, a 4px rim at rest. No gradient, no blur; z-index keeps
+   it under the triangle */
 .play-button::before {
   content: "";
   position: absolute;
+  z-index: -1;
   inset: -18px;
   border-radius: 50%;
-  background: radial-gradient(circle, transparent 54%, color-mix(in srgb, var(--accent-secondary) 45%, transparent) 55%);
-  opacity: 0;
+  background-color: color-mix(in srgb, var(--accent-secondary) 24%, transparent);
+  transform: scale(0.61);
   pointer-events: none;
-  will-change: transform, opacity;
 }
 
 /* Hover */
 @media (prefers-reduced-motion: no-preference) {
-  .build.active {
-    --tilt-x: 4deg;
-    --tilt-y: 14deg;
-    --tilt-z: -1deg;
-    --rise: -4px;
+  .build.active .page {
+    transform: translateY(-3px) rotate(-2.5deg) scale(var(--size));
   }
 
   .build.active.play > .play-button {
@@ -259,15 +237,26 @@ onBeforeUnmount(() => timeline.cancel());
   }
 }
 
+/* the halo grows and fades, then returns at its resting size */
 @keyframes play-ring {
   0% {
-    transform: scale(0.55);
+    transform: scale(0.61);
     opacity: 1;
   }
 
-  70%, 100% {
+  60% {
     transform: scale(1);
     opacity: 0;
+  }
+
+  61% {
+    transform: scale(0.61);
+    opacity: 0;
+  }
+
+  100% {
+    transform: scale(0.61);
+    opacity: 1;
   }
 }
 

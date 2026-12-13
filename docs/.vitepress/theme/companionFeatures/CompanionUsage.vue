@@ -86,7 +86,7 @@ async function copy(text: string) {
   display: flex;
   flex-direction: column;
   gap: 32px;
-  padding: var(--panel-padding);
+  padding: var(--panel-padding-y) var(--panel-padding-x);
 }
 
 .step + .step {
@@ -94,7 +94,7 @@ async function copy(text: string) {
 }
 
 /* one above the other once a half is too narrow for the sample's longest line */
-@media (max-width: 1199px) {
+@media (max-width: 1249px) {
   .steps {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -169,7 +169,7 @@ html.dark .code-block {
 
 /* the sample scrolls sideways in a narrow card; its copy button sits beside the first lines, which are short */
 .sample pre {
-  padding: 20px 24px;
+  padding: 20px;
 }
 
 /* on the narrowest phones the first line reaches the copy button, so the button gets a row of its own */
@@ -190,9 +190,9 @@ html.dark .code-block {
 .sample :deep(.removed),
 .sample :deep(.added) {
   display: inline-block;
-  width: calc(100% + 48px);
-  margin-inline: -24px;
-  padding-inline-start: 24px;
+  width: calc(100% + 40px);
+  margin-inline: -20px;
+  padding-inline-start: 20px;
 }
 
 .sample :deep(.removed) {

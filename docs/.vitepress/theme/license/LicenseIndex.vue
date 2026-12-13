@@ -33,7 +33,7 @@ useDotWings(root);
         <h1>QuestPDF Legal Terms</h1>
       </header>
 
-      <section class="panel ringed plain-language">
+      <section class="panel narrow ringed plain-language">
         <h2 class="card-title">Looking for licensing information?</h2>
         <p class="card-description">Legal documents are written to be precise, not easy to read. Our Pricing page and FAQ explain license eligibility, usage rights, and commercial terms in plain language.</p>
 
@@ -42,6 +42,8 @@ useDotWings(root);
           <a class="action" href="/pricing.html#faq">Read the FAQ</a>
         </div>
       </section>
+
+      <div class="dotted-divider"></div>
 
       <nav class="panel documents" aria-label="Legal documents">
         <div v-for="(documents, index) in groups" :key="index" class="document-group">
@@ -77,17 +79,14 @@ useDotWings(root);
 }
 
 .plain-language,
-.documents {
+.documents,
+.dotted-divider {
   width: 100%;
   max-width: 600px;
 }
 
 
-/* Plain-language card: with the ring's 2px border the inset stays 40px */
-
-.plain-language {
-  padding: 38px;
-}
+/* Plain-language card */
 
 .plain-language .card-title {
   font-size: 1.25rem;
@@ -110,7 +109,6 @@ useDotWings(root);
 /* Documents: the rows sit 8px inside the card, with corners that follow the card's */
 
 .documents {
-  margin-top: var(--section-gap);
   padding: 8px;
 }
 

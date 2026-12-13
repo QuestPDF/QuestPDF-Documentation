@@ -3,7 +3,7 @@
     <HomePageHero />
 
     <div class="content sections">
-      <div class="cta-row">
+      <div class="card-pair">
         <!-- the planned cards, once the video tutorial and the sample gallery exist (see roadmap.md) -->
         <template v-if="plannedCardsReady">
           <HomePageCtaCard
@@ -55,23 +55,21 @@
 
       <HomePageQuickStart />
 
-      <div class="dotted-divider"></div>
+      <section class="titled-section">
+        <h2 class="section-title">Built for Developers</h2>
+        <div class="card-rows">
+          <HomePageQuickStartCards />
+          <HomePageCompanion />
+        </div>
+      </section>
 
-      <HomePageQuickStartCards />
-
-      <div class="dotted-divider"></div>
-
-      <HomePageCompanion />
-
-      <div class="dotted-divider"></div>
-
-      <HomePageTrust />
-
-      <div class="dotted-divider"></div>
-
-      <HomePageEngine />
-
-      <div class="dotted-divider"></div>
+      <section class="titled-section">
+        <h2 class="section-title">Built for Production</h2>
+        <div class="card-rows">
+          <HomePageTrust class="card-pair" />
+          <HomePageEngine class="card-pair" />
+        </div>
+      </section>
 
       <section class="titled-section">
         <h2 class="section-title">Licensing and Pricing</h2>
@@ -106,10 +104,11 @@ useDotWings(root);
 
 </script>
 
+<style src="./figures/figure.css"></style>
+
 <style scoped>
 
 .home-page {
-  --panel-padding: clamp(32px, 12.7px + 2.76vw, 48px) clamp(24px, 4.14vw - 4.95px, 48px);
   --vp-c-text-2: light-dark(#56565C, #B3B3B9);
   --hero-title-size: clamp(2.5rem, 1.75rem + 3.2vw, 4.5rem);
   --dots-clear: calc(12.5 * var(--hero-title-size) + 96px); /* the one-line hero title is 12.5em wide */
@@ -134,6 +133,7 @@ useDotWings(root);
   display: flex;
   flex-direction: column;
   gap: 36px;
+  margin-top: calc(var(--title-space) - var(--section-gap)); /* on top of the column's gap */
 }
 
 /* the size, weight and tracking are the shared h2's */
@@ -142,15 +142,20 @@ useDotWings(root);
   text-align: center;
 }
 
-.cta-row {
+.card-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--section-gap);
+}
+
+.card-pair {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 628px));
-  justify-content: center;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--section-gap);
 }
 
 @media screen and (max-width: 1180px) {
-  .cta-row {
+  .card-pair {
     grid-template-columns: minmax(0, 1fr);
   }
 }

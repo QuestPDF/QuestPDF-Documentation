@@ -107,8 +107,6 @@ useDotWings(root);
           <a class="action" :class="{ primary: card.action.primary }" :href="card.action.href" :target="card.action.target">{{ card.action.label }}</a>
         </section>
 
-        <div class="dotted-divider"></div>
-
         <section class="panel assistance-card">
           <div>
             <h3 class="card-title">Do you need assistance?</h3>

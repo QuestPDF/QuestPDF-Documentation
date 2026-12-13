@@ -122,6 +122,10 @@ useDotWings(root);
   padding: var(--steps-top) 0 0;
 }
 
+.steps > .dotted-divider {
+  margin: 0; /* the column's gap spaces it */
+}
+
 /* the steps not being read are faded as a whole */
 .step {
   display: flex;
@@ -257,7 +261,7 @@ useDotWings(root);
     display: grid;
     aspect-ratio: 210 / 297;
     width: min(100% - 28px, 520px);
-    margin: 0 auto var(--section-gap);
+    margin: 0 auto 48px;
     padding-left: 28px;
   }
 

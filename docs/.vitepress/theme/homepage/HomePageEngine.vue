@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { faCode, faPageBreak, faShieldHalved } from "@fortawesome/pro-regular-svg-icons";
 import Icon from "../Icon.vue";
-import HomePageEngineLanes from "./HomePageEngineLanes.vue";
-import HomePageApiOrbit from "./HomePageApiOrbit.vue";
+import ParallelFigure from "./figures/ParallelFigure.vue";
+import HomePageFeatures from "./HomePageFeatures.vue";
 
 const notes = [
   { icon: faCode, text: "No HTML, CSS or JS engines involved in generation" },
@@ -12,9 +12,9 @@ const notes = [
 </script>
 
 <template>
-  <div class="engine">
+  <div>
     <article class="panel engine-card">
-      <h2 class="card-title">Pure speed, without a web browser</h2>
+      <h3 class="card-title">Pure speed, without a web browser</h3>
 
       <ul class="notes" aria-label="Why no web browser is needed">
         <li v-for="note of notes" :key="note.text" class="note">
@@ -23,48 +23,31 @@ const notes = [
         </li>
       </ul>
 
-      <figure class="card-figure">
-        <HomePageEngineLanes />
-      </figure>
+      <div class="card-figure">
+        <ParallelFigure />
+      </div>
     </article>
 
-    <HomePageApiOrbit />
+    <HomePageFeatures />
   </div>
 </template>
 
 <style scoped>
 
-.engine {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--section-gap);
-}
-
-@media screen and (max-width: 1180px) {
-  .engine {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-/* the Quick start code card's tint */
+/* the C# card's colours (HomePageQuickStartCards.vue) */
 .engine-card {
-  --tint: #0288D1;
+  --tint: light-dark(#0288D1, #80C8FF);
+  --mark: light-dark(#0288D1, #2499E3);
 
   display: flex;
   flex-direction: column;
   min-width: 0;
 }
 
-html.dark .engine-card {
-  --tint: #80C8FF;
-}
-
-/* under the copy, held to the card's bottom edge when the orbit card beside it is taller */
 .card-figure {
-  display: flex;
-  align-items: flex-end;
-  margin: auto 0 0;
-  padding-top: 48px; /* the Quick start cards' gap */
+  container-type: inline-size;
+  margin-top: auto; /* at the card's bottom edge when the card beside it is taller */
+  padding-top: 28px;
 }
 
 </style>

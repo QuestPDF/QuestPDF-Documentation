@@ -46,7 +46,7 @@ useDotWings(root);
       </header>
 
       <div class="grid">
-        <section v-for="license of licenses" :key="license.name" class="panel license">
+        <section v-for="license of licenses" :key="license.name" class="panel narrow license">
           <div>
             <h2 class="card-title">{{ license.name }}</h2>
             <p class="card-description">{{ license.text }}</p>
@@ -57,7 +57,7 @@ useDotWings(root);
           </div>
         </section>
 
-        <section class="panel ringed facts" aria-label="What the license setup involves">
+        <section class="panel narrow ringed facts" aria-label="What the license setup involves">
           <ul class="points">
             <li v-for="fact of facts" :key="fact.text">
               <Icon :icon="fact.icon" />
@@ -87,7 +87,7 @@ useDotWings(root);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--section-gap);
+  gap: 48px;
 }
 
 .section-header {
@@ -102,7 +102,7 @@ useDotWings(root);
 .grid {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: var(--section-gap);
   width: 100%;
   max-width: 600px;
 }
@@ -121,17 +121,13 @@ useDotWings(root);
   margin-top: auto;
 }
 
-/* in one column the card stands a section's gap below the licenses; in a row of cards its content sits in the middle
-   of the taller card */
+/* in a row of cards its content sits in the middle of the taller card */
 .facts {
   --tint: var(--positive);
-  --inset: clamp(24px, 4.7px + 2.76vw, 40px); /* the inline half of --panel-padding */
 
   display: flex;
   flex-direction: column;
   justify-content: center;
-  margin-top: 24px;
-  padding-inline: var(--inset);
 }
 
 .points {
@@ -140,7 +136,7 @@ useDotWings(root);
 
 /* from one edge of the card to the other */
 hr {
-  margin: 24px calc(-1 * var(--inset));
+  margin: 24px calc(2px - var(--panel-padding-x));
   border: none;
   border-top: 1px solid var(--vp-c-divider);
 }
@@ -157,23 +153,12 @@ hr {
   }
 }
 
-/* two by two; the narrower padding leaves a card room for its line of code */
+/* two by two */
 @media (min-width: 1200px) {
   .grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 32px;
     max-width: 1216px;
-  }
-
-  .license {
-    padding-inline: 32px;
-  }
-
-  .facts {
-    --inset: 32px;
-
-    margin-top: 0;
   }
 }
 </style>

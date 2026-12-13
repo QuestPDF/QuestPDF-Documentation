@@ -2,8 +2,8 @@
 import type { IconDefinition } from "@fortawesome/fontawesome-common-types";
 import { faArrowRightArrowLeft, faBolt, faCode, faCodeBranch, faComments, faLightbulbOn, faPuzzlePiece, faShieldCheck } from "@fortawesome/pro-regular-svg-icons";
 import Icon from "../Icon.vue";
-import QuickStartCodeFigure from "./QuickStartCodeFigure.vue";
-import QuickStartAgentFigure from "./QuickStartAgentFigure.vue";
+import ChangeFigure from "./figures/ChangeFigure.vue";
+import ThreadFigure from "./figures/ThreadFigure.vue";
 
 interface Card {
   kind: "code-card" | "agent-card";
@@ -44,12 +44,7 @@ const cards: Card[] = [
 <template>
   <div class="quick-start-cards">
     <article v-for="card of cards" :key="card.kind" class="panel quick-start-card" :class="card.kind">
-      <figure class="card-figure">
-        <QuickStartCodeFigure v-if="card.kind === 'code-card'" />
-        <QuickStartAgentFigure v-else />
-      </figure>
-
-      <h2 class="card-title">{{ card.title }}</h2>
+      <h3 class="card-title">{{ card.title }}</h3>
 
       <ul class="notes" :aria-label="card.label">
         <li v-for="note of card.notes" :key="note.text" class="note">
@@ -57,6 +52,11 @@ const cards: Card[] = [
           <span>{{ note.text }}</span>
         </li>
       </ul>
+
+      <div class="card-figure">
+        <ChangeFigure v-if="card.kind === 'code-card'" />
+        <ThreadFigure v-else />
+      </div>
     </article>
   </div>
 </template>
@@ -76,26 +76,24 @@ const cards: Card[] = [
 }
 
 .code-card {
-  --tint: #0288D1;
+  --tint: light-dark(#0288D1, #80C8FF);
+  --mark: light-dark(#0288D1, #2499E3);
+}
+
+.agent-card {
+  --tint: light-dark(#5E35B1, #B388FF);
+  --mark: light-dark(#5E35B1, #8F6CE0);
 }
 
 /* the cards' own glows go under the panel sheen */
 html.dark .code-card {
-  --tint: #80C8FF;
-
   background-image:
       var(--surface-sheen),
       radial-gradient(ellipse 90% 55% at 0% 64px, color-mix(in srgb, #64B5F6 10%, transparent), transparent),
       radial-gradient(ellipse 50% 30% at 0% 64px, color-mix(in srgb, #29B6F6 4%, transparent), transparent);
 }
 
-.agent-card {
-  --tint: #5E35B1;
-}
-
 html.dark .agent-card {
-  --tint: #B388FF;
-
   background-image:
       var(--surface-sheen),
       radial-gradient(ellipse 90% 55% at 0% 64px, color-mix(in srgb, #9575CD 10%, transparent), transparent),
@@ -106,13 +104,41 @@ html.dark .quick-start-card .card-title {
   color: color-mix(in srgb, var(--tint) 60%, var(--vp-c-text-1));
 }
 
-
-/* both figures are 134px tall at 80% zoom (168px unzoomed); the fixed box keeps the two titles level if one ever changes */
 .card-figure {
-  display: flex;
-  align-items: flex-end;
-  height: 134px;
-  margin: 0 0 48px;
+  container-type: inline-size;
+  margin-top: auto; /* the two figures stay level when one list wraps further */
+  padding-top: 48px;
+}
+
+/* narrow cards: the figures are up to 356px wide, and their glyphs keep their size */
+@container (max-width: 355px) {
+  .card-figure > .sf {
+    zoom: 0.8;
+  }
+
+  .card-figure :deep(.icon) {
+    font-size: 1.25em;
+  }
+}
+
+@container (max-width: 284px) {
+  .card-figure > .sf {
+    zoom: 0.74;
+  }
+
+  .card-figure :deep(.icon) {
+    font-size: 1.36em;
+  }
+}
+
+@container (max-width: 262px) {
+  .card-figure > .sf {
+    zoom: 0.62;
+  }
+
+  .card-figure :deep(.icon) {
+    font-size: 1.62em;
+  }
 }
 
 @media screen and (max-width: 760px) {

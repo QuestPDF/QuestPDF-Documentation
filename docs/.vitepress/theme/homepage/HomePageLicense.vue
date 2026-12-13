@@ -63,8 +63,6 @@ const halves = [
 
 /* the halves carry the padding, like the Quick start cards, so the divider and the glows reach the panel's edges */
 .license-panel {
-  --pad-x: clamp(24px, 4.14vw - 4.95px, 48px);
-
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   padding: 0;
@@ -75,7 +73,7 @@ const halves = [
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: var(--panel-padding);
+  padding: var(--panel-padding-y) var(--panel-padding-x);
 }
 
 .free {
@@ -138,7 +136,7 @@ html.dark .half .card-title {
   align-items: center;
   justify-content: space-between;
   gap: 16px 32px;
-  padding: 24px var(--pad-x);
+  padding: 24px var(--panel-padding-x);
   border-top: 1px solid var(--vp-c-divider);
   color: var(--vp-c-text-2);
 }

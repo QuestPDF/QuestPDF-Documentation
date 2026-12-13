@@ -31,11 +31,7 @@ useDotWings(page);
         <li><Icon :icon="faCircleCheck" /><span>Works with QuestPDF <span class="value">2024.10</span> and newer</span></li>
       </ul>
 
-      <div class="dotted-divider"></div>
-
       <CompanionUsage />
-
-      <div class="dotted-divider"></div>
 
       <ShortcutSheet />
     </div>
@@ -112,8 +108,8 @@ html:not(.dark) .film {
   color: var(--vp-c-text-1);
 }
 
-.companion-page .dotted-divider {
-  margin-block: var(--section-gap);
+.companion-page .usage {
+  margin: var(--title-space) 0 var(--section-gap);
 }
 
 /* a link to a section (#getting-started, #shortcuts) lands it clear of the navbar */

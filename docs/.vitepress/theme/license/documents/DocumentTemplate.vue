@@ -111,15 +111,14 @@ useDotWings(root);
 
 
 .document-page .document-card {
+  /* one column of text, so it reaches 64px on a tablet already */
+  --panel-padding-y: clamp(32px, 8.47vw - 1px, 64px);
+  --panel-padding-x: clamp(24px, 10.6vw - 17px, 64px);
+
   width: 100%;
-  padding: 48px 56px;
 }
 
 @media screen and (max-width: 700px) {
-  .document-page .document-card {
-    padding: 32px 24px;
-  }
-
   .document-page .links .action {
     flex-grow: 1;
   }

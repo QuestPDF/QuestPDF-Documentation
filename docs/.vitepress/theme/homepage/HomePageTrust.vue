@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { faCheck } from "@fortawesome/pro-regular-svg-icons";
 import Icon from "../Icon.vue";
-import HomePageSpecimen from "./HomePageSpecimen.vue";
-import HomePageLayers from "./HomePageLayers.vue";
+import StampedPage from "./figures/StampedPage.vue";
+import HomePagePlatformRows from "./HomePagePlatformRows.vue";
 
 /* each standard says what it is for; wording stays at "for", never "complies with the law" */
 interface Standard {
@@ -18,9 +18,9 @@ const standards: Standard[] = [
 </script>
 
 <template>
-  <div class="trust">
+  <div>
     <article class="panel compliance">
-      <h2 class="card-title">Validated, standards-compliant output</h2>
+      <h3 class="card-title">Validated, standards-compliant output</h3>
       <p class="card-description">
         Every release is tested against
         <a href="https://verapdf.org/" target="_blank">veraPDF</a> and
@@ -37,39 +37,31 @@ const standards: Standard[] = [
         </li>
       </ul>
 
-      <!-- the validated page itself, leaning out of the corner; the panel clips it -->
-      <figure class="page-figure">
-        <HomePageSpecimen :width="172" scan />
-      </figure>
+      <StampedPage />
     </article>
 
     <article class="panel platform">
-      <h2 class="card-title">Runs entirely inside your application</h2>
+      <h3 class="card-title">Runs entirely inside your application</h3>
       <p class="card-description">Document generation happens locally, in your own process. No network calls, no telemetry, no license server. Works air-gapped.</p>
 
-      <HomePageLayers class="platform-layers" />
+      <HomePagePlatformRows />
     </article>
   </div>
 </template>
 
 <style scoped>
 
-.trust {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--section-gap);
+.compliance,
+.platform {
+  --tint: light-dark(#1976D2, #64B5F6);
+  --mark: light-dark(#2B86DE, #3D96EC);
 }
 
-@media screen and (max-width: 1180px) {
-  .trust {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
 
 /* Compliance */
 
 .compliance {
-  overflow: clip;
+  overflow: clip; /* the page leans out of the corner */
 }
 
 .compliance .card-description a {
@@ -90,7 +82,7 @@ const standards: Standard[] = [
   flex-direction: column;
   gap: 24px;
   margin: 32px 0 0;
-  padding: 32px 220px 0 0;
+  padding: 32px calc(268px - var(--panel-padding-x)) 0 0;
   border-top: 1px solid var(--vp-c-divider);
 }
 
@@ -124,37 +116,11 @@ const standards: Standard[] = [
   color: var(--vp-c-text-1);
 }
 
-.page-figure {
-  position: absolute;
-  right: 28px;
-  bottom: -44px;
-  margin: 0;
-  transform: rotate(-7deg);
-  transform-origin: bottom right;
-}
-
 @media screen and (max-width: 600px) {
   .standards {
     padding-right: 0;
     padding-bottom: 120px;
   }
-
-  .page-figure {
-    right: 16px;
-    bottom: -94px;
-  }
-}
-
-
-/* Platform */
-
-.platform {
-  display: flex;
-  flex-direction: column;
-}
-
-.platform-layers {
-  margin-top: 36px;
 }
 
 </style>

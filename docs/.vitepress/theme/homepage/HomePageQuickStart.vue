@@ -310,13 +310,13 @@ html.dark .quick-start {
 
 /* Windows */
 
-/* the body has no box of its own here, so the page's window can reach up beside the title bar; the code keeps room
-   for its longest line (68 characters) and the page takes the rest, up to 42rem */
+/* the body has no box of its own here, so the page's window can reach up beside the title bar; the two
+   halves are equal while the code has room for its longest line (68 characters); below that the page gives way */
 .window {
   --code-width: 640px;
 
   display: grid;
-  grid-template-columns: minmax(0, 1fr) min(42rem, 100% - var(--code-width));
+  grid-template-columns: minmax(0, 1fr) min(50%, 100% - var(--code-width));
   grid-template-rows: auto 1fr;
   grid-template-areas:
       "header viewer"
@@ -814,8 +814,8 @@ html.dark .page {
 }
 
 
-/* the code and the page stay side by side down to 1024px, with smaller code */
-@media screen and (max-width: 1279px) {
+/* the code and the page stay side by side down to 1024px; smaller code keeps the halves equal on a 13" laptop */
+@media screen and (max-width: 1343px) {
   .window {
     --code-width: 600px;
   }

@@ -42,8 +42,8 @@
   --measure: 53ch; /* about 72 characters: the average letter of Inter is narrower than its zero */
 
   /* Shape: a row sits 8px inside its panel, so its corners are 8px tighter */
-  --radius-panel: 32px;
-  --radius-row: 24px;
+  --radius-panel: 24px;
+  --radius-row: 16px;
   --radius-button: 18px; /* as round as the navbar's 36px pills with their 16px */
   --radius-tile: 12px;
 
@@ -248,10 +248,20 @@ html.dark {
 }
 
 .custom-page {
-  --panel-padding: clamp(32px, 22.4px + 1.38vw, 40px) clamp(24px, 4.7px + 2.76vw, 40px);
-  --section-gap: 48px; /* between sections, between cards, and on each side of a dotted divider */
+  /* 32px 24px on phones, 64px from 1280px */
+  --panel-padding-y: clamp(32px, 18px + 3.6vw, 64px);
+  --panel-padding-x: clamp(24px, 4.14vw - 4.95px, 48px);
+  --section-gap: 24px; /* between cards, and between sections without a title */
+  --title-space: 72px; /* above a section's title */
   /* VitePress's light divider is too faint on white */
   --vp-c-divider: light-dark(#DBDDE1, #2E2E32);
+}
+
+/* cards in two columns need their width, so the sides reach 64px only at 1280px */
+@media screen and (min-width: 1181px) {
+  .custom-page {
+    --panel-padding-x: clamp(48px, 16.2vw - 143px, 64px);
+  }
 }
 
 /* the footer's rule is one of the page's hairlines. A rule of its own: the documentation styles set the divider on
@@ -266,7 +276,7 @@ html.dark {
 .custom-page :where(.panel) {
   position: relative;
   border-radius: var(--radius-panel);
-  padding: var(--panel-padding);
+  padding: var(--panel-padding-y) var(--panel-padding-x);
   background-color: var(--surface);
   background-image: var(--surface-sheen);
   box-shadow: var(--surface-edge);
@@ -284,10 +294,17 @@ html.dark {
   mask-composite: exclude;
 }
 
-/* the blue ring of a panel that stands out from its neighbours */
+/* a card up to 720px wide: 48px from a tablet up */
+.custom-page :where(.panel.narrow) {
+  --panel-padding-y: clamp(32px, 15.5px + 4.23vw, 48px);
+  --panel-padding-x: clamp(24px, 6.35vw - 0.8px, 48px);
+}
+
+/* the blue ring of a panel that stands out from its neighbours; the inset counts its 2px border */
 
 .custom-page :where(.panel.ringed) {
   border: 2px solid var(--ring);
+  padding: calc(var(--panel-padding-y) - 2px) calc(var(--panel-padding-x) - 2px);
   box-shadow:
       var(--surface-edge),
       0 0 0 6px color-mix(in srgb, var(--ring) 10%, transparent),
@@ -318,21 +335,6 @@ html.dark .custom-page :where(.panel.ringed) {
 .custom-page .icon-tile .icon {
   font-size: 1.25rem;
   color: var(--vp-c-text-1);
-}
-
-/* a floating sheet in a card's figure: white with a crisp edge in light, lifted and translucent in dark.
-   light-dark() takes colours only, so the shadows read theirs from variables. */
-.custom-page :where(.fragment) {
-  --edge: light-dark(rgba(16, 24, 40, 0.1), rgba(255, 255, 255, 0.14));
-  --shadow-near: light-dark(rgba(16, 24, 40, 0.04), transparent);
-  --shadow-far: light-dark(rgba(16, 24, 40, 0.14), rgba(0, 0, 0, 0.22));
-
-  border-radius: 12px;
-  background-color: light-dark(#FFFFFF, rgba(255, 255, 255, 0.07));
-  box-shadow:
-      0 0 0 1px var(--edge),
-      0 2px 4px var(--shadow-near),
-      0 14px 32px -12px var(--shadow-far);
 }
 
 
@@ -378,12 +380,11 @@ html.dark .custom-page :where(.panel.ringed) {
 }
 
 
-/* Seam between sections */
+/* Seam between two kinds of content that no title parts */
 
 .custom-page .dotted-divider {
-  grid-column: 1 / -1;
   height: 4px;
-  margin: 0; /* the column's gap, or the page's own margin, spaces it */
+  margin: 48px auto;
   pointer-events: none;
   background-image: radial-gradient(circle, color-mix(in srgb, color-mix(in srgb, #1E88E5 85%, var(--vp-c-text-1)) 40%, transparent) 1px, transparent 1.5px);
   background-size: 20px 4px;

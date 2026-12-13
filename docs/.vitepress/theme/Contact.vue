@@ -240,7 +240,7 @@ useDotWings(root);
         </div>
       </div>
 
-      <section class="panel ringed side-card write">
+      <section class="panel narrow ringed side-card write">
         <div class="icon-tile">
           <Icon :icon="faEnvelope" />
         </div>
@@ -261,7 +261,7 @@ useDotWings(root);
 
       <div class="dotted-divider"></div>
 
-      <section class="panel side-card paddle">
+      <section class="panel narrow side-card paddle">
         <div class="icon-tile">
           <Icon :icon="faMoneyBills" />
         </div>
@@ -276,7 +276,7 @@ useDotWings(root);
         </div>
       </section>
 
-      <section class="panel side-card company">
+      <section class="panel narrow side-card company">
         <div class="icon-tile">
           <Icon class="love" :icon="faHeart" />
         </div>
@@ -318,12 +318,6 @@ useDotWings(root);
   max-width: 720px;
 }
 
-/* the card below adds its own margin; the page's class outranks the shared divider's `margin: 0`, whichever
-   stylesheet loads first */
-.contact-page .dotted-divider {
-  margin-top: var(--section-gap);
-}
-
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -332,12 +326,7 @@ useDotWings(root);
 }
 
 
-/* Write to us: with the ring's 2px border the inset stays 40px; beside the button, the address is a second button
-   that copies itself */
-
-.write {
-  padding: 38px;
-}
+/* Write to us: beside the button, the address is a second button that copies itself */
 
 .write .actions {
   align-items: center;
@@ -494,6 +483,11 @@ useDotWings(root);
   padding-top: 8px;
 }
 
+/* the divider brings its own margins */
+.dotted-divider + .side-card {
+  margin-top: 0;
+}
+
 .icon-tile .love {
   color: #F44336;
 }
@@ -515,11 +509,6 @@ useDotWings(root);
 }
 
 @media screen and (max-width: 700px) {
-  /* with the ring, the same inset as the two cards below */
-  .write {
-    padding: 30px 22px;
-  }
-
   .write .actions {
     flex-direction: column;
     align-items: stretch;

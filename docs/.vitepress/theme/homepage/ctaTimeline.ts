@@ -55,23 +55,3 @@ export class Timeline {
     this.running.clear();
   }
 }
-
-export type FadePart = { selector: string; at: number; from: string };
-
-/* the Quick start figures' build: each part fades in over `stage` ms from `at` while drifting from `from` into place.
-   Opacity eases in and out so nothing pops; the drift is a long ease-out that settles under the fade. */
-export function fadeInParts(timeline: Timeline, figure: Element, parts: FadePart[], stage = 600, total = 1000): Animation[] {
-  const options = { duration: total, fill: "both" as const };
-  const rest = "translate(0px, 0px)";
-
-  return parts.flatMap(({ selector, at, from }) => {
-    const element = figure.querySelector(selector);
-    if (!element)
-      return [];
-
-    return [
-      timeline.animate(element, move({ opacity: 0 }, { opacity: 1 }, at, at + stage, total, "cubic-bezier(0.37, 0, 0.63, 1)"), options),
-      timeline.animate(element, move({ transform: from }, { transform: rest }, at, at + stage, total, "cubic-bezier(0.22, 1, 0.36, 1)"), options)
-    ];
-  });
-}

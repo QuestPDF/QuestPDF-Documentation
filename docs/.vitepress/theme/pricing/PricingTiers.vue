@@ -5,7 +5,7 @@
     </header>
 
     <div class="license-tiers">
-      <section v-for="license of licenses" :key="license.name" class="license-tier panel"
+      <section v-for="license of licenses" :key="license.name" class="license-tier panel narrow"
                :class="[license.name, { ringed: license.name === 'professional' }]">
         <div v-if="license.name === 'professional'" class="tag"><Icon :icon="faStar" />Most Popular</div>
 
@@ -149,19 +149,16 @@ const licenses = [
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-template-rows: repeat(6, auto); /* tag, header, divider, details, action, footnote */
-  gap: 0 32px; /* deliberately tighter than the section gap */
+  gap: 0 var(--section-gap);
 }
 
-/* the inset is a token so the badge can reach the card's edges */
 .license-tier {
-  --tier-padding: clamp(24px, 7.5vw - 48px, 48px);
-
   display: grid;
   grid-template-rows: subgrid;
   grid-row: span 6;
   justify-items: start;
   align-items: start;
-  padding: var(--tier-padding);
+  padding: var(--panel-padding-y) var(--panel-padding-x);
 }
 
 .license-tier .tag { grid-row: 1; }
@@ -198,7 +195,7 @@ const licenses = [
    wider word space, or "MOST POPULAR" runs together. */
 .license-tier .tag {
   justify-self: stretch;
-  margin: calc(-1 * var(--tier-padding)) calc(-1 * var(--tier-padding)) 0;
+  margin: calc(-1 * var(--panel-padding-y)) calc(-1 * var(--panel-padding-x)) 0;
   height: 46px;
   border-radius: calc(var(--radius-panel) - 2px) calc(var(--radius-panel) - 2px) 0 0;
 
@@ -379,26 +376,30 @@ html.dark .license-tier .tag {
 }
 
 
+/* three cards in a row: the insets give way first */
+@media screen and (min-width: 961px) {
+  .license-tier {
+    --panel-padding-y: clamp(24px, 7.5vw - 48px, 48px);
+    --panel-padding-x: var(--panel-padding-y);
+  }
+}
+
 @media screen and (max-width: 960px) {
   .license-tiers {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 32px;
+    gap: var(--section-gap);
   }
 
   .license-tier {
-    --tier-padding-block: clamp(32px, 22.4px + 1.38vw, 40px);
-    --tier-padding-inline: clamp(24px, 4.7px + 2.76vw, 40px);
-
     grid-template-rows: auto; /* subgrid has no parent grid here */
     width: 100%;
     max-width: 560px;
-    padding: var(--tier-padding-block) var(--tier-padding-inline);
   }
 
   .license-tier .tag {
-    margin: calc(-1 * var(--tier-padding-block)) calc(-1 * var(--tier-padding-inline)) var(--tier-padding-block);
+    margin-bottom: var(--panel-padding-y);
   }
 
   .license-tier.community,

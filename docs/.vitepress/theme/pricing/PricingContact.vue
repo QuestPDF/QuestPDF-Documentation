@@ -24,13 +24,12 @@ import PricingKeycap from "./PricingKeycap.vue";
 
 <style scoped>
 
-/* as wide as the FAQ list above it (PricingFaq.vue); with the ring's 2px border the inset stays 40px */
+/* as wide as the FAQ list above it (PricingFaq.vue) */
 .closing {
   container-type: inline-size;
   width: 100%;
   max-width: 860px;
   margin: 0 auto;
-  padding: 38px;
 }
 
 /* the key sits in the middle of a 200px column */

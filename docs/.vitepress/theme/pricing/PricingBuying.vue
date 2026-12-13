@@ -18,7 +18,7 @@ const price = `$${licensePrices.professional.toLocaleString("en-US")}`;
           </div>
 
           <div class="figure">
-            <div class="sheet fragment" aria-hidden="true">
+            <div class="sheet" aria-hidden="true">
               <div class="head">
                 <div class="brand">
                   <span class="bone strong" style="width: 6.5em; height: 0.9em"></span>
@@ -129,6 +129,9 @@ const price = `$${licensePrices.professional.toLocaleString("en-US")}`;
   --bone: color-mix(in srgb, var(--vp-c-text-1) 13%, transparent);
   --bone-strong: color-mix(in srgb, var(--vp-c-text-1) 26%, transparent);
   --rule: color-mix(in srgb, var(--vp-c-text-1) 10%, transparent);
+  --edge: light-dark(rgba(16, 24, 40, 0.1), rgba(255, 255, 255, 0.14));
+  --shadow-near: light-dark(rgba(16, 24, 40, 0.04), transparent);
+  --shadow-far: light-dark(rgba(16, 24, 40, 0.14), rgba(0, 0, 0, 0.22));
 
   position: absolute;
   top: 32px;
@@ -136,6 +139,11 @@ const price = `$${licensePrices.professional.toLocaleString("en-US")}`;
   width: 24em;
   padding: 2em 2em 1.75em;
   border-radius: 0.6em;
+  background-color: light-dark(#FFFFFF, rgba(255, 255, 255, 0.07));
+  box-shadow:
+      0 0 0 1px var(--edge),
+      0 2px 4px var(--shadow-near),
+      0 14px 32px -12px var(--shadow-far);
   font-size: var(--sheet);
   line-height: 1.5;
   color: var(--vp-c-text-1);
@@ -226,7 +234,7 @@ const price = `$${licensePrices.professional.toLocaleString("en-US")}`;
 
 /* no room for the whole sheet: it runs off the corner, so the title keeps its line. The width is the card's content
    box, which is what a container query measures. */
-@container (max-width: 556px) {
+@container (max-width: 540px) {
   .layout {
     --figure: 160px;
     --sheet: 11px;
@@ -290,7 +298,7 @@ const price = `$${licensePrices.professional.toLocaleString("en-US")}`;
 }
 
 /* beside the quote card, the last logo stops short of the card's edge, nearer to where the text ends */
-@media screen and (min-width: 1241px) {
+@media screen and (min-width: 1400px) {
   .resellers {
     --inset: 24px;
   }
