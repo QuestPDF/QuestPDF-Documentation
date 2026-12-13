@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import { faFileLines } from "@fortawesome/pro-solid-svg-icons";
-import { computed, ref } from "vue";
+import { computed } from "vue";
 import Icon from "../../Icon.vue";
-import { at, useFigure } from "./figure";
+import { turn, useFigure } from "./figure";
 
 /* Hosting holds the operating system, which holds the runtime, which holds your application. Each frame has a leader
-   to its row; `rows` are the rows' middles, in px from the middle of the figure. */
+   to its row; `rows` are the rows' middles, in px from the middle of the figure. On hover the
+   application lifts and the frames around it light up, from the inside out. */
 const props = defineProps<{ rows: number[] }>();
 
-const root = ref<HTMLElement>();
-const state = useFigure(root);
+const { root, live } = useFigure();
 
 /* where the leaders leave the runtime, the operating system and the hosting frame: x from the figure's left edge,
    y from its middle */
@@ -23,20 +23,20 @@ const leaders = computed(() => joints.map(({ x, y }, index) => {
 </script>
 
 <template>
-  <div ref="root" class="sf perimeter" :class="state" aria-hidden="true">
-    <span class="sf-lit-sheet frame hosting m-wait" :style="at(0)" />
-    <span class="frame system m-wait" :style="at(170)" />
-    <span class="frame runtime m-wait" :style="at(340)" />
-    <span class="sf-accent application m-spring" :style="at(560)"><Icon :icon="faFileLines" /></span>
+  <div ref="root" class="sf perimeter" :class="{ 'sf-live': live }" aria-hidden="true">
+    <span class="sf-lit-sheet frame hosting" />
+    <span class="frame system" :style="turn(1)" />
+    <span class="frame runtime" :style="turn(0)" />
+    <span class="sf-accent application"><Icon :icon="faFileLines" /></span>
 
     <svg class="sf-wires leaders">
-      <path v-for="(leader, index) of leaders" :key="index" class="sf-wire m-fade" :style="at(760 + index * 140)" :d="leader" />
+      <path v-for="(leader, index) of leaders" :key="index" class="sf-wire" :style="turn(index)" :d="leader" />
     </svg>
     <span
         v-for="(joint, index) of joints"
         :key="index"
-        class="joint m-fade"
-        :style="[{ left: `${joint.x}px`, top: `calc(50% + ${joint.y}px)` }, at(760 + index * 140)]" />
+        class="joint"
+        :style="{ left: `${joint.x}px`, top: `calc(50% + ${joint.y}px)` }" />
   </div>
 </template>
 
@@ -62,18 +62,32 @@ const leaders = computed(() => joints.map(({ x, y }, index) => {
 .runtime { --size: 84px; border-radius: 20px; }
 
 /* hosting is the paper; each frame inside it is a step deeper in the accent */
-.system {
-  background-image: linear-gradient(to bottom, color-mix(in srgb, var(--mark) 9%, var(--paper-top)), color-mix(in srgb, var(--mark) 12%, var(--paper-low)));
+.system,
+.runtime {
   box-shadow:
-      inset 0 0 0 1.5px color-mix(in srgb, var(--mark) 24%, transparent),
+      inset 0 0 0 1.5px color-mix(in srgb, var(--mark) var(--ring), transparent),
       inset 0 2px 0 0 var(--rim);
+  transition: box-shadow 400ms ease var(--turn-delay);
+}
+
+.system {
+  --ring: 24%;
+
+  background-image: linear-gradient(to bottom, color-mix(in srgb, var(--mark) 9%, var(--paper-top)), color-mix(in srgb, var(--mark) 12%, var(--paper-low)));
+}
+
+.sf-live .system {
+  --ring: 50%;
 }
 
 .runtime {
+  --ring: 38%;
+
   background-image: linear-gradient(to bottom, color-mix(in srgb, var(--mark) 20%, var(--paper-top)), color-mix(in srgb, var(--mark) 26%, var(--paper-low)));
-  box-shadow:
-      inset 0 0 0 1.5px color-mix(in srgb, var(--mark) 38%, transparent),
-      inset 0 2px 0 0 var(--rim);
+}
+
+.sf-live .runtime {
+  --ring: 70%;
 }
 
 .application {
@@ -84,16 +98,11 @@ const leaders = computed(() => joints.map(({ x, y }, index) => {
   justify-content: center;
   border-radius: 12px;
   font-size: 1.1875rem;
+  transition: scale 400ms var(--settle);
 }
 
-.sf-play .frame {
-  animation:
-      perimeter-open 700ms var(--spring-soft) var(--at) both,
-      sf-fade 200ms ease var(--at) both;
-}
-
-@keyframes perimeter-open {
-  from { scale: 0.72; }
+.sf-live .application {
+  scale: 1.08;
 }
 
 /* its zero is the figure's middle, as in the script */

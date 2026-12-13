@@ -10,8 +10,8 @@
               title="Invoice in 10 minutes"
               description="Learn the core concepts step by step, from blank page to finished PDF in under 250 lines of C# code."
               href="/getting-started.html">
-            <template #visual="{ active, visible }">
-              <HomePageCtaBuildVisual :active="active" :visible="visible" />
+            <template #visual="{ playing }">
+              <HomePageCtaBuildVisual :playing="playing" />
             </template>
           </HomePageCtaCard>
 
@@ -21,8 +21,8 @@
               href="/sample-gallery.html"
               accent="#5C6BC0"
               accent-secondary="#3F51B5">
-            <template #visual="{ active, visible }">
-              <HomePageCtaDeckVisual :active="active" :visible="visible" />
+            <template #visual="{ playing }">
+              <HomePageCtaDeckVisual :playing="playing" />
             </template>
           </HomePageCtaCard>
         </template>
@@ -33,8 +33,8 @@
               title="Read the tutorial"
               description="Learn the library and build a professional invoice under 250 lines of C# code"
               href="/getting-started.html">
-            <template #visual="{ active, visible }">
-              <HomePageCtaBuildVisual :active="active" :visible="visible" />
+            <template #visual="{ playing }">
+              <HomePageCtaBuildVisual :playing="playing" />
             </template>
           </HomePageCtaCard>
 
@@ -44,8 +44,8 @@
               href="/features-overview.html"
               accent="#5C6BC0"
               accent-secondary="#3F51B5">
-            <template #visual="{ active, visible }">
-              <HomePageCtaDeckVisual :active="active" :visible="visible" />
+            <template #visual="{ playing }">
+              <HomePageCtaDeckVisual :playing="playing" />
             </template>
           </HomePageCtaCard>
         </template>

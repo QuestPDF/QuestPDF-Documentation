@@ -36,7 +36,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useData } from "vitepress";
-import { observeOnScreen, reducedMotion } from "./ctaTimeline";
+import { observeOnScreen, reducedMotion } from "./motion";
 
 /* the frame's width on the page, as an img `sizes` value: the browser picks the screenshot to download from it */
 defineProps<{ frameWidth: string }>();

@@ -2,10 +2,10 @@
 import { faArrowRight } from "@fortawesome/pro-solid-svg-icons";
 import Icon from "../Icon.vue";
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
-import { observeOnScreen } from "./ctaTimeline";
+import { observeOnScreen } from "./motion";
 
 /* `active` while hovered or keyboard-focused (a click's focus does not count: the click navigates anyway);
-   `visible` while mostly on screen, tracked on devices without hover only. The visual slot gets both. */
+   `seen` from the first time it is mostly on screen, on devices without hover only. Either one plays the visual. */
 
 withDefaults(defineProps<{
   title: string;
@@ -23,8 +23,13 @@ withDefaults(defineProps<{
 const card = ref<HTMLElement>();
 const hovered = ref(false);
 const focused = ref(false);
-const visible = ref(false);
+const seen = ref(false);
 const active = computed(() => hovered.value || focused.value);
+
+function onEnter(event: PointerEvent) {
+  if (event.pointerType !== "touch")
+    hovered.value = true;
+}
 
 function onFocus(event: FocusEvent) {
   focused.value = (event.target as Element).matches(":focus-visible");
@@ -36,7 +41,7 @@ onMounted(() => {
   if (window.matchMedia("(hover: hover)").matches)
     return;
 
-  observer = observeOnScreen(card.value!, onScreen => visible.value = onScreen);
+  observer = observeOnScreen(card.value!, onScreen => seen.value ||= onScreen);
 });
 
 onBeforeUnmount(() => observer?.disconnect());
@@ -49,15 +54,15 @@ onBeforeUnmount(() => observer?.disconnect());
       :class="{ active }"
       :style="{ '--accent': accent, '--accent-secondary': accentSecondary }"
       :href="href"
-      @mouseenter="hovered = true"
-      @mouseleave="hovered = false"
+      @pointerenter="onEnter"
+      @pointerleave="hovered = false"
       @focus="onFocus"
       @blur="focused = false">
     <div class="background-gradient" />
 
     <!-- the visual is decoration: the link is named by its text -->
     <div class="visual" aria-hidden="true">
-      <slot name="visual" :active="active" :visible="visible" />
+      <slot name="visual" :playing="active || seen" />
     </div>
 
     <div class="cta-text">

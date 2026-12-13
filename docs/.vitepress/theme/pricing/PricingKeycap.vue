@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, useId } from "vue";
-import { observeOnScreen, reducedMotion } from "../homepage/ctaTimeline";
+import { observeOnScreen, reducedMotion } from "../homepage/motion";
 
 /* A single key with a question mark, in the materials of the homepage's stacked slabs. The key is a rounded square
    drawn flat and laid down by `plane`, so its corners and its glyph follow the projection: turned a little to the

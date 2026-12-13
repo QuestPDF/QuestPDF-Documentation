@@ -1,15 +1,14 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from "vue";
-import { reducedMotion, Timeline } from "./ctaTimeline";
+import { ref, watch } from "vue";
+import { reducedMotion } from "./motion";
 
 /* The features card's visual: five tiles of different sizes, each a different built-in element (a paragraph, text,
-   a styled box, a table, an image). A step is a wave across the tiles: each shows one of its options (alignment, bold
-   and italic, rounded corners and a shadow, a highlighted row, a rotated image). Steps follow one another while the
-   card is hovered, and one round plays when it comes into view on a device without hover. Leaving stops in place:
-   the next visit carries on. Reduced motion: the board stays still. */
+   a styled box, a table, an image). A step is a wave across the tiles: each shows another of its options (alignment,
+   bold and italic, rounded corners and a shadow, a highlighted row, a rotated image). Each hover makes one step, and
+   so does the card coming into view on a device without hover; the next visit carries on from there. Reduced motion:
+   the board stays still. */
 
-const props = defineProps<{ active: boolean; visible: boolean }>();
-const root = ref<HTMLElement>();
+const props = defineProps<{ playing: boolean }>();
 
 /* phase: the option each tile shows; angle: the image keeps turning the same way, 90, 90, then 180, so a round
    is a full turn and ends on the rest picture */
@@ -29,37 +28,17 @@ function line(index: number) {
   return { left: `${left}px`, width: `${width}px`, top: `${index === 0 ? 12 : 18 + index * 10}px` };
 }
 
-/* the clock: the first step comes FIRST after hover, the next ones INTERVAL apart (the wave takes about 0.9s) */
-const FIRST = 150;
-const INTERVAL = 1500;
+watch(() => props.playing, playing => {
+  if (!playing || reducedMotion())
+    return;
 
-/* the steps left to a visit: without end while hovered, one round through the options when the card merely came into
-   view */
-const run = computed(() => props.active ? Infinity : props.visible ? PHASES : 0);
-const timeline = new Timeline();
-
-async function play(steps: number) {
-  for (let delay = FIRST; steps > 0; steps--, delay = INTERVAL) {
-    if (!await Timeline.settled([timeline.wait(root.value!, delay)]))
-      return;
-
-    phase.value = (phase.value + 1) % PHASES;
-    angle.value += phase.value === 0 ? 180 : 90;
-  }
-}
-
-watch(run, steps => {
-  timeline.cancel(); /* ends the previous visit's wait, and its loop with it */
-
-  if (!reducedMotion())
-    play(steps);
+  phase.value = (phase.value + 1) % PHASES;
+  angle.value += phase.value === 0 ? 180 : 90;
 });
-
-onBeforeUnmount(() => timeline.cancel());
 </script>
 
 <template>
-  <div ref="root" class="scene bento" :class="`phase-${phase}`">
+  <div class="scene bento" :class="`phase-${phase}`">
     <div class="paper tile text-tile" style="--n: 0">
       <span v-for="(width, index) of lines" :key="index" class="line" :class="{ heading: index === 0 }" :style="line(index)" />
     </div>
@@ -115,7 +94,7 @@ onBeforeUnmount(() => timeline.cancel());
 /* each tile changes a little after the one before it */
 .tile,
 .tile * {
-  transition-delay: calc(var(--n) * 90ms);
+  transition-delay: calc(var(--n) * 50ms);
 }
 
 .text-tile {
@@ -130,7 +109,7 @@ onBeforeUnmount(() => timeline.cancel());
   height: 4px;
   border-radius: 2px;
   background-color: var(--ink);
-  transition: left 0.5s cubic-bezier(0.2, 0.7, 0.2, 1), width 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition: left 0.4s var(--settle), width 0.4s var(--settle);
 }
 
 .line.heading {
@@ -175,7 +154,7 @@ onBeforeUnmount(() => timeline.cancel());
   box-sizing: border-box;
   border: 3px solid var(--ink-strong);
   border-radius: 2px;
-  transition: border-radius 0.45s ease, background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.45s ease;
+  transition: border-radius 0.4s ease, background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.4s ease;
 }
 
 .phase-1 .swatch {
@@ -215,7 +194,7 @@ onBeforeUnmount(() => timeline.cancel());
   height: 10px;
   border-radius: 2px;
   background-color: color-mix(in srgb, var(--tint) 22%, transparent);
-  transition: top 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition: top 0.4s var(--settle);
 }
 
 .cell {
@@ -236,7 +215,7 @@ onBeforeUnmount(() => timeline.cancel());
   width: 36px;
   height: 27px;
   overflow: visible;
-  transition: transform 0.55s cubic-bezier(0.34, 1.3, 0.64, 1);
+  transition: transform 0.5s var(--settle);
 }
 
 .ink {

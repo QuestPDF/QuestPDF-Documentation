@@ -1,19 +1,16 @@
 <script setup lang="ts">
-import { ref } from "vue";
 import SealMark from "./SealMark.vue";
 import { box, useFigure } from "./figure";
 
-/* The validated page: a beam passes down it, then the seal is pressed on. The card clips the page, so less of it has
-   to be on screen before it plays. */
-const root = ref<HTMLElement>();
-const state = useFigure(root, 0.35);
+/* The validated page, with its seal. On hover a beam passes down the page and the seal answers as it goes by. */
+const { root, live } = useFigure();
 </script>
 
 <template>
-  <div ref="root" class="sf stamped" :class="state" aria-hidden="true">
+  <div ref="root" class="sf stamped" :class="{ 'sf-live': live }" aria-hidden="true">
     <span class="sf-glow" />
 
-    <div class="sf-sheet page m-rise">
+    <div class="sf-sheet page">
       <span class="sf-bar strong" :style="box(16, 18, 58, 9)" />
       <span class="sf-bar" :style="box(16, 34, 36, 5)" />
 
@@ -34,8 +31,7 @@ const state = useFigure(root, 0.35);
       <span class="beam" />
     </div>
 
-    <span class="ripple" />
-    <SealMark class="stamp m-wait" />
+    <SealMark class="stamp" />
   </div>
 </template>
 
@@ -56,6 +52,7 @@ const state = useFigure(root, 0.35);
   overflow: hidden;
 }
 
+/* rests just above the page, which clips it, and ends just below */
 .beam {
   position: absolute;
   left: 0;
@@ -64,56 +61,27 @@ const state = useFigure(root, 0.35);
   height: 40px;
   border-bottom: 2px solid var(--mark);
   background-image: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--mark) 16%, transparent));
-  opacity: 0;
 }
 
-.stamp,
-.ripple {
+.sf-live .beam {
+  translate: 0 274px;
+  transition: translate 800ms cubic-bezier(0.4, 0, 0.6, 1);
+}
+
+.stamp {
   position: absolute;
   top: 20px;
   right: -26px;
   width: 84px;
   height: 84px;
-}
-
-.stamp {
   rotate: 8deg;
+  transition: rotate 450ms var(--settle), scale 450ms var(--settle);
 }
 
-.ripple {
-  border: 2px solid var(--tint);
-  border-radius: 50%;
-  opacity: 0;
-}
-
-.sf-play .beam {
-  animation: stamp-scan 1200ms cubic-bezier(0.4, 0, 0.6, 1) 550ms both;
-}
-
-.sf-play .stamp {
-  animation: stamp-press 560ms cubic-bezier(0.3, 0, 0.2, 1) 1700ms both;
-}
-
-.sf-play .ripple {
-  animation: stamp-ripple 800ms cubic-bezier(0.33, 1, 0.68, 1) 2000ms forwards;
-}
-
-@keyframes stamp-scan {
-  from { translate: 0 0; opacity: 1; }
-  99% { opacity: 1; }
-  to { translate: 0 274px; opacity: 0; }
-}
-
-@keyframes stamp-press {
-  from { opacity: 0; scale: 1.5; }
-  50% { opacity: 1; scale: 0.94; }
-  75% { scale: 1.03; }
-  to { scale: 1; }
-}
-
-@keyframes stamp-ripple {
-  from { opacity: 0.5; scale: 0.9; }
-  to { opacity: 0; scale: 1.7; }
+.sf-live .stamp {
+  rotate: 0deg;
+  scale: 1.05;
+  transition-delay: 150ms;
 }
 
 @media screen and (max-width: 600px) {

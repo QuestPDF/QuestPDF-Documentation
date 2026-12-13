@@ -11,6 +11,8 @@
   --paper-far: light-dark(rgba(16, 24, 40, 0.22), rgba(0, 0, 0, 0.45));
   --paper-glow: light-dark(transparent, rgba(255, 255, 255, 0.1));
 
+  --settle: cubic-bezier(0.2, 0.7, 0.2, 1);
+
   position: relative;
   flex-shrink: 0;
   width: 148px;

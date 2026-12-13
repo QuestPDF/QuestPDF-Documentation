@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from "vue";
-import { at, box, useFigure } from "./figure";
+import { box, useFigure } from "./figure";
 
-/* The three families the card's sentence names, each as a page: typography, layout, visual content. The pages rise
-   from the card's edge and fan out; then each one's main part moves once. */
-const root = ref<HTMLElement>();
-const state = useFigure(root);
+/* The three families the card's sentence names, each as a page: typography, layout, visual content. On hover
+   the fan opens a little further. */
+const { root, live } = useFigure();
 
 const columns = [20, 32, 25, 44, 36];
 const lines = [0, 1, 2, 3];
@@ -31,10 +30,10 @@ onBeforeUnmount(() => observer?.disconnect());
 </script>
 
 <template>
-  <div ref="root" class="sf spread" :class="state" aria-hidden="true">
+  <div ref="root" class="sf spread" :class="{ 'sf-live': live }" aria-hidden="true">
     <div class="fan" :style="{ zoom, '--apart': `${apart}px` }">
       <!-- typography -->
-      <div class="sf-lit-sheet leaf is-left m-wait">
+      <div class="sf-lit-sheet leaf is-left">
         <strong class="letters">Aa</strong>
         <span class="sf-bar strong" :style="box(106, 24, 66, 12)" />
         <span class="sf-bar strong" :style="box(106, 44, 50, 8)" />
@@ -51,13 +50,13 @@ onBeforeUnmount(() => observer?.disconnect());
       </div>
 
       <!-- visual content -->
-      <div class="sf-lit-sheet leaf is-right m-wait">
+      <div class="sf-lit-sheet leaf is-right">
         <span
             v-for="(height, index) of columns"
             :key="index"
-            class="column m-wait"
+            class="column"
             :class="{ lit: index === 3 }"
-            :style="[box(18 + index * 23, 64 - height, 16, height), at(1000 + index * 70)]" />
+            :style="box(18 + index * 23, 64 - height, 16, height)" />
         <span class="floor" />
 
         <span class="picture">
@@ -73,18 +72,16 @@ onBeforeUnmount(() => observer?.disconnect());
       </div>
 
       <!-- layout -->
-      <div class="sf-lit-sheet leaf is-middle m-wait">
+      <div class="sf-lit-sheet leaf is-middle">
         <span class="block" :style="box(18, 18, 96, 46)" />
         <span class="block" :style="box(122, 18, 50, 19)" />
         <span class="block" :style="box(122, 45, 50, 19)" />
 
         <span class="band" />
         <template v-for="line of lines" :key="line">
-          <span class="cells m-grow" :style="[{ top: `${101 + line * 15}px` }, at(950 + line * 80)]">
-            <span class="sf-bar" :style="box(0, 0, 58, 6)" />
-            <span class="sf-bar" :style="box(80, 0, 28, 6)" />
-            <span class="sf-bar" :style="box(128, 0, 26, 6)" />
-          </span>
+          <span class="sf-bar" :style="box(18, 101 + line * 15, 58, 6)" />
+          <span class="sf-bar" :style="box(98, 101 + line * 15, 28, 6)" />
+          <span class="sf-bar" :style="box(146, 101 + line * 15, 26, 6)" />
         </template>
         <span class="block" :style="box(18, 168, 73, 48)" />
         <span class="block" :style="box(99, 168, 73, 48)" />
@@ -116,6 +113,7 @@ onBeforeUnmount(() => observer?.disconnect());
   border-radius: 10px;
   transform: translate(var(--x), var(--y)) rotate(var(--turn));
   transform-origin: 50% 100%;
+  transition: translate 500ms var(--settle), rotate 500ms var(--settle);
 }
 
 .is-left { --x: calc(0px - var(--apart)); --y: 20px; --turn: -6deg; }
@@ -131,18 +129,10 @@ onBeforeUnmount(() => observer?.disconnect());
       0 22px 40px -16px var(--paper-far);
 }
 
-.sf-play .leaf {
-  animation:
-      spread-open 950ms var(--spring-soft) both,
-      sf-fade 260ms ease both;
-}
-
-.sf-play .is-left { animation-delay: 160ms; }
-.sf-play .is-right { animation-delay: 240ms; }
-
-@keyframes spread-open {
-  from { transform: translate(0, 96px) rotate(0deg); }
-}
+/* on top of the transform, which follows the card's width and must not ease */
+.sf-live .is-left { translate: -6px 0; rotate: -1.5deg; }
+.sf-live .is-middle { translate: 0 -8px; }
+.sf-live .is-right { translate: 6px 0; rotate: 1.5deg; }
 
 /* typography */
 .letters {
@@ -154,17 +144,6 @@ onBeforeUnmount(() => observer?.disconnect());
   font-weight: 700;
   letter-spacing: -0.04em;
   color: var(--mark);
-  transform-origin: 20% 80%;
-}
-
-.sf-play .letters {
-  animation:
-      spread-letters 760ms var(--spring) 820ms both,
-      sf-fade 180ms ease 820ms both;
-}
-
-@keyframes spread-letters {
-  from { scale: 0.5; }
 }
 
 /* layout */
@@ -185,32 +164,15 @@ onBeforeUnmount(() => observer?.disconnect());
   box-shadow: 0 5px 12px -6px color-mix(in srgb, var(--mark) 70%, transparent);
 }
 
-.cells {
-  position: absolute;
-  left: 18px;
-  width: 154px;
-  height: 6px;
-}
-
 /* visual content */
 .column {
   position: absolute;
   border-radius: 4px 4px 0 0;
   background-color: var(--ink-strong);
-  transform-origin: 50% 100%;
 }
 
 .column.lit {
   background-color: var(--mark);
-}
-
-.sf-play .column {
-  animation: spread-column 700ms var(--spring-soft) var(--at) both;
-}
-
-@keyframes spread-column {
-  from { opacity: 0; transform: scaleY(0.1); }
-  20% { opacity: 1; }
 }
 
 .floor {

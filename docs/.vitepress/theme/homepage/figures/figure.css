@@ -13,8 +13,6 @@
   --ink-strong: light-dark(rgba(60, 60, 67, 0.4), rgba(255, 255, 255, 0.36));
 
   --settle: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --spring: linear(0, 0.017 1.7%, 0.085 4.1%, 0.209 6.7%, 0.375 9.6%, 0.561 12.7%, 0.744 16%, 0.906 19.4%, 1.032 22.9%, 1.115 26.6%, 1.156 30.3%, 1.162 34.1%, 1.141 38%, 1.106 42%, 1.066 46.1%, 1.03 50.3%, 1.001 54.5%, 0.983 58.8%, 0.975 63.2%, 0.974 67.6%, 0.978 72%, 0.985 76.6%, 0.992 81.2%, 0.998 85.8%, 1.002 90.5%, 1.004 95.2%, 1);
-  --spring-soft: linear(0, 0.008 1.7%, 0.044 4.1%, 0.109 6.7%, 0.2 9.6%, 0.308 12.7%, 0.426 16%, 0.544 19.4%, 0.656 22.9%, 0.757 26.6%, 0.843 30.3%, 0.912 34.1%, 0.965 38%, 1.003 42%, 1.027 46.1%, 1.041 50.3%, 1.046 54.5%, 1.045 58.8%, 1.04 63.2%, 1.033 67.6%, 1.026 72%, 1.019 76.6%, 1.013 81.2%, 1.007 85.8%, 1.004 90.5%, 1.001 95.2%, 1);
 
   position: relative;
   user-select: none;
@@ -101,60 +99,10 @@
 }
 
 
-/* Motion: a part waits hidden until its figure plays, then arrives at --at; .m-wait is for parts that bring their own
-   animation */
+/* Motion: one gesture while the figure is .sf-live (figure.ts). A part that stays moved eases there and back; a part
+   that ends on the picture it started from has a transition in .sf-live only, so its return is not seen. */
 
-.sf-armed:not(.sf-play) :is(.m-land, .m-rise, .m-pop, .m-grow, .m-fade, .m-spring, .m-wait) {
-  opacity: 0;
-}
-
-.sf-play .m-land {
-  animation: sf-land 520ms var(--settle) var(--at, 0ms) both;
-}
-
-.sf-play .m-rise {
-  animation: sf-rise 520ms var(--settle) var(--at, 0ms) both;
-}
-
-.sf-play .m-pop {
-  animation: sf-pop 420ms cubic-bezier(0.34, 1.5, 0.64, 1) var(--at, 0ms) both;
-}
-
-.sf-play .m-grow {
-  animation: sf-grow 420ms cubic-bezier(0.22, 0.8, 0.3, 1) var(--at, 0ms) both;
-}
-
-.sf-play .m-fade {
-  animation: sf-fade 400ms ease var(--at, 0ms) both;
-}
-
-.sf-play .m-spring {
-  animation:
-      sf-spring 640ms var(--spring) var(--at, 0ms) both,
-      sf-fade 160ms ease var(--at, 0ms) both;
-}
-
-@keyframes sf-land {
-  from { opacity: 0; translate: 0 -10px; }
-}
-
-@keyframes sf-rise {
-  from { opacity: 0; translate: 0 10px; }
-}
-
-@keyframes sf-pop {
-  from { opacity: 0; scale: 0.6; }
-}
-
-@keyframes sf-grow {
-  from { clip-path: inset(-2px 100% -2px -2px); }
-  to { clip-path: inset(-2px); }
-}
-
-@keyframes sf-fade {
-  from { opacity: 0; }
-}
-
-@keyframes sf-spring {
-  from { scale: 0.55; }
+.sf-live .sf-wire {
+  stroke-dashoffset: -24; /* three dots on: a whole number of dashes */
+  transition: stroke-dashoffset 600ms var(--settle) var(--turn-delay, 0ms);
 }
