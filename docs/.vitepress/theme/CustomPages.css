@@ -314,19 +314,22 @@ html.dark {
   mask-composite: exclude;
 }
 
-/* The homepage's cards light up a little under the pointer: a hairline over the rim, with a soft halo on light and
-   a breath of white on dark. Only opacity and shadow colour fade, nothing moves. The shadow is the card's own, as some
-   cards clip their layers. Touch screens keep :hover after a tap, so they stay out. */
+/* The homepage's cards and the pricing tiers light up a little under the pointer: a hairline over the rim, with a
+   soft halo on light and a breath of white on dark. Only opacity and shadow colour fade, nothing moves. The shadow is
+   the card's own, as some cards clip their layers. Touch screens keep :hover after a tap, so they stay out. */
 @media (hover: hover) {
-  .home-page :where(.panel) {
+  .home-page :where(.panel),
+  .pricing-page :where(.license-tier) {
     transition: box-shadow 0.4s ease;
   }
 
-  .home-page :where(.panel:hover) {
+  .home-page :where(.panel:hover),
+  .pricing-page :where(.license-tier:hover) {
     box-shadow: var(--surface-edge-hover);
   }
 
-  .home-page :where(.panel)::after {
+  .home-page :where(.panel)::after,
+  .pricing-page :where(.license-tier)::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -338,7 +341,8 @@ html.dark {
     transition: opacity 0.4s ease;
   }
 
-  .home-page :where(.panel:hover)::after {
+  .home-page :where(.panel:hover)::after,
+  .pricing-page :where(.license-tier:hover)::after {
     opacity: 1;
   }
 }
@@ -366,8 +370,25 @@ html.dark .custom-page :where(.panel.ringed) {
 }
 
 /* the glass rim sits inside the 2px border, so its corners are 2px tighter than the card's */
-.custom-page :where(.panel.ringed)::before {
+.custom-page :where(.panel.ringed)::before,
+.custom-page :where(.panel.ringed)::after {
   border-radius: calc(var(--radius-panel) - 2px);
+}
+
+/* under the pointer the ringed pricing tier's blue ring is its hairline: the halo around it deepens, and a grey
+   line inside the blue would only blur it. Dark keeps its drop shadow (the html.dark rule wins) and gets the breath
+   of white. */
+@media (hover: hover) {
+  .pricing-page :where(.license-tier.ringed:hover) {
+    box-shadow:
+        var(--surface-edge-hover),
+        0 0 0 6px color-mix(in srgb, var(--ring) 18%, transparent),
+        0 24px 48px -24px color-mix(in srgb, var(--ring) 35%, transparent);
+  }
+
+  .pricing-page :where(.license-tier.ringed)::after {
+    box-shadow: none;
+  }
 }
 
 .custom-page .icon-tile {

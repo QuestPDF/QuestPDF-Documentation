@@ -142,9 +142,11 @@ const price = `$${licensePrices.professional.toLocaleString("en-US")}`;
   --shadow-near: light-dark(rgba(16, 24, 40, 0.04), transparent);
   --shadow-far: light-dark(rgba(16, 24, 40, 0.14), rgba(0, 0, 0, 0.22));
 
+  /* reaches into the card's padding, keeping 40px from the card's edge; on narrow cards, whose padding is thinner,
+     it stays in the column */
   position: absolute;
   top: 32px;
-  right: 0;
+  right: min(0px, 40px - var(--panel-padding-x));
   width: 24em;
   padding: 2em 2em 1.75em;
   border-radius: 0.6em;

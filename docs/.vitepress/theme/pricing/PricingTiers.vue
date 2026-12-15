@@ -279,7 +279,7 @@ html.dark .license-tier .tag {
 }
 
 .license-tier .tier-description {
-  color: var(--vp-c-text-2);
+  color: var(--vp-c-text-1);
   font-size: 1rem;
   line-height: 1.625rem;
 }
@@ -344,7 +344,8 @@ html.dark .license-tier .tag {
 }
 
 .license-tier.enterprise .action {
-  --fill: light-dark(#212121, #EEEEEE);
+  /* in dark a step below white, so the hover can go to white as light goes to black */
+  --fill: light-dark(#212121, #E0E0E0);
 
   color: light-dark(white, #212121);
   background-color: var(--fill);
@@ -353,6 +354,56 @@ html.dark .license-tier .tag {
 
 .license-tier.enterprise .action:hover {
   background-color: light-dark(#000000, #FFFFFF);
+}
+
+/* Under the pointer the tier buttons answer more clearly than the shared .action: a firmer edge and a shadow in the
+   button's own colour, a shade on light and a glow on dark. */
+@media (hover: hover) {
+  .license-tier .action {
+    position: relative;
+  }
+
+  /* the lifted button still covers the spot it left, so the pointer on its bottom edge does not flicker the hover */
+  .license-tier .action:hover::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 -1px;
+  }
+
+  .license-tier.community .action:hover {
+    background-color: color-mix(in srgb, var(--surface-inner), var(--vp-c-text-1) 5.5%);
+    box-shadow:
+        inset 0 0 0 1px color-mix(in srgb, var(--vp-c-text-1) 25%, transparent),
+        0 6px 16px -8px rgba(16, 24, 40, 0.22);
+  }
+
+  html.dark .license-tier.community .action:hover {
+    background-color: rgba(255, 255, 255, 0.125);
+    box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.21),
+        0 6px 20px -10px rgba(255, 255, 255, 0.08);
+  }
+
+  .license-tier:is(.professional, .enterprise) .action:hover {
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.18),
+        0 1px 3px rgba(16, 24, 40, 0.13),
+        0 10px 22px -9px color-mix(in srgb, var(--fill) 78%, transparent);
+  }
+
+  html.dark .license-tier.professional .action:hover {
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.18),
+        0 0 0 1px color-mix(in srgb, #7CC4FF 25%, transparent),
+        0 8px 22px -8px color-mix(in srgb, var(--action) 50%, transparent);
+  }
+
+  html.dark .license-tier.enterprise .action:hover {
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.18),
+        0 1px 3px rgba(0, 0, 0, 0.3),
+        0 10px 22px -9px rgba(0, 0, 0, 0.6);
+  }
 }
 
 
