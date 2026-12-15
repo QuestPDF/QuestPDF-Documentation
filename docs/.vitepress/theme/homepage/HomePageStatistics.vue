@@ -20,10 +20,12 @@ import { data as statistics } from "virtual:statistics";
 
 /* four numbers in a row, a hairline between neighbours */
 .statistics {
-  /* stronger than the shared divider colour, which fades into the canvas */
+  /* stronger than the shared divider colour, which fades into the canvas. A quarter of the page's blue, so the rules
+     lean like the canvas without turning blue */
+  --rule-ink: color-mix(in srgb, #2196F3 25%, var(--vp-c-text-1));
   --rule: 1px solid light-dark(
-      color-mix(in srgb, var(--vp-c-text-1) 27%, transparent),
-      color-mix(in srgb, var(--vp-c-text-1) 22%, transparent));
+      color-mix(in srgb, var(--rule-ink) 27%, transparent),
+      color-mix(in srgb, var(--rule-ink) 22%, transparent));
 
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

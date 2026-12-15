@@ -43,13 +43,12 @@ import HomePageEngine from "./HomePageEngine.vue";
 import HomePageLicense from "./HomePageLicense.vue";
 import { ref } from "vue";
 import { useDotWings } from "../dotWings";
+import "./figures/figure.css";
 
 const root = ref<HTMLElement>();
 useDotWings(root);
 
 </script>
-
-<style src="./figures/figure.css"></style>
 
 <style scoped>
 

@@ -70,7 +70,7 @@
    just below it, where the glows tint it a little more, the footer the plain canvas. */
 .Layout:has(.custom-page) {
   --custom-page-width: 90rem;
-  --custom-page-divider: light-dark(color-mix(in srgb, #2196F3 28%, #E2E2E3), color-mix(in srgb, #2196F3 20%, #2E2E32));
+  --custom-page-divider: light-dark(color-mix(in srgb, #2196F3 14%, #E2E2E3), color-mix(in srgb, #2196F3 10%, #2E2E32));
   --custom-page-footer-bg: light-dark(#FFFFFF, #0C1118);
   --vp-nav-bg-color: light-dark(#FFFFFF, #0D1521);
   --vp-nav-screen-bg-color: var(--vp-nav-bg-color);
@@ -314,22 +314,23 @@ html.dark {
   mask-composite: exclude;
 }
 
-/* The homepage's cards and the pricing tiers light up a little under the pointer: a hairline over the rim, with a
-   soft halo on light and a breath of white on dark. Only opacity and shadow colour fade, nothing moves. The shadow is
-   the card's own, as some cards clip their layers. Touch screens keep :hover after a tap, so they stay out. */
+/* The homepage's cards and the pricing page's tiers and procurement cards light up a little under the pointer: a
+   hairline over the rim, with a soft halo on light and a breath of white on dark. Only opacity and shadow colour fade,
+   nothing moves. The shadow is the card's own, as some cards clip their layers. Touch screens keep :hover after a tap,
+   so they stay out. */
 @media (hover: hover) {
   .home-page :where(.panel),
-  .pricing-page :where(.license-tier) {
+  .pricing-page :where(.license-tier, .quote-card, .reseller-card) {
     transition: box-shadow 0.4s ease;
   }
 
   .home-page :where(.panel:hover),
-  .pricing-page :where(.license-tier:hover) {
+  .pricing-page :where(.license-tier:hover, .quote-card:hover, .reseller-card:hover) {
     box-shadow: var(--surface-edge-hover);
   }
 
   .home-page :where(.panel)::after,
-  .pricing-page :where(.license-tier)::after {
+  .pricing-page :where(.license-tier, .quote-card, .reseller-card)::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -342,7 +343,7 @@ html.dark {
   }
 
   .home-page :where(.panel:hover)::after,
-  .pricing-page :where(.license-tier:hover)::after {
+  .pricing-page :where(.license-tier:hover, .quote-card:hover, .reseller-card:hover)::after {
     opacity: 1;
   }
 }

@@ -128,6 +128,7 @@ footer {
   /* opaque, so the page canvas stops at the footer's top border */
   background-color: var(--custom-page-footer-bg, light-dark(var(--vp-c-bg), #0B1019));
   color: var(--vp-c-text-2);
+  overflow-x: clip; /* the fine print's rule reaches past both edges */
 }
 
 .content {
@@ -259,6 +260,8 @@ a:focus-visible {
   grid-column: 1 / -1;
   margin-top: 8px;
   border-top: 1px solid var(--vp-c-divider);
+  /* across the page's full width: the border image reaches out to both edges */
+  border-image: linear-gradient(var(--vp-c-divider), var(--vp-c-divider)) 1 / 1px 0 0 / 0 100vw;
 }
 
 /* on the columns' grid while they stand side by side: the email starts where the last column starts */

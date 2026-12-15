@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { licensePrices } from "./prices";
 import { quoteMail } from "../contactMails";
 import { resellers } from "./resellers";
+import { box, useFigure } from "../homepage/figures/figure";
 
-const price = `$${licensePrices.professional.toLocaleString("en-US")}`;
+/* The quote, drawn as the homepage's figures are: ink bars on a lit sheet, the line's price the one accent. On hover
+   the sheet rises and straightens a little about its hidden bottom, while the price lights up: one move. */
+const { root: figure, live } = useFigure();
 </script>
 
 <template>
@@ -15,43 +17,33 @@ const price = `$${licensePrices.professional.toLocaleString("en-US")}`;
         <div class="layout">
           <div class="text">
             <h3 class="card-title">Need a Formal Quote?</h3>
-            <p class="card-description">Get a quote your procurement team can approve, then pay by invoice against your purchase order.</p>
+            <p class="card-description">Get a formal quote your procurement team can approve, then pay by invoice with your purchase order number on it.</p>
             <a class="action" :href="quoteMail">Request a Quote</a>
           </div>
 
-          <div class="figure">
-            <div class="sheet" aria-hidden="true">
-              <div class="head">
-                <div class="brand">
-                  <span class="bone strong" style="width: 6.5em; height: 0.9em"></span>
-                  <span class="bone" style="width: 4.5em"></span>
-                </div>
-                <div class="kind">
-                  <span class="label">Quote</span>
-                  <span class="bone" style="width: 4em"></span>
-                </div>
-              </div>
+          <div ref="figure" class="sf figure" :class="{ 'sf-live': live }" aria-hidden="true">
+            <!-- long enough to run out of the card at every width -->
+            <div class="pose">
+              <div class="sf-lit-sheet sheet">
+                <span class="sf-bar strong" :style="box(24, 26, 72, 9)" />
+                <span class="sf-bar" :style="box(24, 42, 48, 5)" />
+                <span class="sf-bar strong" :style="box(172, 27, 44, 7)" />
 
-              <div class="block">
-                <span class="label">Licensee</span>
-                <span class="bone strong" style="width: 58%"></span>
-                <span class="bone" style="width: 44%"></span>
-                <span class="bone" style="width: 36%"></span>
-              </div>
+                <span class="sf-bar strong" :style="box(24, 76, 34, 5)" />
+                <span class="sf-bar" :style="box(24, 89, 124, 5)" />
+                <span class="sf-bar" :style="box(24, 100, 96, 5)" />
 
-              <div class="item">
-                <div>
-                  <strong>Professional License</strong>
-                  <span>12 months of updates and support</span>
+                <div class="item">
+                  <span class="sf-bar strong" :style="box(12, 13, 92, 7)" />
+                  <span class="sf-bar" :style="box(12, 27, 120, 5)" />
+                  <span class="sf-accent waits price" />
                 </div>
-                <strong class="price">{{ price }}</strong>
-              </div>
 
-              <!-- long enough to run out of the card at every width -->
-              <div v-for="label of ['Payment', 'Invoice', 'Terms']" :key="label" class="block">
-                <span class="label">{{ label }}</span>
-                <span class="bone" style="width: 48%"></span>
-                <span class="bone" style="width: 32%"></span>
+                <template v-for="(widths, index) of [[104, 72], [112, 64], [96, 80]]" :key="index">
+                  <span class="sf-bar strong" :style="box(24, 185 + index * 50, 34, 5)" />
+                  <span class="sf-bar" :style="box(24, 198 + index * 50, widths[0], 5)" />
+                  <span class="sf-bar" :style="box(24, 209 + index * 50, widths[1], 5)" />
+                </template>
               </div>
             </div>
           </div>
@@ -111,8 +103,7 @@ const price = `$${licensePrices.professional.toLocaleString("en-US")}`;
 
 /* the sizes live on the layout, not on the card: a container query can restyle only what is inside the container */
 .layout {
-  --figure: 240px;
-  --sheet: 10px;
+  --figure: 168px;
 
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--figure);
@@ -130,117 +121,49 @@ const price = `$${licensePrices.professional.toLocaleString("en-US")}`;
   margin-bottom: var(--actions-gap);
 }
 
-.figure {
-  position: relative;
-}
+/* the sheet reaches into the card's padding, keeping 32px from the card's edge; on narrow cards, whose padding is
+   thinner, it stays in the column. Its place and lean are on the pose, so the hover can turn it about another point. */
+.pose {
+  --scale: 0.75;
 
-.sheet {
-  --bone: color-mix(in srgb, var(--vp-c-text-1) 13%, transparent);
-  --bone-strong: color-mix(in srgb, var(--vp-c-text-1) 26%, transparent);
-  --rule: color-mix(in srgb, var(--vp-c-text-1) 10%, transparent);
-  --edge: light-dark(rgba(16, 24, 40, 0.1), rgba(255, 255, 255, 0.14));
-  --shadow-near: light-dark(rgba(16, 24, 40, 0.04), transparent);
-  --shadow-far: light-dark(rgba(16, 24, 40, 0.14), rgba(0, 0, 0, 0.22));
-
-  /* reaches into the card's padding, keeping 40px from the card's edge; on narrow cards, whose padding is thinner,
-     it stays in the column */
   position: absolute;
-  top: 32px;
-  right: min(0px, 40px - var(--panel-padding-x));
-  width: 24em;
-  padding: 2em 2em 1.75em;
-  border-radius: 0.6em;
-  background-color: light-dark(#FFFFFF, rgba(255, 255, 255, 0.07));
-  box-shadow:
-      0 0 0 1px var(--edge),
-      0 2px 4px var(--shadow-near),
-      0 14px 32px -12px var(--shadow-far);
-  font-size: var(--sheet);
-  line-height: 1.5;
-  color: var(--vp-c-text-1);
-  transform: rotate(4deg);
+  top: 88px;
+  right: min(0px, 32px - var(--panel-padding-x));
+  width: 240px;
+  height: 380px;
+  transform: rotate(4deg) scale(var(--scale));
   transform-origin: top right;
 }
 
-.bone {
-  display: block;
-  height: 0.5em;
-  border-radius: 0.2em;
-  background-color: var(--bone);
+.sheet {
+  inset: 0;
+  transform-origin: 70% 100%; /* its bottom, under the card's edge: the sheet rises out of the card */
+  transition: translate 500ms var(--settle), rotate 500ms var(--settle);
 }
 
-.bone.strong {
-  background-color: var(--bone-strong);
+.sf-live .sheet {
+  translate: 0 -8px;
+  rotate: -1deg;
 }
 
-.label {
-  font-size: 0.77em;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--vp-c-text-3);
-}
-
-.head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-}
-
-.brand,
-.kind {
-  display: flex;
-  flex-direction: column;
-  gap: 0.55em;
-}
-
-.kind {
-  align-items: flex-end;
-}
-
-.kind .label {
-  font-size: 1em;
-  letter-spacing: 0.12em;
-  color: var(--vp-c-text-1);
-}
-
-.block {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6em;
-  margin-top: 2em;
-}
-
+/* the line the quote is for */
 .item {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1em;
-  margin-top: 1.6em;
-  padding: 1em 0;
-  border-block: 1px solid var(--rule);
-}
-
-.item + .block {
-  margin-top: 1.2em;
-}
-
-.item div {
-  display: flex;
-  flex-direction: column;
-}
-
-.item strong {
-  font-weight: 600;
-}
-
-.item span {
-  font-size: 0.9em;
-  color: var(--vp-c-text-2);
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 125px;
+  height: 44px;
+  border-radius: 8px;
+  background-color: var(--ink-wash);
 }
 
 .price {
-  font-variant-numeric: tabular-nums;
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  width: 44px;
+  height: 20px;
+  border-radius: 5px;
 }
 
 /* no room for the whole sheet: it runs off the corner, so the title keeps its line. The width is the card's content
@@ -248,13 +171,13 @@ const price = `$${licensePrices.professional.toLocaleString("en-US")}`;
 @container (max-width: 540px) {
   .layout {
     --figure: 160px;
-    --sheet: 11px;
   }
 
-  .sheet {
-    top: 16px;
+  .pose {
+    top: 40px;
     right: auto;
     left: 0;
+    zoom: 1.1;
     transform-origin: top left;
   }
 }
@@ -271,9 +194,9 @@ const price = `$${licensePrices.professional.toLocaleString("en-US")}`;
     height: 96px;
   }
 
-  .sheet {
+  .pose {
     top: 0;
-    transform: rotate(3deg);
+    transform: rotate(3deg) scale(var(--scale));
   }
 }
 

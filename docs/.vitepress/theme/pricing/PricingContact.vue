@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import PricingKeycap from "./PricingKeycap.vue";
+import PricingInbox from "./PricingInbox.vue";
 </script>
 
 <template>
@@ -16,7 +16,7 @@ import PricingKeycap from "./PricingKeycap.vue";
           </div>
         </div>
 
-        <PricingKeycap class="figure" />
+        <PricingInbox class="figure" />
       </div>
     </section>
   </article>
@@ -32,7 +32,7 @@ import PricingKeycap from "./PricingKeycap.vue";
   margin: 0 auto;
 }
 
-/* the key sits in the middle of a 200px column */
+/* the figure fills a 200px column */
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 200px;
@@ -49,11 +49,10 @@ import PricingKeycap from "./PricingKeycap.vue";
 
 .figure {
   justify-self: center;
-  width: 180px;
 }
 
 /* the width is the card's content box, which is what a container query measures: below it the two buttons no longer
-   fit beside the key, so the card is text only */
+   fit beside the figure, so the card is text only */
 @container (max-width: 615px) {
   .layout {
     grid-template-columns: minmax(0, 1fr);

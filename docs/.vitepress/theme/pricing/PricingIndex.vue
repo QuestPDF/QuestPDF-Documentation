@@ -26,6 +26,7 @@ import PricingFaq from "./PricingFaq.vue";
 import PricingContact from "./PricingContact.vue";
 import { ref } from "vue";
 import { useDotWings } from "../dotWings";
+import "../homepage/figures/figure.css";
 
 const root = ref<HTMLElement>();
 useDotWings(root);
@@ -35,6 +36,7 @@ useDotWings(root);
 <style>
 
 .pricing-page {
+  --mark: light-dark(#2B86DE, #3D96EC); /* the figures' accent, as on the homepage (figures/figure.css) */
   --dots-height: 320px; /* the cards span the page: the dots fade out just inside the Community and Enterprise cards (224px) */
 }
 
