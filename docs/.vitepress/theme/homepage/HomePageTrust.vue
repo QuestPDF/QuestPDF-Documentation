@@ -51,16 +51,10 @@ const standards: Standard[] = [
 
 <style scoped>
 
-.compliance,
-.platform {
-  --tint: light-dark(#1976D2, #64B5F6);
-  --mark: light-dark(#2B86DE, #3D96EC);
-}
-
-
-/* Compliance */
-
 .compliance {
+  --tint: light-dark(#1976D2, #64B5F6);
+  --mark: light-dark(#4A9957, #468C54); /* the seal: green means "passes validation" here, as on the list's checks */
+
   overflow: clip; /* the page leans out of the corner */
 }
 

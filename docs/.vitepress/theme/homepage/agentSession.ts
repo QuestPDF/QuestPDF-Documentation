@@ -422,8 +422,10 @@ export function useAgentSession(root: Ref<HTMLElement | null>, session: QuickSta
   resetSession();
 
   onMounted(() => {
+    /* nothing waits to start, so nothing is dimmed as paused */
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       showFinishedSession();
+      paused.value = false;
       return;
     }
 

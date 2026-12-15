@@ -8,6 +8,22 @@ export const box = (x: number, y: number, width: number, height = 4) =>
 /* a part's turn in its figure's gesture (figure.css) */
 export const turn = (n: number) => ({ "--turn-delay": `${n * 50}ms` });
 
+const DOT = 8; /* from one dot to the next, as in figure.css */
+const TUCK = 2; /* a dot's radius and a little more */
+
+/* A dotted leader from one surface's edge to another's, for a .sf-wire drawn before both. It holds a whole number of
+   dots and its end ones lie under the surfaces, so none is cut by an edge and none appears in the open as they move.
+   It runs straight from `bendTo` on, and its dots are about `gap` px apart. */
+export function leader(fromX: number, fromY: number, toX: number, toY: number, { bendTo = toX, gap = DOT } = {}) {
+  const bend = (bendTo - fromX) * 0.5;
+  const length = Math.hypot(bendTo - fromX, toY - fromY) + toX - bendTo + 2 * TUCK;
+
+  return {
+    d: `M${fromX - TUCK} ${fromY}H${fromX}C${fromX + bend} ${fromY} ${bendTo - bend} ${toY} ${bendTo} ${toY}H${toX + TUCK}`,
+    pathLength: Math.round(length / gap) * DOT
+  };
+}
+
 /* A figure is a finished picture that makes one short gesture when its card comes under the pointer, moved or scrolled
    there: it is `live` (.sf-live) while it is. Nothing moves on touch or with reduced motion. */
 export function useFigure() {

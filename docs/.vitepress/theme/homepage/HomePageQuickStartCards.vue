@@ -77,12 +77,11 @@ const cards: Card[] = [
 
 .code-card {
   --tint: light-dark(#0288D1, #80C8FF);
-  --mark: light-dark(#0288D1, #2499E3);
 }
 
 .agent-card {
   --tint: light-dark(#5E35B1, #B388FF);
-  --mark: light-dark(#5E35B1, #8F6CE0);
+  --mark: light-dark(#7E57C2, #8F6CE0);
 }
 
 /* the cards' own glows go under the panel sheen */
@@ -110,7 +109,8 @@ html.dark .quick-start-card .card-title {
   padding-top: 48px;
 }
 
-/* narrow cards: the figures are up to 356px wide, and their glyphs keep their size */
+/* narrow cards: the figures are up to 356px wide, and their glyphs shrink less, as far as
+   their tiles have room */
 @container (max-width: 355px) {
   .card-figure > .sf {
     zoom: 0.8;
@@ -125,19 +125,11 @@ html.dark .quick-start-card .card-title {
   .card-figure > .sf {
     zoom: 0.74;
   }
-
-  .card-figure :deep(.icon) {
-    font-size: 1.36em;
-  }
 }
 
 @container (max-width: 262px) {
   .card-figure > .sf {
     zoom: 0.62;
-  }
-
-  .card-figure :deep(.icon) {
-    font-size: 1.62em;
   }
 }
 

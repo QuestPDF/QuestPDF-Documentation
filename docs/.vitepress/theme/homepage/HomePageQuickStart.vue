@@ -281,7 +281,8 @@ function lineHtml(line: Line, folded: boolean, number?: number) {
 .quick-start {
   --agent-accent: #7E57C2;
 
-  --composer-fill: linear-gradient(110deg, #8466B7 0%, #6D49AB 100%);
+  --composer-from: #8466B7;
+  --composer-to: #6D49AB;
   --composer-border: transparent;
   --composer-text: #FFFFFF;
   --composer-icon: rgba(255, 255, 255, 0.9);
@@ -300,7 +301,8 @@ function lineHtml(line: Line, folded: boolean, number?: number) {
 
 html.dark .quick-start {
   --agent-accent: #9575CD;
-  --composer-fill: linear-gradient(110deg, #6B509B 0%, #583E84 100%);
+  --composer-from: #6B509B;
+  --composer-to: #583E84;
   --composer-button-ink: #583E84;
   --composer-ring: color-mix(in srgb, var(--agent-accent) 20%, transparent);
   --composer-ring-strong: color-mix(in srgb, var(--agent-accent) 45%, transparent);
@@ -545,11 +547,25 @@ html.dark .window-header {
       0 0 0 calc(1px / var(--scale)) light-dark(rgba(16, 24, 40, 0.1), rgba(255, 255, 255, 0.1)),
       0 calc(6px / var(--scale)) calc(18px / var(--scale)) calc(-8px / var(--scale)) light-dark(rgba(16, 24, 40, 0.25), rgba(0, 0, 0, 0.6));
   transform-origin: 0 0;
+  transition: opacity 0.5s ease;
 }
 
-/* a little see-through, so the white page does not glare on the dark desk */
+/* a little see-through, so the white page does not glare on the dark desk, and a faint glow softens its edge */
 html.dark .page {
   opacity: 0.88;
+  box-shadow:
+      0 0 0 calc(1px / var(--scale)) rgba(255, 255, 255, 0.1),
+      0 calc(6px / var(--scale)) calc(18px / var(--scale)) calc(-8px / var(--scale)) rgba(0, 0, 0, 0.6),
+      0 0 calc(32px / var(--scale)) calc(2px / var(--scale)) rgba(255, 255, 255, 0.14);
+}
+
+/* dimmed with the composer while the session is not playing, so neither pulls the eye from the hero's buttons */
+.window.paused .page {
+  opacity: 0.6;
+}
+
+html.dark .window.paused .page {
+  opacity: 0.5;
 }
 
 .page img {
@@ -586,6 +602,41 @@ html.dark .page {
 
 /* Composer */
 
+/* registered, so the fill can fade between the purple and the muted look */
+@property --composer-from {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+@property --composer-to {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+/* while the session is not playing, the composer is a plain field, so it does not pull the eye from the hero's
+   buttons; it turns purple as the session starts */
+.window.paused .composer {
+  --composer-from: color-mix(in srgb, var(--vp-c-text-1) 4%, var(--vp-c-bg));
+  --composer-to: var(--composer-from);
+  --composer-border: var(--vp-c-divider);
+  --composer-text: var(--vp-c-text-1);
+  --composer-icon: var(--vp-c-text-2);
+  --composer-step: var(--vp-c-text-2);
+  --composer-placeholder: var(--vp-c-text-2);
+  --composer-ink: var(--vp-c-text-2);
+  --composer-button-ink: var(--vp-c-bg);
+  --composer-ring: transparent;
+  --composer-ring-strong: transparent;
+  --composer-shadow: inset 0 1px 0 rgba(255, 255, 255, 0), 0 1px 3px rgba(20, 38, 48, 0.08), 0 12px 28px -10px rgba(20, 38, 48, 0.28);
+}
+
+html.dark .window.paused .composer {
+  --composer-from: color-mix(in srgb, var(--vp-c-text-1) 6%, var(--vp-c-bg));
+  --composer-shadow: inset 0 1px 0 rgba(255, 255, 255, 0), 0 1px 3px rgba(0, 0, 0, 0.4), 0 12px 28px -8px rgba(0, 0, 0, 0.8);
+}
+
 /* the tint is laid on the page colour, as the composer is see-through in dark mode */
 .composer {
   position: sticky;
@@ -599,10 +650,18 @@ html.dark .page {
   padding: 10px 10px 10px 16px;
   border: 1px solid var(--composer-border);
   border-radius: 14px;
-  background-image: var(--composer-fill);
+  background-image: linear-gradient(110deg, var(--composer-from) 0%, var(--composer-to) 100%);
   box-shadow: var(--composer-shadow);
   overflow: hidden;
-  transition: box-shadow 0.4s ease, opacity 0.45s ease;
+  transition: box-shadow 0.4s ease, opacity 0.45s ease, --composer-from 0.5s ease, --composer-to 0.5s ease, border-color 0.5s ease;
+}
+
+.composer-icon,
+.composer-text,
+.composer-placeholder,
+.composer-step,
+.caret {
+  transition: color 0.5s ease, background-color 0.5s ease;
 }
 
 /* each click has its keyframes under its own name: an animation whose name stays on the element from one state to

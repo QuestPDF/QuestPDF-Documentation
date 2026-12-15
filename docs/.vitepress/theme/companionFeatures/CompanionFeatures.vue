@@ -108,7 +108,8 @@ html:not(.dark) .film {
   color: var(--vp-c-text-1);
 }
 
-.companion-page .usage {
+.companion-page .usage,
+.companion-page .shortcuts {
   margin: var(--title-space) 0 var(--section-gap);
 }
 

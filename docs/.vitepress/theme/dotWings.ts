@@ -17,13 +17,14 @@ type Wing = {
 const pitch = 24;
 
 /* milliseconds to fly one pitch */
-const flightPeriod = 4500;
+const flightPeriod = 3000;
 
-/* the base dot: full ink up to `core`, fading out to `radius`; a solid disc without a core */
+/* the base dot: full ink up to `core`, fading out to `radius`; a solid disc without a core. A solid 1.25px covers as
+   much as the dark dot with its faded rim, so both themes' dots look the same size. */
 type Ink = { color: string; alpha: number; radius: number; core?: number };
 
 const inks: Record<Theme, Ink> = {
-  light: { color: "#FFFFFF", alpha: 0.85, radius: 1.5 },
+  light: { color: "#FFFFFF", alpha: 0.65, radius: 1.25 },
   dark: { color: "#A2CAE6", alpha: 0.15, radius: 1.5, core: 1 }
 };
 

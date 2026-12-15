@@ -2,12 +2,12 @@
    each rule outweighs VitePress's scoped component styles. */
 
 html:root {
-  --doc-bg: light-dark(#FFFFFF, #0E1014);
-  --doc-pane: light-dark(#F3F7FD, #11151C);
-  --doc-line: light-dark(#DFE5EE, #252A33);
+  --doc-bg: light-dark(#FFFFFF, #0C1118);
+  --doc-pane: light-dark(#F3F7FD, #0E1620);
+  --doc-line: light-dark(#DFE5EE, #222B37);
   --doc-line-strong: light-dark(#C3CCD9, #3B424E);
   --doc-glow: light-dark(color-mix(in srgb, #4DA3FF 12%, transparent), color-mix(in srgb, #2196F3 7%, transparent));
-  --doc-code-bg: light-dark(#FBFBFC, #0A0C0F);
+  --doc-code-bg: light-dark(#FBFBFC, #080C13);
   --doc-hover: color-mix(in srgb, var(--vp-c-text-1) 7%, transparent);
   --doc-menu-strong: light-dark(#1B1B1F, #F5F5F7); /* section and sub-group names */
   --doc-menu-item: color-mix(in srgb, var(--vp-c-text-1) 15%, var(--vp-c-text-2)); /* page links: a step above VitePress's own grey, which reads faint at 14px */

@@ -1,21 +1,38 @@
-/* The kit of the homepage cards' figures. A card sets --tint, its accent off the paper, and --mark, the accent on it.
+/* The kit of the homepage cards' figures. A figure is drawn in ink, and one part of it, the part its card is about,
+   carries the card's accent, --mark, as a solid piece with a white glyph. More colour than that fights the text beside
+   it; only the two lines of a diff have colours of their own (ChangeFigure.vue), and SpreadFigure is ink only.
    In dark mode the paper is a dark surface with light ink: a white sheet on a dark card looks like a hole in it. */
 
 .sf {
-  --paper: light-dark(#FFFFFF, #24272E);
-  --paper-top: light-dark(#FFFFFF, #2C3038);
-  --paper-low: light-dark(#F3F5F9, #1F2227);
+  --paper: light-dark(#FFFFFF, #212832);
+  --paper-top: light-dark(#FFFFFF, #29313C);
+  --paper-low: light-dark(#F3F5F9, #1D232B);
   --paper-edge: light-dark(rgba(16, 24, 40, 0.1), rgba(255, 255, 255, 0.12));
   --paper-near: light-dark(rgba(16, 24, 40, 0.07), rgba(0, 0, 0, 0.3));
   --paper-far: light-dark(rgba(16, 24, 40, 0.2), rgba(0, 0, 0, 0.6));
   --rim: light-dark(rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.08));
+  --ink-wash: light-dark(rgba(16, 24, 40, 0.04), rgba(255, 255, 255, 0.04)); /* a surface a step deeper than the paper */
   --ink: light-dark(rgba(60, 60, 67, 0.17), rgba(255, 255, 255, 0.13));
   --ink-strong: light-dark(rgba(60, 60, 67, 0.4), rgba(255, 255, 255, 0.36));
+  --ink-deep: light-dark(rgba(60, 60, 67, 0.62), rgba(255, 255, 255, 0.58));
 
   --settle: cubic-bezier(0.2, 0.7, 0.2, 1);
 
   position: relative;
   user-select: none;
+}
+
+/* what follows from --mark, on the accent too: a part may have a colour of its own */
+.sf,
+.sf-accent {
+  /* the accent of a part that lights up on hover, while it waits */
+  --mark-rest: light-dark(color-mix(in srgb, var(--mark) 45%, var(--paper)), color-mix(in srgb, var(--mark) 62%, var(--paper)));
+
+  /* and once it is lit: on white the full accent is too loud */
+  --mark-lit: light-dark(color-mix(in srgb, var(--mark) 72%, var(--paper)), var(--mark));
+
+  /* under the accent: its own colour glows on a dark card and stains a white one */
+  --accent-shadow: light-dark(rgba(16, 24, 40, 0.2), color-mix(in srgb, var(--mark) 70%, transparent));
 }
 
 .sf-glow {
@@ -26,24 +43,11 @@
 }
 
 
-/* Paper: a flat sheet, and one with a lit top edge */
+/* Paper: a sheet with a lit top edge */
 
-.sf-sheet,
 .sf-lit-sheet {
   position: absolute;
   box-sizing: border-box;
-}
-
-.sf-sheet {
-  border-radius: 6px;
-  background-color: var(--paper);
-  box-shadow:
-      0 0 0 1px var(--paper-edge),
-      0 1px 2px var(--paper-near),
-      0 12px 24px -10px var(--paper-far);
-}
-
-.sf-lit-sheet {
   border-radius: 8px;
   background-image: linear-gradient(to bottom, var(--paper-top), var(--paper-low));
   box-shadow:
@@ -66,16 +70,29 @@
   background-color: var(--ink-strong);
 }
 
-.sf-bar.mark {
-  background-color: color-mix(in srgb, var(--mark) 78%, transparent);
-}
-
 .sf-accent {
-  background-color: var(--mark);
+  background-color: var(--mark-lit);
   box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.28),
-      0 6px 16px -6px color-mix(in srgb, var(--mark) 70%, transparent);
+      0 6px 16px -6px var(--accent-shadow);
   color: #FFF;
+}
+
+/* one that is muted at rest and lights up in its turn */
+.sf-accent.waits {
+  background-color: var(--mark-rest);
+  box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      0 6px 16px -6px transparent;
+  transition: background-color 300ms ease, box-shadow 300ms ease;
+}
+
+.sf-live .sf-accent.waits {
+  background-color: var(--mark-lit);
+  box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      0 6px 16px -6px var(--accent-shadow);
+  transition: background-color 250ms var(--settle) var(--turn-delay, 0ms), box-shadow 250ms var(--settle) var(--turn-delay, 0ms);
 }
 
 
@@ -92,7 +109,7 @@
 }
 
 .sf-wire {
-  stroke: color-mix(in srgb, var(--tint) 60%, transparent);
+  stroke: var(--ink-strong);
   stroke-width: 2.5;
   stroke-dasharray: 0 8;
   stroke-linecap: round;

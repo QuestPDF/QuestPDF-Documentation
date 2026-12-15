@@ -126,7 +126,7 @@ const year = new Date().getFullYear();
 footer {
   border-top: 1px solid var(--custom-page-divider, var(--vp-c-divider));
   /* opaque, so the page canvas stops at the footer's top border */
-  background-color: light-dark(var(--vp-c-bg), #0D1015);
+  background-color: light-dark(var(--vp-c-bg), #0B1019);
   color: var(--vp-c-text-2);
 }
 

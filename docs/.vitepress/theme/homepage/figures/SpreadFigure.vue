@@ -12,7 +12,7 @@ const lines = [0, 1, 2, 3];
 const code = ["1110111", "1011101", "1110111", "0101011", "1110101", "1011010", "1110110"].join("");
 
 /* the fan shrinks with the card; on the narrowest cards the side pages also tuck further behind the middle one */
-const zoom = ref(1);
+const zoom = ref(0.88);
 const apart = ref(180);
 
 let observer: ResizeObserver | undefined;
@@ -20,7 +20,7 @@ let observer: ResizeObserver | undefined;
 onMounted(() => {
   observer = new ResizeObserver(() => {
     const half = root.value!.offsetWidth / 2;
-    zoom.value = Math.min(1, Math.max(0.68, half / 285));
+    zoom.value = Math.min(0.88, Math.max(0.68, half / 285));
     apart.value = Math.min(180, half / zoom.value - 101);
   });
   observer.observe(root.value!);
@@ -78,13 +78,13 @@ onBeforeUnmount(() => observer?.disconnect());
         <span class="block" :style="box(122, 45, 50, 19)" />
 
         <span class="band" />
-        <template v-for="line of lines" :key="line">
-          <span class="sf-bar" :style="box(18, 101 + line * 15, 58, 6)" />
-          <span class="sf-bar" :style="box(98, 101 + line * 15, 28, 6)" />
-          <span class="sf-bar" :style="box(146, 101 + line * 15, 26, 6)" />
+        <template v-for="line of 5" :key="line">
+          <span class="sf-bar" :style="box(18, 86 + line * 15, 58, 6)" />
+          <span class="sf-bar" :style="box(98, 86 + line * 15, 28, 6)" />
+          <span class="sf-bar" :style="box(146, 86 + line * 15, 26, 6)" />
         </template>
-        <span class="block" :style="box(18, 168, 73, 48)" />
-        <span class="block" :style="box(99, 168, 73, 48)" />
+        <span class="block" :style="box(18, 186, 73, 48)" />
+        <span class="block" :style="box(99, 186, 73, 48)" />
       </div>
     </div>
   </div>
@@ -102,7 +102,7 @@ onBeforeUnmount(() => observer?.disconnect());
 .fan {
   position: absolute;
   left: 50%;
-  top: 22px;
+  top: 38px;
 }
 
 .leaf {
@@ -143,7 +143,7 @@ onBeforeUnmount(() => observer?.disconnect());
   line-height: 4rem;
   font-weight: 700;
   letter-spacing: -0.04em;
-  color: var(--mark);
+  color: var(--ink-deep);
 }
 
 /* layout */
@@ -160,8 +160,7 @@ onBeforeUnmount(() => observer?.disconnect());
   width: 154px;
   height: 15px;
   border-radius: 5px;
-  background-color: var(--mark);
-  box-shadow: 0 5px 12px -6px color-mix(in srgb, var(--mark) 70%, transparent);
+  background-color: var(--ink-strong);
 }
 
 /* visual content */
@@ -172,7 +171,7 @@ onBeforeUnmount(() => observer?.disconnect());
 }
 
 .column.lit {
-  background-color: var(--mark);
+  background-color: var(--ink-deep);
 }
 
 .floor {
@@ -193,7 +192,7 @@ onBeforeUnmount(() => observer?.disconnect());
   height: 58px;
   border-radius: 7px;
   overflow: clip;
-  background-image: linear-gradient(to bottom, color-mix(in srgb, var(--mark) 20%, var(--paper)), color-mix(in srgb, var(--mark) 7%, var(--paper)));
+  background-color: var(--ink);
 }
 
 .sun {
@@ -203,7 +202,7 @@ onBeforeUnmount(() => observer?.disconnect());
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background-color: color-mix(in srgb, var(--mark) 80%, var(--paper));
+  background-color: light-dark(#FFFFFF, rgba(255, 255, 255, 0.5));
 }
 
 .hill {

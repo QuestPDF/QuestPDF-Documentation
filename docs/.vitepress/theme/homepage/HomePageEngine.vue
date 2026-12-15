@@ -34,10 +34,8 @@ const notes = [
 
 <style scoped>
 
-/* the C# card's colours (HomePageQuickStartCards.vue) */
 .engine-card {
-  --tint: light-dark(#0288D1, #80C8FF);
-  --mark: light-dark(#0288D1, #2499E3);
+  --tint: light-dark(#0288D1, #80C8FF); /* the C# card's (HomePageQuickStartCards.vue) */
 
   display: flex;
   flex-direction: column;

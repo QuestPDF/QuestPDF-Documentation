@@ -1,27 +1,15 @@
 <script setup lang="ts">
-import type { IconDefinition } from "@fortawesome/fontawesome-common-types";
-import { faArrowDownToLine, faCalendarCheck, faStar, faUsers } from "@fortawesome/pro-regular-svg-icons";
-import Icon from "../Icon.vue";
 import { data as statistics } from "virtual:statistics";
-
-const icons: Record<string, IconDefinition> = {
-  "GitHub stars": faStar,
-  "NuGet downloads": faArrowDownToLine,
-  "paying customers": faUsers,
-  "years in production": faCalendarCheck
-};
 </script>
 
 <template>
   <ul class="statistics">
     <li v-for="statistic in statistics" :key="statistic.label">
       <a :href="statistic.link" :target="statistic.link.startsWith('http') ? '_blank' : undefined" class="statistic">
-        <span class="headline">
-          <Icon :icon="icons[statistic.label]" />
+        <span class="statistic-text">
           <span class="value">{{ statistic.value }}</span>
+          <span class="label">{{ statistic.label }}</span>
         </span>
-
-        <span class="label">{{ statistic.label }}</span>
       </a>
     </li>
   </ul>
@@ -30,23 +18,32 @@ const icons: Record<string, IconDefinition> = {
 
 <style scoped>
 
-/* no divider around the stats: extra space on both sides separates them, 64px in all */
+/* four numbers in a row, a hairline between neighbours */
 .statistics {
+  /* stronger than the shared divider colour, which fades into the canvas */
+  --rule: 1px solid light-dark(
+      color-mix(in srgb, var(--vp-c-text-1) 27%, transparent),
+      color-mix(in srgb, var(--vp-c-text-1) 22%, transparent));
+
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 40px 24px;
-  margin-block: 40px; /* on top of the homepage column's 24px gap */
+  margin-block: 56px 48px; /* on top of the homepage column's 24px gap */
 }
 
-@media screen and (max-width: 640px) {
-  .statistics {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 40px 16px;
-  }
+.statistics li + li {
+  border-left: var(--rule);
 }
 
 /* each stat is a link whose parts set their own colours, so the global link hover never reaches them */
 .statistic {
+  --reach: 24px; /* the link fills its column and reaches this far above and below the text, outside the layout */
+
+  display: block;
+  padding-block: var(--reach);
+  margin-block: calc(-1 * var(--reach));
+}
+
+.statistic-text {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -54,48 +51,21 @@ const icons: Record<string, IconDefinition> = {
   width: fit-content;
   margin-inline: auto;
   border-radius: 8px;
-  text-align: center;
-  transition: transform 0.18s ease-out;
-}
-
-/* hover: the whole stat grows and the label brightens; no surface, so the hit area stays invisible */
-.statistic:hover {
-  transform: scale(1.08);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .statistic {
-    transition: none;
-  }
-}
-
-.statistic:hover .label {
-  color: var(--vp-c-text-1);
 }
 
 .statistic:focus-visible {
+  outline: none;
+}
+
+.statistic:focus-visible .statistic-text {
   outline: var(--focus-ring);
   outline-offset: 6px;
 }
 
-.headline {
-  display: inline-flex;
-  align-items: center;
-  gap: 14px;
-}
-
-/* same height for every glyph, width from its own shape, as Font Awesome sizes them; a 1em square shrinks the wide ones */
-.headline .icon {
-  width: auto;
-  height: 1em;
-  font-size: 1.75rem;
-  color: var(--vp-c-brand-1);
-}
-
 .value {
-  font-size: 1.875rem;
+  font-size: 1.5rem;
   line-height: 1;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
   color: var(--ink-title);
@@ -104,14 +74,63 @@ const icons: Record<string, IconDefinition> = {
 .label {
   font-size: 1rem;
   line-height: 1.5rem;
-  font-weight: 400;
+  white-space: nowrap;
   color: var(--vp-c-text-2);
 }
 
 /* grey text collides with the light canvas, and regular text looks thinner on white, so half a weight step up */
 html:not(.dark) .label {
   font-weight: 450;
-  color: var(--vp-c-text-1);
+  color: color-mix(in srgb, var(--vp-c-text-1) 82%, transparent);
+}
+
+/* the same growth as the reseller logos on the pricing page; colours stay as they are */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .statistic-text {
+    transition: transform 0.2s ease-in-out;
+  }
+
+  .statistic:hover .statistic-text {
+    transform: scale(1.08);
+  }
+}
+
+
+/* Two by two, the hairlines form a cross */
+
+@media screen and (max-width: 860px) {
+  .statistics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 48px;
+  }
+
+  .statistics li:nth-child(odd) {
+    border-left: 0;
+  }
+
+  /* up to the hairline between the two rows */
+  .statistic {
+    --reach: 16px;
+  }
+
+  .statistics li:nth-child(-n + 2) {
+    border-bottom: var(--rule);
+    padding-bottom: 16px;
+  }
+
+  .statistics li:nth-child(n + 3) {
+    padding-top: 16px;
+  }
+}
+
+/* half a phone is narrower than the longest label, which then takes two lines and stays off the hairline */
+@media screen and (max-width: 520px) {
+  .label {
+    padding-inline: 8px;
+    white-space: normal;
+    text-align: center;
+    text-wrap: balance;
+  }
 }
 
 </style>

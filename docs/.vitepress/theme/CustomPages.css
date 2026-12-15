@@ -4,7 +4,7 @@
 :root {
   --custom-page-width: 1216px;
   --custom-page-gutter: 32px;
-  --custom-page-bg: light-dark(#F6F8FC, #0E1014);
+  --custom-page-bg: light-dark(#F4F9FF, #0C1118);
 }
 
 @media screen and (max-width: 767px) {
@@ -70,6 +70,13 @@
 .Layout:has(.custom-page) {
   --custom-page-width: 90rem;
   --custom-page-divider: light-dark(color-mix(in srgb, #2196F3 28%, #E2E2E3), color-mix(in srgb, #2196F3 20%, #2E2E32));
+}
+
+/* text in the canvas's blue (OKLCH hue 245) at VitePress's lightness: its own greys lean violet on the blue canvas */
+.custom-page {
+  --vp-c-text-1: light-dark(#333E49, #DCE3EA);
+  --vp-c-text-2: light-dark(#5E6973, #8F9BA7);
+  --vp-c-text-3: light-dark(#89949E, #616D77);
 }
 
 .VPNavBar:not(.has-sidebar) .container {
@@ -228,13 +235,20 @@ html.dark .custom-page :where(.with-lead) p.sub-header {
 /* on the root: the navbar's dropdowns are cards too (VitepressAdjustments.css) */
 :root {
   --surface: #FFFFFF;
-  --surface-inner: #F0F2F6;
+  --surface-inner: #EEF3F8;
   --surface-hover: light-dark(color-mix(in srgb, var(--vp-c-text-1) 6%, transparent), rgba(255, 255, 255, 0.07));
   --surface-current: light-dark(color-mix(in srgb, var(--action) 10%, transparent), rgba(255, 255, 255, 0.13));
   --surface-edge:
       inset 0 0 0 1px color-mix(in srgb, var(--vp-c-text-1) 7%, transparent),
       0 1px 2px rgba(16, 24, 40, 0.04),
-      0 16px 40px -20px rgba(16, 24, 40, 0.16);
+      0 16px 40px -20px rgba(16, 24, 40, 0.16),
+      0 2px 24px transparent; /* the hover's halo */
+  --surface-edge-hover: /* the same shadows in other colours, so a fade between the two moves nothing */
+      inset 0 0 0 1px color-mix(in srgb, var(--vp-c-text-1) 7%, transparent),
+      0 1px 2px rgba(16, 24, 40, 0.06),
+      0 16px 40px -20px rgba(16, 24, 40, 0.12),
+      0 2px 24px rgba(16, 24, 40, 0.1);
+  --surface-hairline-hover: light-dark(color-mix(in srgb, var(--vp-c-text-1) 14%, transparent), rgba(255, 255, 255, 0.055));
   --surface-rim: linear-gradient(180deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.25) 50%, rgba(255, 255, 255, 0));
   --surface-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 160px);
 }
@@ -243,6 +257,7 @@ html.dark {
   --surface: rgba(255, 255, 255, 0.02);
   --surface-inner: rgba(0, 0, 0, 0.4);
   --surface-edge: none;
+  --surface-edge-hover: none;
   --surface-rim: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03) 50%, rgba(255, 255, 255, 0.012));
   --surface-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.025), rgba(255, 255, 255, 0) 160px);
 }
@@ -254,7 +269,7 @@ html.dark {
   --section-gap: 24px; /* between cards, and between sections without a title */
   --title-space: 72px; /* above a section's title */
   /* VitePress's light divider is too faint on white */
-  --vp-c-divider: light-dark(#DBDDE1, #2E2E32);
+  --vp-c-divider: light-dark(#D9DEE3, #2A2F37);
 }
 
 /* cards in two columns need their width, so the sides reach 64px only at 1280px */
@@ -268,7 +283,7 @@ html.dark {
    .VPContent, so the layout root cannot pass it down, and the build dropped this selector from a list shared with
    .custom-page. */
 .Layout:has(.custom-page) > footer {
-  --vp-c-divider: light-dark(#DBDDE1, #2E2E32);
+  --vp-c-divider: light-dark(#D9DEE3, #2A2F37);
 }
 
 /* the rim is a ::before whose gradient is masked to a one-pixel border, so the surface stays see-through */
@@ -292,6 +307,35 @@ html.dark {
   background: var(--surface-rim);
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   mask-composite: exclude;
+}
+
+/* The homepage's cards light up a little under the pointer: a hairline over the rim, with a soft halo on light and
+   a breath of white on dark. Only opacity and shadow colour fade, nothing moves. The shadow is the card's own, as some
+   cards clip their layers. Touch screens keep :hover after a tap, so they stay out. */
+@media (hover: hover) {
+  .home-page :where(.panel) {
+    transition: box-shadow 0.4s ease;
+  }
+
+  .home-page :where(.panel:hover) {
+    box-shadow: var(--surface-edge-hover);
+  }
+
+  .home-page :where(.panel)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background-color: light-dark(transparent, rgba(255, 255, 255, 0.012));
+    box-shadow: inset 0 0 0 1px var(--surface-hairline-hover);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+
+  .home-page :where(.panel:hover)::after {
+    opacity: 1;
+  }
 }
 
 /* a card up to 720px wide: 48px from a tablet up */
@@ -401,27 +445,75 @@ html.dark .custom-page .dotted-divider {
    that import it. */
 
 body:has(.custom-page) {
-  --canvas-glow: color-mix(in srgb, #4DA3FF 36%, transparent);
-  --canvas-glow-soft: color-mix(in srgb, #4DA3FF 14%, transparent);
-  --canvas-glow-side: color-mix(in srgb, #4DA3FF 14%, transparent);
-  --canvas-glow-side-shape: ellipse 800px 450px at 0% 80px; /* px, not %: a percentage follows the page height */
+  /* a glow in each top corner. Its width follows the window, so the middle, behind the title, stays clear at any size; its
+     height is in px, as a percentage follows the page's. */
+  --canvas-glow: color-mix(in srgb, #44A2FF 50%, transparent);
+  --canvas-glow-height: 800px;
+  --canvas-glow-size: 60vw var(--canvas-glow-height);
   --canvas-grain: none;
+
+  /* a bell curve: a straight fade shows an edge where it ends */
+  --canvas-fade:
+      var(--canvas-glow),
+      color-mix(in srgb, var(--canvas-glow) 96.4%, transparent) 10%,
+      color-mix(in srgb, var(--canvas-glow) 86%, transparent) 20%,
+      color-mix(in srgb, var(--canvas-glow) 70.7%, transparent) 30%,
+      color-mix(in srgb, var(--canvas-glow) 53%, transparent) 40%,
+      color-mix(in srgb, var(--canvas-glow) 35.4%, transparent) 50%,
+      color-mix(in srgb, var(--canvas-glow) 20.3%, transparent) 60%,
+      color-mix(in srgb, var(--canvas-glow) 9.4%, transparent) 70%,
+      color-mix(in srgb, var(--canvas-glow) 3%, transparent) 80%,
+      color-mix(in srgb, var(--canvas-glow) 0.4%, transparent) 90%,
+      transparent;
 
   background-color: var(--custom-page-bg);
   background-image:
       var(--canvas-grain),
-      radial-gradient(ellipse 1400px 700px at 92% 0%, var(--canvas-glow), transparent 70%),
-      radial-gradient(ellipse 1000px 500px at 30% 0%, var(--canvas-glow-soft), transparent 70%),
-      radial-gradient(var(--canvas-glow-side-shape), var(--canvas-glow-side), transparent 70%);
-  background-repeat: repeat, no-repeat, no-repeat, no-repeat;
+      radial-gradient(ellipse var(--canvas-glow-size) at 0% 0px, var(--canvas-fade)),
+      radial-gradient(ellipse var(--canvas-glow-size) at 100% 0px, var(--canvas-fade));
+  background-repeat: repeat, no-repeat, no-repeat;
+}
+
+/* the homepage's hero is taller than the other pages' titles */
+body:has(.home-page) {
+  --canvas-glow-height: 1000px;
 }
 
 html.dark body:has(.custom-page) {
-  --canvas-glow: color-mix(in srgb, #2196F3 20%, transparent);
-  --canvas-glow-soft: color-mix(in srgb, #2196F3 7%, transparent);
-  --canvas-glow-side: color-mix(in srgb, #2196F3 12%, transparent);
+  --canvas-glow: color-mix(in srgb, #1380F7 15%, transparent);
+  --canvas-glow-size: 70vw var(--canvas-glow-height);
+  /* fades more evenly than on light */
+  --canvas-fade:
+      var(--canvas-glow),
+      color-mix(in srgb, var(--canvas-glow) 97%, transparent) 10%,
+      color-mix(in srgb, var(--canvas-glow) 88.2%, transparent) 20%,
+      color-mix(in srgb, var(--canvas-glow) 74.9%, transparent) 30%,
+      color-mix(in srgb, var(--canvas-glow) 58.9%, transparent) 40%,
+      color-mix(in srgb, var(--canvas-glow) 42%, transparent) 50%,
+      color-mix(in srgb, var(--canvas-glow) 26.5%, transparent) 60%,
+      color-mix(in srgb, var(--canvas-glow) 13.9%, transparent) 70%,
+      color-mix(in srgb, var(--canvas-glow) 5.3%, transparent) 80%,
+      color-mix(in srgb, var(--canvas-glow) 1%, transparent) 90%,
+      transparent;
   /* grain only on the dark canvas */
   --canvas-grain: url("/homepage/grain-dark.png");
+}
+
+/* a phone is too narrow for two corners: one glow across the top, fading down, at about the corners' average strength */
+@media screen and (max-width: 767px) {
+  body:has(.custom-page) {
+    --canvas-glow: color-mix(in srgb, #44A2FF 25%, transparent);
+
+    background-image:
+        var(--canvas-grain),
+        linear-gradient(var(--canvas-fade));
+    background-size: auto, 100% var(--canvas-glow-height);
+    background-repeat: repeat, no-repeat;
+  }
+
+  html.dark body:has(.custom-page) {
+    --canvas-glow: color-mix(in srgb, #1380F7 10%, transparent);
+  }
 }
 
 .custom-page p a {

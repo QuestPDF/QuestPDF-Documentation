@@ -77,12 +77,12 @@ onBeforeUnmount(() => observer?.disconnect());
 }
 
 .platform-marker {
+  position: relative; /* over the end of its leader */
   flex-shrink: 0;
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background-color: light-dark(#42A5F5, #1E88E5);
-  box-shadow: 0 0 24px 2px light-dark(rgba(66, 165, 245, 0.35), rgba(30, 136, 229, 0.55));
+  background-color: light-dark(#8E8E93, #8B8E94); /* the leaders' joints (PerimeterFigure.vue) */
 }
 
 .platform-name {

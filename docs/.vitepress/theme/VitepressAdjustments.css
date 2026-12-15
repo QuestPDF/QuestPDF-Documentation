@@ -17,6 +17,10 @@
 
     --vp-c-bg: #101010;
     --vp-c-bg-alt: #161618;
+
+    /* VitePress's own whites lean to cream, which turns yellow on the blue canvas */
+    --vp-c-text-1: #DEE2E8;
+    --vp-c-text-2: #939AA6;
 }
 
 :root {
@@ -108,8 +112,8 @@ html:not(.dark) .dark-only {
 }
 
 html.dark {
-    --vp-nav-bg-color: #12151B;
-    --vp-c-bg-elv: #191D25;
+    --vp-nav-bg-color: #0F161F;
+    --vp-c-bg-elv: #161E29;
 }
 
 html.dark .VPNavBar .VPMenu {

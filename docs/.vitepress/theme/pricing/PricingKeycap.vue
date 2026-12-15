@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, useId } from "vue";
-import { observeOnScreen, reducedMotion } from "../homepage/motion";
+import { useId } from "vue";
+import { useFigure } from "../homepage/figures/figure";
 
 /* A single key with a question mark, in the materials of the homepage's stacked slabs. The key is a rounded square
    drawn flat and laid down by `plane`, so its corners and its glyph follow the projection: turned a little to the
    left and seen from above, which keeps the glyph close to upright. Angles in degrees, sizes in plane units. The
-   figure is as wide as its container. */
+   figure is as wide as its container. On hover of its card the key is pressed once. */
+const { root, live } = useFigure();
 const id = useId();
 
 const side = 132, corner = 22, height = 34, travel = 9;
@@ -48,21 +49,10 @@ const acrossFlat = { x1: -reach.x * a, y1: -reach.x * c, x2: reach.x * a, y2: re
 const square = { x: -side / 2, y: -side / 2, width: side, height: side, rx: corner };
 const inset = 14;
 const dish = { x: inset - side / 2, y: inset - side / 2, width: side - 2 * inset, height: side - 2 * inset, rx: corner - 8 };
-
-const root = ref<HTMLElement>();
-const running = ref(false);
-let visibility: IntersectionObserver | undefined;
-
-onMounted(() => {
-  if (reducedMotion()) return;
-  visibility = observeOnScreen(root.value!, onScreen => running.value = onScreen);
-});
-
-onBeforeUnmount(() => visibility?.disconnect());
 </script>
 
 <template>
-  <div ref="root" class="keycap" :class="{ running }" :style="{ '--travel': `${(travel * rise).toFixed(2)}px` }" aria-hidden="true">
+  <div ref="root" class="keycap" :class="{ live }" :style="{ '--travel': `${(travel * rise).toFixed(2)}px` }" aria-hidden="true">
     <svg viewBox="0 0 180 150">
       <defs>
         <linearGradient :id="`${id}-wall`" gradientUnits="userSpaceOnUse" v-bind="across">
@@ -173,27 +163,16 @@ html.dark .outline {
 }
 
 
-/* Motion: one press every few seconds, while the key is on screen */
+/* Motion: one press when the card comes under the pointer */
 
-.cap {
-  animation: key-press 5.2s 1.2s infinite;
-  animation-play-state: paused;
-}
-
-.running .cap {
-  animation-play-state: running;
+.live .cap {
+  animation: key-press 620ms;
 }
 
 @keyframes key-press {
-  0%, 60%, 100% { transform: translateY(0); animation-timing-function: cubic-bezier(0.3, 0, 0.7, 0.4); }
-  62.5%, 66% { transform: translateY(var(--travel)); animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.4); }
-  72% { transform: translateY(0); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .cap {
-    animation: none;
-  }
+  0% { transform: translateY(0); animation-timing-function: cubic-bezier(0.3, 0, 0.7, 0.4); }
+  21%, 50% { transform: translateY(var(--travel)); animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.4); }
+  100% { transform: translateY(0); }
 }
 
 </style>

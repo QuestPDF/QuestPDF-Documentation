@@ -18,35 +18,39 @@ const keysOf = (shortcut: Shortcut) =>
 </script>
 
 <template>
-  <section id="shortcuts" class="panel sheet">
-    <h2 class="card-title">Keyboard and mouse shortcuts</h2>
+  <section id="shortcuts" class="shortcuts">
+    <header class="section-header">
+      <h2>Keyboard and mouse shortcuts</h2>
+    </header>
 
-    <div class="sheet-columns">
-      <div v-for="block of blocks" :key="block.title" class="sheet-block">
-        <h3 class="sheet-feature">
-          <Icon :icon="block.icon" />
-          {{ block.title }}
-        </h3>
+    <div class="panel">
+      <div class="sheet-columns">
+        <div v-for="block of blocks" :key="block.title" class="sheet-block">
+          <h3 class="sheet-feature">
+            <Icon :icon="block.icon" />
+            {{ block.title }}
+          </h3>
 
-        <dl>
-          <div v-for="shortcut of block.shortcuts" :key="shortcut.action" class="sheet-row">
-            <dt>
-              <template v-for="(key, index) of keysOf(shortcut)" :key="key">
-                <span v-if="index > 0" class="plus">+</span>
-                <kbd>{{ key }}</kbd>
-              </template>
-            </dt>
-            <dd>{{ shortcut.action }}</dd>
-          </div>
-        </dl>
+          <dl>
+            <div v-for="shortcut of block.shortcuts" :key="shortcut.action" class="sheet-row">
+              <dt>
+                <template v-for="(key, index) of keysOf(shortcut)" :key="key">
+                  <span v-if="index > 0" class="plus">+</span>
+                  <kbd>{{ key }}</kbd>
+                </template>
+              </dt>
+              <dd>{{ shortcut.action }}</dd>
+            </div>
+          </dl>
+        </div>
       </div>
     </div>
   </section>
 </template>
 
 <style scoped>
-.sheet .card-title {
-  margin-bottom: 48px;
+.shortcuts h2 {
+  margin: 0 0 40px;
 }
 
 /* narrower columns with more air between them: the gap grows, and each column gets what is left */

@@ -2,7 +2,8 @@
 import SealMark from "./SealMark.vue";
 import { box, useFigure } from "./figure";
 
-/* The validated page, with its seal. On hover a beam passes down the page and the seal answers as it goes by. */
+/* The validated page, with its seal. On hover the page rises and turns while the seal straightens and lights up:
+   one move, every part of it starting and ending together. */
 const { root, live } = useFigure();
 </script>
 
@@ -10,7 +11,7 @@ const { root, live } = useFigure();
   <div ref="root" class="sf stamped" :class="{ 'sf-live': live }" aria-hidden="true">
     <span class="sf-glow" />
 
-    <div class="sf-sheet page">
+    <div class="sf-lit-sheet page">
       <span class="sf-bar strong" :style="box(16, 18, 58, 9)" />
       <span class="sf-bar" :style="box(16, 34, 36, 5)" />
 
@@ -27,8 +28,6 @@ const { root, live } = useFigure();
 
       <span class="sf-bar" :style="box(98, 189, 24, 5)" />
       <span class="sf-bar strong" :style="box(128, 187, 28, 9)" />
-
-      <span class="beam" />
     </div>
 
     <SealMark class="stamp" />
@@ -43,29 +42,19 @@ const { root, live } = useFigure();
   bottom: -44px;
   transform: rotate(-7deg);
   transform-origin: bottom right;
+  transition: translate 500ms var(--settle), rotate 500ms var(--settle);
+  will-change: translate, rotate; /* its own layer, so its edges barely change when the motion ends */
+}
+
+.stamped.sf-live {
+  translate: 0 -6px;
+  rotate: 1.5deg;
 }
 
 .page {
   position: relative;
   width: 172px;
   height: 232px;
-  overflow: hidden;
-}
-
-/* rests just above the page, which clips it, and ends just below */
-.beam {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: -40px;
-  height: 40px;
-  border-bottom: 2px solid var(--mark);
-  background-image: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--mark) 16%, transparent));
-}
-
-.sf-live .beam {
-  translate: 0 274px;
-  transition: translate 800ms cubic-bezier(0.4, 0, 0.6, 1);
 }
 
 .stamp {
@@ -75,13 +64,12 @@ const { root, live } = useFigure();
   width: 84px;
   height: 84px;
   rotate: 8deg;
-  transition: rotate 450ms var(--settle), scale 450ms var(--settle);
+  transition: rotate 500ms var(--settle), scale 500ms var(--settle);
 }
 
 .sf-live .stamp {
   rotate: 0deg;
   scale: 1.05;
-  transition-delay: 150ms;
 }
 
 @media screen and (max-width: 600px) {

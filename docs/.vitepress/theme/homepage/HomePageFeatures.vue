@@ -18,8 +18,6 @@ import SpreadFigure from "./figures/SpreadFigure.vue";
 <style scoped>
 
 .features-card {
-  --mark: light-dark(#2B86DE, #3D96EC);
-
   display: flex;
   flex-direction: column;
   min-height: 400px;

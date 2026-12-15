@@ -10,6 +10,8 @@
       <pricing-buying />
     </div>
 
+    <div class="dotted-divider"></div>
+
     <div class="container">
       <pricing-faq />
     </div>
@@ -50,9 +52,11 @@ useDotWings(root);
   padding-top: var(--title-space);
 }
 
+/* what is above and below stands 128px apart: the 4px strip and 62px on each side */
 .pricing-page > .dotted-divider {
   width: calc(100% - 2 * var(--custom-page-gutter));
   max-width: 1040px;
+  margin-block: 62px;
 }
 
 .pricing-page > .dotted-divider + .container > .content {

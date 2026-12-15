@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { box, useFigure } from "./figure";
+import { box, leader, turn, useFigure } from "./figure";
 
-/* One stream of pages per processor core. On hover all four lanes move one page on at the same time.
+/* One stream of pages per processor core. On hover the cores light up one after another, and each
+   lane moves one page on just after its own core.
    Throughput that scales with cores is a measured fact of the 2026.8 release; the four lanes are a schematic. */
 const { root, live } = useFigure();
 
@@ -12,32 +13,36 @@ const STEP = 28; /* from one page to the next */
 
 const lanes = [16, 49, 82, 115].map((y, index) => {
   const from = 42 + index * 16; /* on the chip's edge */
-  return { y, wire: `M90 ${from}C114 ${from} 110 ${y} ${BEND} ${y}H${FIRST - 8}` };
+
+  /* Its dots move three on (figure.css) while the pages move a step, so three of them are a step long. It runs on
+     under the nearest page, whose dots leave with it. */
+  return { y, wire: leader(90, from, FIRST + STEP, y, { bendTo: BEND, gap: STEP / 3 }) };
 });
 
-/* one more than a lane shows: the next page, unseen, a step before the nearest */
-const pages = Array.from({ length: PAGES + 1 }, (_, index) => FIRST + (index - 1) * STEP);
+/* from the farthest to the nearest, so each page lies over the one ahead of it; then one more than a lane shows:
+   the next page, unseen, a step before the nearest */
+const pages = Array.from({ length: PAGES + 1 }, (_, index) => FIRST + (PAGES - 1 - index) * STEP);
 </script>
 
 <template>
   <div ref="root" class="sf parallel" :class="{ 'sf-live': live }" :style="{ '--step': `${STEP}px` }" aria-hidden="true">
     <svg class="sf-wires">
-      <path v-for="lane of lanes" :key="lane.y" class="sf-wire" :d="lane.wire" />
+      <path v-for="(lane, index) of lanes" :key="lane.y" class="sf-wire" :style="turn(index + 1)" v-bind="lane.wire" />
     </svg>
 
     <div class="sf-lit-sheet chip">
       <span v-for="side of ['north', 'south', 'west']" :key="side" class="pins" :class="side" />
-      <span v-for="lane of lanes" :key="lane.y" class="sf-accent core" />
+      <span v-for="(lane, index) of lanes" :key="lane.y" class="sf-accent waits core" :style="turn(index)" />
     </div>
 
-    <!-- a lane needs its own element: its first and last pages fade -->
-    <div v-for="lane of lanes" :key="lane.y">
+    <!-- a lane needs its own element: its first and last pages move differently -->
+    <div v-for="(lane, index) of lanes" :key="lane.y" :style="turn(index + 1)">
       <div
           v-for="x of pages"
           :key="x"
           class="sf-lit-sheet page"
           :style="{ left: `${x}px`, top: `${lane.y - 14}px` }">
-        <span class="sf-bar mark" :style="box(5, 5, 12, 5)" />
+        <span class="sf-bar strong" :style="box(5, 5, 12, 5)" />
         <span class="sf-bar" :style="box(5, 13, 13)" />
         <span class="sf-bar" :style="box(5, 20, 9)" />
       </div>
@@ -101,6 +106,12 @@ const pages = Array.from({ length: PAGES + 1 }, (_, index) => FIRST + (index - 1
   border-radius: 9px;
 }
 
+/* a slower, even fade: four large tiles in a row would otherwise seem to switch on */
+.sf-live .chip .core {
+  transition-duration: 450ms;
+  transition-timing-function: ease;
+}
+
 .page {
   width: 23px;
   height: 28px;
@@ -112,22 +123,30 @@ const pages = Array.from({ length: PAGES + 1 }, (_, index) => FIRST + (index - 1
       0 6px 10px -6px var(--paper-far);
 }
 
-.page:first-child {
+.page:last-child {
   opacity: 0;
 }
 
-/* the last page makes room for the next one, so the lane ends as it began */
-.sf-live .page {
-  translate: var(--step) 0;
-  transition: translate 600ms var(--settle), opacity 300ms ease;
+/* in step with the pages */
+.sf-live .sf-wire {
+  transition-duration: 500ms;
 }
 
-.sf-live .page:first-child {
-  opacity: 1;
+/* every page moves on a step, so the lane ends as it began */
+.sf-live .page {
+  translate: var(--step) 0;
+  transition: translate 500ms var(--settle) var(--turn-delay), opacity 300ms ease var(--turn-delay);
 }
 
 .sf-live .page:last-child {
+  opacity: 1;
+}
+
+/* the farthest one stays, and fades away once the page behind it has slid halfway over it */
+.sf-live .page:first-child {
+  translate: none;
   opacity: 0;
+  transition: opacity 200ms ease-out calc(var(--turn-delay) + 100ms);
 }
 
 /* narrow cards: the container is the card's own box for the figure (HomePageEngine.vue) */

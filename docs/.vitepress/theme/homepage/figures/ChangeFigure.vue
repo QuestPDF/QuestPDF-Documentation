@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { faCheck } from "@fortawesome/pro-solid-svg-icons";
 import Icon from "../../Icon.vue";
-import { box, useFigure } from "./figure";
+import { box, leader, turn, useFigure } from "./figure";
 
 /* A change to a document is a change to code: one line out, one line in, and the part of the page it moves.
-   On hover the added line lights up and the page answers. */
+   On hover the removed line lights up, and just after it the added line and the page together. */
 const { root, live } = useFigure();
 </script>
 
@@ -12,29 +12,31 @@ const { root, live } = useFigure();
   <div ref="root" class="sf change" :class="{ 'sf-live': live }" aria-hidden="true">
     <span class="sf-glow" />
 
-    <div class="sf-sheet diff">
-      <span class="sf-bar strong" :style="box(36, 17, 36, 6)" />
-      <span class="sf-bar" :style="box(80, 17, 50, 6)" />
+    <svg class="sf-wires"><path class="sf-wire" v-bind="leader(212, 82, 258, 100)" /></svg>
 
-      <span class="band out" style="top: 31px" />
-      <span class="sign minus" style="top: 31px" />
-      <span class="sf-bar del" :style="box(48, 39, 40, 6)" />
-      <span class="sf-bar del" :style="box(96, 39, 30, 6)" />
+    <div class="sf-lit-sheet diff">
+      <span class="sf-bar strong" :style="box(42, 15, 36, 6)" />
+      <span class="sf-bar" :style="box(86, 15, 50, 6)" />
 
-      <span class="band in" style="top: 53px" />
-      <span class="sign plus" style="top: 53px" />
-      <span class="sf-bar ok" :style="box(48, 61, 48, 6)" />
-      <span class="sf-bar ok" :style="box(104, 61, 44, 6)" />
+      <div class="line out" :style="turn(0)">
+        <span class="sf-accent waits sign" />
+        <span class="sf-bar" :style="box(46, 10, 40, 6)" />
+        <span class="sf-bar" :style="box(94, 10, 30, 6)" />
+      </div>
 
-      <span class="sf-bar" :style="box(36, 85, 44, 6)" />
-      <span class="sf-bar" :style="box(88, 85, 24, 6)" />
-      <span class="sf-bar" :style="box(36, 103, 30, 6)" />
+      <div class="line in" :style="turn(1)">
+        <span class="sf-accent waits sign" />
+        <span class="sf-bar strong" :style="box(46, 10, 48, 6)" />
+        <span class="sf-bar strong" :style="box(102, 10, 44, 6)" />
+      </div>
+
+      <span class="sf-bar" :style="box(42, 92, 44, 6)" />
+      <span class="sf-bar" :style="box(94, 92, 24, 6)" />
+      <span class="sf-bar" :style="box(42, 106, 30, 6)" />
     </div>
 
-    <svg class="sf-wires"><path class="sf-wire" d="M212 76C232 76 236 99 256 99" /></svg>
-
-    <div class="sf-sheet sheet">
-      <span class="sf-bar strong" :style="box(10, 12, 32, 5)" />
+    <div class="sf-lit-sheet sheet" :style="turn(1)">
+      <span class="sf-bar strong" :style="box(10, 12, 32, 6)" />
       <span class="sf-bar" :style="box(10, 24, 46)" />
       <span class="sf-bar strong" :style="box(10, 40, 70, 7)" />
       <span class="sf-bar" :style="box(10, 55, 30)" />
@@ -42,91 +44,80 @@ const { root, live } = useFigure();
       <span class="sf-bar" :style="box(10, 65, 38)" />
       <span class="sf-bar" :style="box(62, 65, 18)" />
       <span class="sf-bar" :style="box(22, 91, 16)" />
-      <span class="sf-bar ok moved" :style="box(44, 85, 36, 15)" />
-    </div>
+      <span class="sf-accent waits moved" />
 
-    <span class="approved"><Icon :icon="faCheck" /></span>
+      <span class="sf-accent waits approved"><Icon :icon="faCheck" /></span>
+    </div>
   </div>
 </template>
 
 <style scoped>
 
 .change {
-  --ok: light-dark(#2E7D32, #3FA046);
-  --del: light-dark(#C62828, #E5534B);
-
   width: 356px;
   height: 148px;
 }
 
 .diff {
   left: 0;
-  top: 14px;
+  top: 12px;
   width: 212px;
-  height: 124px;
-  border-radius: 10px;
+  height: 126px;
+  border-radius: 14px;
 }
 
-/* the wash behind a removed or added line */
-.band {
+/* it takes its colour only while it is lit */
+.line {
   position: absolute;
-  left: 8px;
-  right: 8px;
-  height: 22px;
-  border-radius: 5px;
+  left: 6px;
+  right: 6px;
+  height: 26px;
+  border-radius: 8px;
+  background-color: var(--ink-wash);
   transition: background-color 300ms ease;
 }
 
-.band.out {
-  background-color: color-mix(in srgb, var(--del) 9%, transparent);
+.line.out {
+  --mark: light-dark(#E53935, #E5534B);
+
+  top: 28px;
 }
 
-.band.in {
-  background-color: color-mix(in srgb, var(--ok) 10%, transparent);
+.line.in {
+  --mark: light-dark(#43A047, #4CAF50);
+
+  top: 57px;
 }
 
-.sf-live .band.in {
-  background-color: color-mix(in srgb, var(--ok) 20%, transparent);
+.sf-live .line {
+  background-color: light-dark(color-mix(in srgb, var(--mark) 9%, transparent), color-mix(in srgb, var(--mark) 14%, transparent));
+  transition: background-color 250ms var(--settle) var(--turn-delay);
 }
 
-.sf-bar.del {
-  background-color: color-mix(in srgb, var(--del) 52%, transparent);
-}
-
-.sf-bar.ok {
-  background-color: color-mix(in srgb, var(--ok) 62%, transparent);
+.sign {
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
 }
 
 /* the minus and the plus, drawn as strokes */
-.sign {
-  position: absolute;
-  left: 18px;
-  width: 12px;
-  height: 22px;
-}
-
 .sign::before,
-.sign.plus::after {
+.in .sign::after {
   content: "";
   position: absolute;
-  left: 0;
-  top: 9.5px;
-  width: 12px;
-  height: 3px;
-  border-radius: 1.5px;
+  left: 4px;
+  top: 8px;
+  width: 10px;
+  height: 2px;
+  border-radius: 1px;
   background-color: currentColor;
 }
 
-.sign.plus::after {
+.in .sign::after {
   rotate: 90deg;
-}
-
-.sign.minus {
-  color: color-mix(in srgb, var(--del) 75%, transparent);
-}
-
-.sign.plus {
-  color: color-mix(in srgb, var(--ok) 80%, transparent);
 }
 
 .sheet {
@@ -134,42 +125,51 @@ const { root, live } = useFigure();
   top: 8px;
   width: 90px;
   height: 122px;
-  border-radius: 5px;
   transform: rotate(3deg);
-  transition: transform 450ms var(--settle);
+  transition: transform 500ms var(--settle);
 }
 
 .sf-live .sheet {
   transform: translateY(-3px) rotate(1deg);
+  transition-delay: var(--turn-delay);
 }
 
-/* the part of the page the change moved, in the colour of the added line */
+/* softer than the lines' marks, in keeping with the page's move */
+.sf-live .sheet .sf-accent {
+  transition-duration: 300ms;
+}
+
+/* the part of the page the change moved */
 .moved {
-  border-radius: 4px;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 16%, transparent);
-  transition: box-shadow 450ms var(--settle);
-}
-
-.sf-live .moved {
-  box-shadow: 0 0 0 5px color-mix(in srgb, var(--ok) 22%, transparent);
+  position: absolute;
+  left: 44px;
+  top: 85px;
+  width: 36px;
+  height: 16px;
+  border-radius: 5px;
 }
 
 .approved {
   position: absolute;
-  left: 328px;
-  top: 0;
+  right: -12px;
+  top: -10px;
   display: flex;
   align-items: center;
   justify-content: center;
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background-color: var(--ok);
-  color: #FFF;
   font-size: 1rem;
-  box-shadow:
-      0 0 0 4px color-mix(in srgb, var(--ok) 20%, transparent),
-      0 8px 18px -6px color-mix(in srgb, var(--ok) 60%, transparent);
+}
+
+/* its edge, as the seal's */
+.approved::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  z-index: -1;
+  border-radius: 50%;
+  background-color: color-mix(in srgb, var(--mark) 18%, var(--paper));
 }
 
 </style>
