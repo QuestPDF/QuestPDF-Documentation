@@ -116,8 +116,11 @@ html.dark {
     --vp-c-bg-elv: #161E29;
 }
 
-html.dark .VPNavBar .VPMenu {
-    --vp-c-divider: #292F3A;
+/* in dark the dividers inside a dropdown take the colour of the bar's bottom line, like the panel's border, at half
+   strength; light keeps the usual divider */
+html.dark .VPNavBar .VPMenu,
+html.dark .menu-panel {
+    --vp-c-divider: color-mix(in srgb, var(--vp-nav-divider-color) 50%, transparent);
 }
 
 /* VitePress makes the home navbar transparent at the top of the page (and always below 60rem): restore the regular
@@ -192,17 +195,24 @@ html.dark .VPNavBar .VPNavBarMenu .VPNavMenuLink.VPNavBarMenuLink.active {
     border-radius: 24px;
     background: var(--surface-sheen), linear-gradient(var(--surface), var(--surface)), var(--vp-nav-bg-color);
     box-shadow:
-        var(--surface-edge),
-        0 12px 24px -8px rgba(16, 24, 40, 0.1),
-        0 40px 80px -20px rgba(50, 50, 93, 0.28);
+        inset 0 0 0 1px color-mix(in srgb, var(--vp-c-text-1) 13%, transparent),
+        0 2px 6px -1px rgba(16, 24, 40, 0.08),
+        0 12px 24px -8px rgba(16, 24, 40, 0.14),
+        0 40px 80px -20px rgba(50, 50, 93, 0.3);
 }
 
-/* --surface-edge is `none` in dark, which cannot be part of a list */
+/* shadows get lost on the near-black page: in dark a menu is a step lighter than the bar, in its blue, with a border
+   in the colour of the bar's bottom line and a dark outline around it */
 html.dark .VPNavBar .VPFlyout .VPMenu,
 html.dark .menu-panel {
+    background:
+        var(--surface-sheen),
+        linear-gradient(rgba(143, 184, 255, 0.07), rgba(143, 184, 255, 0.07)),
+        var(--vp-nav-bg-color);
     box-shadow:
-        0 12px 24px -8px rgba(0, 0, 0, 0.5),
-        0 40px 80px -20px rgba(0, 0, 0, 0.75);
+        0 0 0 1px rgba(0, 0, 0, 0.6),
+        0 12px 24px -8px rgba(0, 0, 0, 0.6),
+        0 40px 80px -20px rgba(0, 0, 0, 0.85);
 }
 
 .VPNavBar .VPFlyout .VPMenu::before,
@@ -216,6 +226,27 @@ html.dark .menu-panel {
     background: var(--surface-rim);
     mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     mask-composite: exclude;
+}
+
+html.dark .VPNavBar .VPFlyout .VPMenu::before,
+html.dark .menu-panel::before {
+    background: var(--vp-nav-divider-color);
+}
+
+/* while a navbar menu is open, the page under the bar dims a little, fading with the menu */
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: calc(var(--vp-z-index-nav) - 1);
+    pointer-events: none;
+    background-color: light-dark(rgba(15, 23, 42, 0.06), rgba(0, 0, 0, 0.25));
+    opacity: 0;
+    transition: opacity 0.25s;
+}
+
+html:has(.VPNavBar .VPFlyout > .button[aria-expanded="true"]) body::after {
+    opacity: 1;
 }
 
 /* the ⋯ menu's links are highlighted like the Documentation menu's rows */
