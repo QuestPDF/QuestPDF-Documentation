@@ -66,10 +66,15 @@
 }
 
 /* on the layout root, so the navbar and the footer follow the page: its width, and the blue-leaning line under the
-   navbar and above the footer */
+   navbar and above the footer. Both stay white in light; in dark they take the page's blue tint, the navbar the canvas
+   just below it, where the glows tint it a little more, the footer the plain canvas. */
 .Layout:has(.custom-page) {
   --custom-page-width: 90rem;
   --custom-page-divider: light-dark(color-mix(in srgb, #2196F3 28%, #E2E2E3), color-mix(in srgb, #2196F3 20%, #2E2E32));
+  --custom-page-footer-bg: light-dark(#FFFFFF, #0C1118);
+  --vp-nav-bg-color: light-dark(#FFFFFF, #0D1521);
+  --vp-nav-screen-bg-color: var(--vp-nav-bg-color);
+  --vp-nav-divider-color: var(--custom-page-divider);
 }
 
 /* text in the canvas's blue (OKLCH hue 245) at VitePress's lightness: its own greys lean violet on the blue canvas */
@@ -430,14 +435,15 @@ html.dark .custom-page :where(.panel.ringed) {
   height: 4px;
   margin: 48px auto;
   pointer-events: none;
-  background-image: radial-gradient(circle, color-mix(in srgb, color-mix(in srgb, #1E88E5 85%, var(--vp-c-text-1)) 40%, transparent) 1px, transparent 1.5px);
+  /* --dotted-divider-dot, set on an ancestor, recolours the dots */
+  background-image: radial-gradient(circle, var(--dotted-divider-dot, color-mix(in srgb, color-mix(in srgb, #1E88E5 85%, var(--vp-c-text-1)) 40%, transparent)) 1px, transparent 1.5px);
   background-size: 20px 4px;
   background-position: center;
   mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
 }
 
 html.dark .custom-page .dotted-divider {
-  background-image: radial-gradient(circle, color-mix(in srgb, var(--vp-c-text-1) 16%, transparent) 1px, transparent 1.5px);
+  background-image: radial-gradient(circle, var(--dotted-divider-dot, color-mix(in srgb, var(--vp-c-text-1) 16%, transparent)) 1px, transparent 1.5px);
 }
 
 

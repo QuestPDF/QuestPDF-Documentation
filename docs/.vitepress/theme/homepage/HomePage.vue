@@ -58,7 +58,7 @@ useDotWings(root);
   --mark: light-dark(#2B86DE, #3D96EC); /* the figures' accent (figures/figure.css), unless a card has its own */
   --hero-title-size: clamp(2.5rem, 1.75rem + 3.2vw, 4.5rem);
   --dots-clear: calc(12.5 * var(--hero-title-size) + 96px); /* the one-line hero title is 12.5em wide */
-  --dots-height: 624px; /* the top of the quick start window */
+  --dots-height: 576px; /* the top of the quick start window */
 }
 
 /* the wings fade out as the corner glows do (CustomPages.css): the glows' ellipse, centred on the page's top corner,

@@ -8,9 +8,15 @@ import { faqCategories as categories } from "./faq";
 
 <template>
   <article id="faq" class="content">
+    <h2 class="section-title">Frequently Asked Questions</h2>
+
     <div class="faq-categories">
       <section v-for="category of categories" :key="category.title" class="faq-category">
-        <h2 class="faq-category-title">{{ category.title }}</h2>
+        <div class="faq-category-head">
+          <div class="dotted-divider"></div>
+          <h3 class="faq-category-title">{{ category.title }}</h3>
+          <div class="dotted-divider"></div>
+        </div>
 
         <div class="panel faq-list">
           <details v-for="item of category.items" :key="item.question" class="faq-item">
@@ -33,12 +39,18 @@ import { faqCategories as categories } from "./faq";
   scroll-margin-top: var(--vp-nav-height);
 }
 
+/* the size, weight and tracking are the shared h2's, as the homepage's section titles */
+.section-title {
+  margin: 0 0 48px;
+  text-align: center;
+}
+
 .faq-categories {
   --accent: var(--ink-accent);
 
   display: flex;
   flex-direction: column;
-  gap: 80px;
+  gap: 64px;
 
   width: 100%;
   max-width: 860px;
@@ -51,13 +63,46 @@ import { faqCategories as categories } from "./faq";
   gap: 32px;
 }
 
+/* a label set into a dotted line, as the footer's column titles, in a soft tint of the accent */
+.faq-category-head {
+  --dotted-divider-dot: color-mix(in srgb, var(--accent) 45%, transparent);
+
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.faq-category-head > .dotted-divider {
+  flex: 1;
+  margin: 0;
+}
+
+/* the Contact page's group blue; in light a shade darker, as #1976D2 on this canvas is 4.35:1 (#0E70CB: 4.73) */
 .faq-category-title {
   margin: 0;
-  font-size: var(--text-title);
-  line-height: var(--leading-title);
-  font-weight: 600;
+  font-size: 0.9375rem;
+  line-height: 1.375rem;
+  font-weight: 650;
+  letter-spacing: var(--tracking-label);
+  word-spacing: 0.1em;
+  text-transform: uppercase;
   text-align: center;
-  color: var(--accent);
+  color: light-dark(#0E70CB, oklch(0.78 0.10 245));
+}
+
+/* up to 700px the longest titles leave the lines a stray dot or two each */
+@media screen and (max-width: 700px) {
+  .faq-category-head {
+    justify-content: center;
+  }
+
+  .faq-category-head > .dotted-divider {
+    display: none;
+  }
+
+  .faq-category-title {
+    text-wrap: balance;
+  }
 }
 
 /* a ruled list without fills: the lines stay in every state */
@@ -155,7 +200,7 @@ html:not(.dark) .faq-question {
 
 @media screen and (max-width: 700px) {
   .faq-categories {
-    gap: 56px;
+    gap: 48px;
   }
 
   .faq-list {

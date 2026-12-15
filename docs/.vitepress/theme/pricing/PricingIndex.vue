@@ -4,13 +4,9 @@
       <pricing-tiers />
     </div>
 
-    <div class="dotted-divider"></div>
-
     <div class="container">
       <pricing-buying />
     </div>
-
-    <div class="dotted-divider"></div>
 
     <div class="container">
       <pricing-faq />
@@ -49,18 +45,7 @@ useDotWings(root);
 }
 
 .pricing-page > .container + .container > .content {
-  padding-top: var(--title-space);
-}
-
-/* what is above and below stands 128px apart: the 4px strip and 62px on each side */
-.pricing-page > .dotted-divider {
-  width: calc(100% - 2 * var(--custom-page-gutter));
-  max-width: 1040px;
-  margin-block: 62px;
-}
-
-.pricing-page > .dotted-divider + .container > .content {
-  padding-top: 0;
+  padding-top: calc(var(--title-space) + 24px); /* more than the homepage's: the Professional card's glow reaches into it */
 }
 
 </style>

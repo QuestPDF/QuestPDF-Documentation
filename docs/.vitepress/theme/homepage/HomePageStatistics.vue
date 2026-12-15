@@ -27,7 +27,7 @@ import { data as statistics } from "virtual:statistics";
 
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin-block: 56px 48px; /* on top of the homepage column's 24px gap */
+  margin-block: 48px 40px; /* on top of the homepage column's 24px gap */
 }
 
 .statistics li + li {
@@ -101,7 +101,6 @@ html:not(.dark) .label {
 @media screen and (max-width: 860px) {
   .statistics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    margin-top: 48px;
   }
 
   .statistics li:nth-child(odd) {

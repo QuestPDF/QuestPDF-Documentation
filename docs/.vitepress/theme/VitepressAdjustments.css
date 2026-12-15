@@ -131,8 +131,9 @@ html.dark .VPNavBar .VPMenu {
     background-color: var(--vp-nav-divider-color);
 }
 
-.Layout:has(.custom-page) .VPNavBar.top .divider-line {
-    background-color: var(--custom-page-divider);
+/* VitePress greys the line while the phone menu is open; custom pages keep their blue-leaning one */
+.Layout:has(.custom-page) .VPNavBar.screen-open .divider-line {
+    background-color: var(--vp-nav-divider-color);
 }
 
 .VPNavBar .VPNavMenuLink.VPNavBarMenuLink {

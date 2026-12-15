@@ -8,6 +8,8 @@ const price = `$${licensePrices.professional.toLocaleString("en-US")}`;
 
 <template>
   <article class="content">
+    <h2 class="section-title">Buying Through Procurement</h2>
+
     <div class="routes">
       <section class="panel quote-card">
         <div class="layout">
@@ -72,6 +74,13 @@ const price = `$${licensePrices.professional.toLocaleString("en-US")}`;
 </template>
 
 <style scoped>
+
+/* the size, weight and tracking are the shared h2's, as the homepage's section titles */
+.section-title {
+  margin: 0 0 36px;
+  text-align: center;
+}
+
 
 .routes {
   display: grid;

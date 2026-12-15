@@ -37,7 +37,7 @@ import HomePageCtaButton from "./HomePageCtaButton.vue";
 
 /* the bottom is the page column's gap: what follows the hero is that column */
 .content {
-  padding-block: 80px var(--section-gap);
+  padding-block: 72px var(--section-gap);
   text-align: center;
 }
 
@@ -48,16 +48,12 @@ import HomePageCtaButton from "./HomePageCtaButton.vue";
   gap: 24px;
   width: fit-content;
   max-width: 100%;
-  margin: 64px auto 0;
+  margin: 48px auto 0;
 }
 
 /* side by side the pair is 652px wide: with the 24px gutters and a classic scrollbar it would wrap its labels below
    this (HomePageCtaButton.vue stacks at the same width) */
 @media screen and (max-width: 719px) {
-  .content {
-    padding-top: 72px;
-  }
-
   .actions {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
@@ -71,7 +67,7 @@ import HomePageCtaButton from "./HomePageCtaButton.vue";
 /* Text */
 
 h1 {
-  margin: 0 0 40px;
+  margin: 0 0 32px;
   font-size: var(--hero-title-size);
   font-weight: 500;
   line-height: 1.05;

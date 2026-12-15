@@ -40,9 +40,12 @@ html.dark .cta-button {
   --lift-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.7);
 }
 
-.cta-button.primary,
-html.dark .cta-button.primary {
+.cta-button.primary {
   --lift-shadow: 0 12px 24px -10px color-mix(in srgb, var(--action) 80%, transparent);
+}
+
+html.dark .cta-button.primary {
+  --lift-shadow: 0 8px 28px -8px color-mix(in srgb, var(--action) 90%, transparent);
 }
 
 /* light theme: the shared grey fill hardly shows on the page canvas, so here the secondary button is white, with a firmer
