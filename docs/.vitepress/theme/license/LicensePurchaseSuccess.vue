@@ -176,16 +176,11 @@ useDotWings(root);
 }
 
 .purchase-cards {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
+  flex-direction: column;
   gap: var(--section-gap);
   width: 100%;
-}
-
-@media screen and (max-width: 960px) {
-  .purchase-cards {
-    grid-template-columns: minmax(0, 1fr);
-  }
+  max-width: 760px;
 }
 
 /* a size container: its items adapt to the card's width */
@@ -221,8 +216,6 @@ useDotWings(root);
 }
 
 .assistance-card {
-  grid-column: 1 / -1;
-
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 32px 48px;
