@@ -1,74 +1,54 @@
 <script setup lang="ts">
 import type { IconDefinition } from "@fortawesome/fontawesome-common-types";
-import { faAwardSimple, faBolt, faCalendarDay, faCode, faCreditCard, faReceipt } from "@fortawesome/pro-regular-svg-icons";
+import { faAwardSimple, faCalendarDay, faCode, faCreditCard, faReceipt } from "@fortawesome/pro-regular-svg-icons";
 import { faCheck } from "@fortawesome/pro-solid-svg-icons";
 import Icon from "../Icon.vue";
 import { ref } from "vue";
 import { useDotWings } from "../dotWings";
-const shareEmailSubject = 'QuestPDF License Purchased – Setup Instructions';
-const shareEmailBody = `Hi Team,
-
-We have purchased a QuestPDF commercial license, so our organization is now licensed to use the library in production.
-
-Action Required:
-Please update the application configuration accordingly. Setup takes only a few minutes, requires a single line of code, and does not involve any license keys or activation servers.
-
-License Configuration Guide:
-https://configure.questpdf.com
-
-Best`;
-
-const shareMailtoLink = `mailto:?subject=${encodeURIComponent(shareEmailSubject)}&body=${encodeURIComponent(shareEmailBody)}`;
-
-interface Card {
+interface Item {
+  icon: IconDefinition;
   title: string;
-  items: { icon: IconDefinition; title: string; description: string }[];
-  action: { label: string; href: string; primary?: boolean; target?: string };
+  description: string;
 }
 
-const cards: Card[] = [
+interface Action {
+  label: string;
+  href: string;
+  primary?: boolean;
+  target?: string;
+}
+
+const items: Item[] = [
   {
-    title: "License information",
-    items: [
-      {
-        icon: faAwardSimple,
-        title: "Perpetual license",
-        description: "Your perpetual license never expires. This purchase includes one year of feature, quality and security updates, along with one year of dedicated support."
-      },
-      {
-        icon: faBolt,
-        title: "Ready to use",
-        description: "Your organization is now licensed to use QuestPDF in production. No license keys, activation servers, or compliance tracking are required. Your team can start immediately - licensing never blocks builds or deployments."
-      },
-      {
-        icon: faCode,
-        title: "License configuration",
-        description: "Please share <a href=\"https://www.questpdf.com/license/configuration.html\"><u>the license setup guide</u></a> with your software development team. Configuration takes only a few minutes and requires changing a single line of code."
-      }
-    ],
-    action: { label: "Forward to Development Team", href: shareMailtoLink, primary: true }
+    icon: faAwardSimple,
+    title: "Perpetual license",
+    description: "Your license never expires. It includes one year of feature, quality and security updates, and one year of dedicated support."
   },
   {
-    title: "Billing and renewal",
-    items: [
-      {
-        icon: faReceipt,
-        title: "Purchase confirmation",
-        description: "All purchase details, invoices, and receipts will be delivered to your email by Paddle, our Merchant of Record."
-      },
-      {
-        icon: faCalendarDay,
-        title: "Updates & support auto-renewal",
-        description: "Renewal extends access to software updates and support for another year. If renewal is canceled, your team keeps the right to use the version already licensed. We will send a renewal reminder 30 days before the renewal date."
-      },
-      {
-        icon: faCreditCard,
-        title: "Invoice and billing",
-        description: "You can update your account details and payment information, manage or cancel the license auto-renewal process as well as access payment history on the Paddle Customer Portal."
-      }
-    ],
-    action: { label: "Open Customer Portal", href: "https://customer-portal.paddle.com/cpl_01gmdq0qdr8madhdchknpb52we", target: "_blank" }
+    icon: faCode,
+    title: "Set up in minutes",
+    description: "Your developers change a single line of code to apply the license. There are no license keys or activation servers, so licensing never blocks a build or deployment."
+  },
+  {
+    icon: faReceipt,
+    title: "Receipt and invoice",
+    description: "Paddle, our official reseller and Merchant of Record, will email your receipt and a tax-compliant invoice for this purchase."
+  },
+  {
+    icon: faCalendarDay,
+    title: "Automatic yearly renewal",
+    description: "Renewal extends updates and support for another year. We email a reminder 30 days before the renewal date. If you cancel, you keep the right to use the version you already licensed."
+  },
+  {
+    icon: faCreditCard,
+    title: "Customer portal",
+    description: "View payment history, update account and payment details, or cancel the renewal in the Paddle Customer Portal."
   }
+];
+
+const actions: Action[] = [
+  { label: "Open Setup Guide", href: "/license/configuration.html", primary: true },
+  { label: "Open Customer Portal", href: "https://customer-portal.paddle.com/cpl_01gmdq0qdr8madhdchknpb52we", target: "_blank" }
 ];
 
 const root = ref<HTMLElement>();
@@ -89,29 +69,29 @@ useDotWings(root);
       </header>
 
       <div class="purchase-cards">
-        <section v-for="card in cards" :key="card.title" class="panel success-card">
-          <h3 class="card-title">{{ card.title }}</h3>
-
+        <section class="panel narrow success-card">
           <div class="description-items">
-            <div v-for="item in card.items" :key="item.title" class="description-item">
+            <div v-for="item in items" :key="item.title" class="description-item">
               <div class="icon-tile">
                 <Icon :icon="item.icon" />
               </div>
               <div class="description-item-content">
                 <strong class="row-title">{{ item.title }}</strong>
-                <p class="row-description" v-html="item.description" />
+                <p class="row-description">{{ item.description }}</p>
               </div>
             </div>
           </div>
 
-          <a class="action" :class="{ primary: card.action.primary }" :href="card.action.href" :target="card.action.target">{{ card.action.label }}</a>
+          <div class="actions">
+            <a v-for="action in actions" :key="action.label" class="action" :class="{ primary: action.primary }" :href="action.href" :target="action.target">{{ action.label }}</a>
+          </div>
         </section>
 
-        <section class="panel assistance-card">
+        <section class="panel narrow assistance-card">
           <div>
-            <h3 class="card-title">Do you need assistance?</h3>
+            <h2 class="card-title">Do you need assistance?</h2>
             <p class="card-description">
-              If you have any questions about your license, setup, or billing, please reach out. We typically respond within one business day.
+              Questions about your license, setup or billing? Write to us and we typically reply within one business day.
             </p>
           </div>
 
@@ -180,7 +160,7 @@ useDotWings(root);
   flex-direction: column;
   gap: var(--section-gap);
   width: 100%;
-  max-width: 760px;
+  max-width: 720px; /* the Contact page width */
 }
 
 /* a size container: its items adapt to the card's width */
@@ -195,14 +175,19 @@ useDotWings(root);
   display: flex;
   flex-direction: column;
   width: 100%;
-  margin: 8px 0 24px;
+  margin-bottom: 24px;
 }
 
 .description-item {
   display: grid;
   grid-template-columns: 48px 1fr;
-  gap: 20px;
+  gap: 28px;
   padding: 24px 0;
+}
+
+/* the first point starts at the card's padding */
+.description-item:first-child {
+  padding-top: 0;
 }
 
 .description-item-content {
@@ -210,29 +195,32 @@ useDotWings(root);
   flex-direction: column;
 }
 
-.success-card a.action {
-  margin-top: auto;
-  align-self: flex-end;
+.success-card .actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+  align-self: stretch;
 }
 
+/* the button below the text, on the right like the card above */
 .assistance-card {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 32px 48px;
-  align-items: center;
+  display: flex;
+  flex-direction: column;
 }
 
-.assistance-card p {
-  max-width: 70ch;
+.assistance-card a.action {
+  align-self: flex-end;
+  margin-top: var(--actions-gap);
 }
 
 @media screen and (max-width: 700px) {
-  .assistance-card {
-    grid-template-columns: minmax(0, 1fr);
+  .assistance-card a.action {
+    align-self: stretch;
   }
 
-  .success-card a.action {
-    align-self: stretch;
+  .success-card .actions {
+    flex-direction: column;
   }
 }
 

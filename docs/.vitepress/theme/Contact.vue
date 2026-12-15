@@ -140,7 +140,7 @@ const topicGroups: { title: string; topics: Topic[] }[] = [
     ]
   },
   {
-    title: "Using QuestPDF",
+    title: "Technical support",
     topics: [
       {
         icon: faLifeRing,
@@ -217,27 +217,33 @@ useDotWings(root);
         <h1>How can we help?</h1>
       </header>
 
-      <!-- one shared name: opening a topic closes the open one -->
-      <div class="panel topics">
-        <div v-for="group of topicGroups" :key="group.title" class="topic-group">
-          <h2 class="group-title">{{ group.title }}</h2>
+      <!-- one shared name: opening a topic closes the open one, in any group -->
+      <div class="topic-groups">
+        <section v-for="group of topicGroups" :key="group.title" class="topic-group">
+          <div class="dotted-label">
+            <div class="dotted-divider"></div>
+            <h2 class="dotted-label-title">{{ group.title }}</h2>
+            <div class="dotted-divider"></div>
+          </div>
 
-          <details v-for="topic of group.topics" :key="topic.label" class="topic" name="contact-topic">
-            <summary class="topic-row">
-              <Icon class="topic-icon" :icon="topic.icon" />
-              <span>{{ topic.label }}</span>
-              <Icon class="chevron" :icon="faChevronDown" />
-            </summary>
+          <div class="panel topics">
+            <details v-for="topic of group.topics" :key="topic.label" class="topic" name="contact-topic">
+              <summary class="topic-row">
+                <Icon class="topic-icon" :icon="topic.icon" />
+                <span>{{ topic.label }}</span>
+                <Icon class="chevron" :icon="faChevronDown" />
+              </summary>
 
-            <div class="answer">
-              <p v-for="paragraph of topic.paragraphs" :key="paragraph">{{ paragraph }}</p>
-              <div class="actions">
-                <a class="action primary" :href="topic.action.href" :target="external(topic.action.href)">{{ topic.action.label }}</a>
-                <a v-if="topic.secondAction" class="action" :href="topic.secondAction.href" :target="external(topic.secondAction.href)">{{ topic.secondAction.label }}</a>
+              <div class="answer">
+                <p v-for="paragraph of topic.paragraphs" :key="paragraph">{{ paragraph }}</p>
+                <div class="actions">
+                  <a class="action primary" :href="topic.action.href" :target="external(topic.action.href)">{{ topic.action.label }}</a>
+                  <a v-if="topic.secondAction" class="action" :href="topic.secondAction.href" :target="external(topic.secondAction.href)">{{ topic.secondAction.label }}</a>
+                </div>
               </div>
-            </div>
-          </details>
-        </div>
+            </details>
+          </div>
+        </section>
       </div>
 
       <section class="panel narrow ringed side-card write">
@@ -261,21 +267,6 @@ useDotWings(root);
 
       <div class="dotted-divider"></div>
 
-      <section class="panel narrow side-card paddle">
-        <div class="icon-tile">
-          <Icon :icon="faMoneyBills" />
-        </div>
-
-        <div>
-          <h2 class="card-title">Payments Are Handled by Paddle</h2>
-          <p class="card-description">We collaborate with Paddle, our authorised reseller and Merchant of Record, to process payments securely and ensure worldwide tax compliance. Paddle issues your invoice, while the license comes from QuestPDF.</p>
-          <div class="actions">
-            <a class="action" :href="paddleProcurement" target="_blank">Paddle Vendor Details and W-9</a>
-            <a class="action" :href="paddleSupport" target="_blank">Contact Paddle</a>
-          </div>
-        </div>
-      </section>
-
       <section class="panel narrow side-card company">
         <div class="icon-tile">
           <Icon class="love" :icon="faHeart" />
@@ -291,6 +282,21 @@ useDotWings(root);
         </div>
       </section>
 
+      <section class="panel narrow side-card paddle">
+        <div class="icon-tile">
+          <Icon :icon="faMoneyBills" />
+        </div>
+
+        <div>
+          <h2 class="card-title">Payments Are Handled by Paddle</h2>
+          <p class="card-description">We collaborate with Paddle, our authorised reseller and Merchant of Record, to process payments securely and ensure worldwide tax compliance. Paddle issues your invoice, while the license comes from QuestPDF.</p>
+          <div class="actions">
+            <a class="action" :href="paddleProcurement" target="_blank">Paddle Vendor Details and W-9</a>
+            <a class="action" :href="paddleSupport" target="_blank">Contact Paddle</a>
+          </div>
+        </div>
+      </section>
+
       <span class="visually-hidden" aria-live="polite">{{ copied ? "Copied" : "" }}</span>
     </article>
   </div>
@@ -299,6 +305,7 @@ useDotWings(root);
 <style scoped>
 .contact-page {
   --dots-clear: 816px; /* the 720px topics card and 48px of air on each side */
+  --group-gap: 64px; /* between the topic groups, and from the last one to the card below */
 }
 
 .content {
@@ -311,9 +318,9 @@ useDotWings(root);
   margin-bottom: var(--header-gap);
 }
 
-.topics,
+.topic-groups,
 .side-card,
-.dotted-divider {
+.content > .dotted-divider {
   width: 100%;
   max-width: 720px;
 }
@@ -349,36 +356,25 @@ useDotWings(root);
 }
 
 
-/* Topics: the License page's rows, each opening in place; an open topic keeps its fill */
+/* Topics: a card per group under its label, as the Pricing FAQ; the License page's rows, each opening in place; an
+   open topic keeps its fill */
 
-.topics {
-  padding: 8px;
+.topic-groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--group-gap);
 }
 
 .topic-group {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.topics {
   display: grid;
   gap: 2px;
-}
-
-/* the divider runs to the card's edges */
-.topic-group + .topic-group {
-  margin: 8px -8px 0;
-  border-top: 1px solid var(--vp-c-divider);
-  padding: 8px 8px 0;
-}
-
-/* in line with the rows' names (20px padding, the 24px icon and the 14px gap); capitals in the Pricing FAQ's category
-   blue set it apart from the rows */
-.group-title {
-  margin: 0;
-  padding: 22px 20px 10px 58px;
-  font-size: 1rem;
-  line-height: 1.5rem;
-  font-weight: 650;
-  letter-spacing: 0.02em;
-  word-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink-accent);
+  padding: 8px;
 }
 
 .topic {
@@ -488,6 +484,11 @@ useDotWings(root);
   margin-top: 0;
 }
 
+/* apart from the last group as the groups are from each other, so it does not read as part of it */
+.topic-groups + .side-card {
+  margin-top: var(--group-gap);
+}
+
 .icon-tile .love {
   color: #F44336;
 }
@@ -509,6 +510,10 @@ useDotWings(root);
 }
 
 @media screen and (max-width: 700px) {
+  .contact-page {
+    --group-gap: 48px;
+  }
+
   .write .actions {
     flex-direction: column;
     align-items: stretch;
@@ -516,10 +521,6 @@ useDotWings(root);
 
   .topic-row {
     padding-inline: 12px;
-  }
-
-  .group-title {
-    padding-inline: 50px 12px;
   }
 
   .answer {

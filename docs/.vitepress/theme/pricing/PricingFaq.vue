@@ -12,9 +12,9 @@ import { faqCategories as categories } from "./faq";
 
     <div class="faq-categories">
       <section v-for="category of categories" :key="category.title" class="faq-category">
-        <div class="faq-category-head">
+        <div class="dotted-label">
           <div class="dotted-divider"></div>
-          <h3 class="faq-category-title">{{ category.title }}</h3>
+          <h3 class="dotted-label-title">{{ category.title }}</h3>
           <div class="dotted-divider"></div>
         </div>
 
@@ -61,48 +61,6 @@ import { faqCategories as categories } from "./faq";
   display: flex;
   flex-direction: column;
   gap: 32px;
-}
-
-/* a label set into a dotted line, as the footer's column titles, in a soft tint of the accent */
-.faq-category-head {
-  --dotted-divider-dot: color-mix(in srgb, var(--accent) 45%, transparent);
-
-  display: flex;
-  align-items: center;
-  gap: 24px;
-}
-
-.faq-category-head > .dotted-divider {
-  flex: 1;
-  margin: 0;
-}
-
-/* the Contact page's group blue; in light a shade darker, as #1976D2 on this canvas is 4.35:1 (#0E70CB: 4.73) */
-.faq-category-title {
-  margin: 0;
-  font-size: 0.9375rem;
-  line-height: 1.375rem;
-  font-weight: 650;
-  letter-spacing: var(--tracking-label);
-  word-spacing: 0.1em;
-  text-transform: uppercase;
-  text-align: center;
-  color: light-dark(#0E70CB, oklch(0.78 0.10 245));
-}
-
-/* up to 700px the longest titles leave the lines a stray dot or two each */
-@media screen and (max-width: 700px) {
-  .faq-category-head {
-    justify-content: center;
-  }
-
-  .faq-category-head > .dotted-divider {
-    display: none;
-  }
-
-  .faq-category-title {
-    text-wrap: balance;
-  }
 }
 
 /* a ruled list without fills: the lines stay in every state */
