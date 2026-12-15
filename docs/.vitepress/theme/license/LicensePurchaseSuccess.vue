@@ -143,16 +143,16 @@ useDotWings(root);
 
 .purchase-title {
   margin: 0 0 8px;
-  font-size: 1.5rem;
-  line-height: 2.125rem;
+  font-size: 1.875rem;
+  line-height: 2.75rem;
   font-weight: 500;
   color: var(--vp-c-text-1);
 }
 
 @media screen and (max-width: 700px) {
   .purchase-title {
-    font-size: 1.25rem;
-    line-height: 1.875rem;
+    font-size: 1.5rem;
+    line-height: 2.25rem;
   }
 }
 
