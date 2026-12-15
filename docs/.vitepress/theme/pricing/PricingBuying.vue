@@ -1,11 +1,17 @@
 <script setup lang="ts">
 import { quoteMail } from "../contactMails";
 import { resellers } from "./resellers";
-import { box, useFigure } from "../homepage/figures/figure";
+import { useFigure } from "../homepage/figures/figure";
 
 /* The quote, drawn as the homepage's figures are: ink bars on a lit sheet, the line's price the one accent. On hover
    the sheet rises and straightens a little about its hidden bottom, while the price lights up: one move. */
 const { root: figure, live } = useFigure();
+
+/* The sheet is drawn in units that the card sizes (--unit), not scaled, so every part lands on whole pixels and its
+   edges, corners and shadows are the homepage figures' own. */
+const unit = (n: number) => `round(${n} * var(--unit), 1px)`;
+const box = (x: number, y: number, width: number, height: number) =>
+    ({ left: unit(x), top: unit(y), width: unit(width), height: unit(height) });
 </script>
 
 <template>
@@ -26,23 +32,23 @@ const { root: figure, live } = useFigure();
             <div class="pose">
               <div class="sf-lit-sheet sheet">
                 <span class="sf-bar strong" :style="box(24, 26, 72, 9)" />
-                <span class="sf-bar" :style="box(24, 42, 48, 5)" />
+                <span class="sf-bar" :style="box(24, 43, 48, 5)" />
                 <span class="sf-bar strong" :style="box(172, 27, 44, 7)" />
 
-                <span class="sf-bar strong" :style="box(24, 76, 34, 5)" />
-                <span class="sf-bar" :style="box(24, 89, 124, 5)" />
-                <span class="sf-bar" :style="box(24, 100, 96, 5)" />
+                <span class="sf-bar strong" :style="box(24, 84, 34, 5)" />
+                <span class="sf-bar" :style="box(24, 98, 124, 5)" />
+                <span class="sf-bar" :style="box(24, 110, 96, 5)" />
 
-                <div class="item">
+                <div class="item" :style="box(12, 140, 216, 46)">
                   <span class="sf-bar strong" :style="box(12, 13, 92, 7)" />
-                  <span class="sf-bar" :style="box(12, 27, 120, 5)" />
-                  <span class="sf-accent waits price" />
+                  <span class="sf-bar" :style="box(12, 28, 120, 5)" />
+                  <span class="sf-accent waits price" :style="box(160, 13, 44, 20)" />
                 </div>
 
-                <template v-for="(widths, index) of [[104, 72], [112, 64], [96, 80]]" :key="index">
-                  <span class="sf-bar strong" :style="box(24, 185 + index * 50, 34, 5)" />
-                  <span class="sf-bar" :style="box(24, 198 + index * 50, widths[0], 5)" />
-                  <span class="sf-bar" :style="box(24, 209 + index * 50, widths[1], 5)" />
+                <template v-for="(widths, index) of [[104, 72], [112, 64]]" :key="index">
+                  <span class="sf-bar strong" :style="box(24, 218 + index * 62, 34, 5)" />
+                  <span class="sf-bar" :style="box(24, 232 + index * 62, widths[0], 5)" />
+                  <span class="sf-bar" :style="box(24, 244 + index * 62, widths[1], 5)" />
                 </template>
               </div>
             </div>
@@ -124,14 +130,14 @@ const { root: figure, live } = useFigure();
 /* the sheet reaches into the card's padding, keeping 32px from the card's edge; on narrow cards, whose padding is
    thinner, it stays in the column. Its place and lean are on the pose, so the hover can turn it about another point. */
 .pose {
-  --scale: 0.75;
+  --unit: 0.75px; /* the sheet is 240 by 380 units */
 
   position: absolute;
   top: 88px;
   right: min(0px, 32px - var(--panel-padding-x));
-  width: 240px;
-  height: 380px;
-  transform: rotate(4deg) scale(var(--scale));
+  width: round(240 * var(--unit), 1px);
+  height: round(380 * var(--unit), 1px);
+  transform: rotate(4deg);
   transform-origin: top right;
 }
 
@@ -142,27 +148,19 @@ const { root: figure, live } = useFigure();
 }
 
 .sf-live .sheet {
-  translate: 0 -8px;
+  translate: 0 -6px;
   rotate: -1deg;
 }
 
 /* the line the quote is for */
 .item {
   position: absolute;
-  left: 12px;
-  right: 12px;
-  top: 125px;
-  height: 44px;
   border-radius: 8px;
   background-color: var(--ink-wash);
 }
 
 .price {
   position: absolute;
-  right: 12px;
-  top: 12px;
-  width: 44px;
-  height: 20px;
   border-radius: 5px;
 }
 
@@ -174,10 +172,11 @@ const { root: figure, live } = useFigure();
   }
 
   .pose {
-    top: 40px;
+    --unit: 0.825px;
+
+    top: 44px;
     right: auto;
     left: 0;
-    zoom: 1.1;
     transform-origin: top left;
   }
 }
@@ -196,7 +195,7 @@ const { root: figure, live } = useFigure();
 
   .pose {
     top: 0;
-    transform: rotate(3deg) scale(var(--scale));
+    transform: rotate(3deg);
   }
 }
 

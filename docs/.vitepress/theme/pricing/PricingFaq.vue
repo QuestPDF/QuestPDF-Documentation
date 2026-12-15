@@ -46,8 +46,6 @@ import { faqCategories as categories } from "./faq";
 }
 
 .faq-categories {
-  --accent: var(--ink-accent);
-
   display: flex;
   flex-direction: column;
   gap: 64px;
@@ -63,7 +61,7 @@ import { faqCategories as categories } from "./faq";
   gap: 32px;
 }
 
-/* a ruled list without fills: the lines stay in every state */
+/* a ruled list: the lines stay in every state */
 .faq-list {
   --pad-x: 36px;
 
@@ -85,7 +83,7 @@ import { faqCategories as categories } from "./faq";
   font-size: var(--text-lead);
   line-height: var(--leading-lead);
   font-weight: 400;
-  color: var(--vp-c-text-1);
+  color: var(--vp-c-text-2);
 }
 
 /* dark text on white reads lighter than light on dark */
@@ -115,19 +113,35 @@ html:not(.dark) .faq-question {
 .faq-item[open] .faq-question {
   padding-bottom: 22px;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--vp-c-text-1);
 }
 
 .faq-item[open] .faq-chevron {
-  color: var(--accent);
+  color: var(--vp-c-text-1);
   transform: rotate(180deg);
 }
 
 @media (hover: hover) {
+  /* fainter than the shared --surface-hover: these rows are wide and sit edge to edge */
+  .faq-question:hover {
+    background-color: light-dark(color-mix(in srgb, var(--vp-c-text-1) 2.5%, transparent), rgba(255, 255, 255, 0.025));
+  }
+
   .faq-question:hover,
   .faq-question:hover .faq-chevron {
-    color: var(--accent);
+    color: var(--vp-c-text-1);
   }
+}
+
+/* the hover band follows the card's rounded corners on the first and last rows */
+.faq-item:first-child .faq-question {
+  border-top-left-radius: var(--radius-panel);
+  border-top-right-radius: var(--radius-panel);
+}
+
+.faq-item:last-child:not([open]) .faq-question {
+  border-bottom-left-radius: var(--radius-panel);
+  border-bottom-right-radius: var(--radius-panel);
 }
 
 /* the answers in faq.ts separate their paragraphs with a blank line, which is kept */
