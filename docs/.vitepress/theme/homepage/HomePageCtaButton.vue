@@ -22,8 +22,6 @@ defineProps<{
    firmer shadow and its icon makes one move; no light. */
 
 .cta-button {
-  --lift-shadow: 0 10px 20px -8px rgba(16, 24, 40, 0.28);
-
   position: relative;
   isolation: isolate; /* keeps the shadow layer (z-index: -1) behind the label */
   display: flex;
@@ -34,28 +32,51 @@ defineProps<{
   padding: 16px 32px 16px 26px; /* less on the icon's side, as the glyph carries its own air */
   font-size: 1.125rem;
   line-height: 1.75rem;
+  transition: transform 0.25s ease, box-shadow 0.35s ease, background-color 0.25s ease; /* slower than .action's 0.15s; the
+     shadow as slow as the lift layer's fade, so the halo and the shadow outside it go together */
 }
 
 html.dark .cta-button {
   --lift-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.7);
 }
 
+/* The primary shows a halo on hover. The halo is the first shadow, clear at rest, and the hover keeps every shadow
+   with a clear colour, so leaving the button plays the same path back. The lift shadow is set at rest, not on hover,
+   so it does not swap while it fades. */
 .cta-button.primary {
-  --lift-shadow: 0 12px 24px -10px color-mix(in srgb, var(--action) 80%, transparent);
+  --halo: 5px;
 }
 
+/* dark: the halo is the button's own blue (#1E88E5, --action-hover; white reads grey on the dark page); the rest
+   shadows are .action's filled edge */
 html.dark .cta-button.primary {
   --lift-shadow: 0 8px 28px -8px color-mix(in srgb, var(--action) 90%, transparent);
+
+  box-shadow:
+      0 0 0 var(--halo) rgba(30, 136, 229, 0),
+      inset 0 1px 0 rgba(255, 255, 255, 0.16),
+      0 6px 16px -8px rgba(0, 0, 0, 0.6);
 }
 
-/* light theme: the shared grey fill hardly shows on the page canvas, so here the secondary button is white, with a firmer
-   line and a small shadow */
-html:not(.dark) .cta-button:not(.primary) {
-  background-color: var(--surface);
+/* light: on the homepage's blue band (CustomPages.css) the primary is white, its label the band's blue, and the
+   secondary a translucent white; the shadows are in the band's deep navy */
+html:not(.dark) .cta-button.primary {
+  --lift-shadow: 0 10px 24px -8px rgba(5, 25, 80, 0.55), 0 18px 32px -12px rgba(5, 25, 80, 0.7);
+
+  background-color: #FFF;
+  color: var(--band-mid);
   box-shadow:
-      inset 0 0 0 1px color-mix(in srgb, var(--vp-c-text-1) 18%, transparent),
-      0 1px 2px rgba(16, 24, 40, 0.06),
-      0 6px 14px -8px rgba(16, 24, 40, 0.18);
+      0 0 0 var(--halo) rgba(255, 255, 255, 0),
+      0 1px 2px rgba(5, 25, 80, 0.2),
+      0 8px 20px -8px rgba(5, 25, 80, 0.45);
+}
+
+html:not(.dark) .cta-button:not(.primary) {
+  --lift-shadow: 0 12px 24px -10px rgba(5, 25, 80, 0.4);
+
+  background-color: rgba(255, 255, 255, 0.14);
+  color: #FFF;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.32);
 }
 
 /* the firmer shadow is its own layer, so it fades in instead of the button's shadow being redrawn */
@@ -68,7 +89,14 @@ html:not(.dark) .cta-button:not(.primary) {
   pointer-events: none;
   box-shadow: var(--lift-shadow);
   opacity: 0;
-  transition: opacity 0.25s ease;
+  transition: opacity 0.35s ease;
+}
+
+/* primary: the shadow layer is the size of the hover halo, so the translucent halo sits on the page and the shadow falls
+   below it (a box-shadow never paints inside its own box) */
+.cta-button.primary::before {
+  inset: calc(-1 * var(--halo));
+  border-radius: calc(var(--radius-button) + var(--halo));
 }
 
 
@@ -92,12 +120,26 @@ html:not(.dark) .cta-button:not(.primary) {
     opacity: 1;
   }
 
-  /* light theme: the white fill takes a touch of grey and a darker line */
-  html:not(.dark) .cta-button:not(.primary):hover {
-    background-color: color-mix(in srgb, var(--surface), var(--vp-c-text-1) 4%);
+  /* light: the primary stays white, a soft white halo opens round it and the lift shadow sinks deeper; the secondary
+     turns a little more opaque */
+  html:not(.dark) .cta-button.primary:is(:hover, :focus-visible) {
+    background-color: #FFF;
     box-shadow:
-        inset 0 0 0 1px color-mix(in srgb, var(--vp-c-text-1) 26%, transparent),
-        0 1px 2px rgba(16, 24, 40, 0.06);
+        0 0 0 var(--halo) rgba(255, 255, 255, 0.28),
+        0 1px 2px rgba(5, 25, 80, 0),
+        0 8px 20px -8px rgba(5, 25, 80, 0);
+  }
+
+  html.dark .cta-button.primary:is(:hover, :focus-visible) {
+    box-shadow:
+        0 0 0 var(--halo) rgba(30, 136, 229, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16),
+        0 6px 16px -8px rgba(0, 0, 0, 0);
+  }
+
+  html:not(.dark) .cta-button:not(.primary):hover {
+    background-color: rgba(255, 255, 255, 0.22);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
   }
 
   .cta-button:active {

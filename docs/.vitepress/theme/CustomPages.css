@@ -4,7 +4,7 @@
 :root {
   --custom-page-width: 1216px;
   --custom-page-gutter: 32px;
-  --custom-page-bg: light-dark(#F4F9FF, #0C1118);
+  --custom-page-bg: light-dark(#F0F7FF, #0C1118);
 }
 
 @media screen and (max-width: 767px) {
@@ -65,16 +65,20 @@
   }
 }
 
-/* on the layout root, so the navbar and the footer follow the page: its width, and the blue-leaning line under the
-   navbar and above the footer. Both stay white in light; in dark they take the page's blue tint, the navbar the canvas
-   just below it, where the glows tint it a little more, the footer the plain canvas. */
+/* on the layout root, so the navbar and the footer follow the page: its width, and the blue-leaning hairline under the
+   navbar, around its dropdowns and above the footer (VitepressAdjustments.css), at half strength inside them. Both stay
+   white in light; in dark they take the page's blue tint, the navbar the canvas just below it, where the glows tint it
+   a little more, the footer the plain canvas. The line is in the glows' hue (OKLCH 253), with as much colour as its
+   lightness allows on light; on dark it is a see-through pale blue (OKLCH 79% 0.1 258 at 12%, the dropdowns' own
+   tint), so it takes the colour of whatever it crosses. */
 .Layout:has(.custom-page) {
   --custom-page-width: 90rem;
-  --custom-page-divider: light-dark(color-mix(in srgb, #2196F3 14%, #E2E2E3), color-mix(in srgb, #2196F3 10%, #2E2E32));
+  --custom-page-divider: light-dark(#B2D4FD, rgba(146, 189, 251, 0.12));
   --custom-page-footer-bg: light-dark(#FFFFFF, #0C1118);
   --vp-nav-bg-color: light-dark(#FFFFFF, #0D1521);
   --vp-nav-screen-bg-color: var(--vp-nav-bg-color);
   --vp-nav-divider-color: var(--custom-page-divider);
+  --divider-soft: color-mix(in srgb, var(--custom-page-divider) 50%, transparent);
 }
 
 /* text in the canvas's blue (OKLCH hue 245) at VitePress's lightness: its own greys lean violet on the blue canvas */
@@ -149,11 +153,11 @@
   font-size: 1.25rem;
   line-height: 2rem;
   margin-bottom: 1.25rem;
+  color: var(--vp-c-text-1);
 }
 
 @media screen and (max-width: 700px) {
   .custom-page p.sub-header {
-    color: var(--vp-c-text-1);
     font-size: 1rem;
     line-height: 1.5rem;
   }
@@ -168,9 +172,8 @@
   text-align: center;
 }
 
-/* Features Overview and the Companion page open with a sentence under the title: larger, and between the two text
-   colours, so it reads softer than the title without fading. Its size and the header's width hold the Features
-   Overview's sentence in two lines, even where a browser sets the text a little wider. */
+/* Features Overview and the Companion page open with a sentence under the title: larger, in text-1 under the
+   darker title. Its size and the header's width hold the Features Overview's sentence in two lines, even where a browser sets the text a little wider. */
 .custom-page :where(.section-header.with-lead) {
   max-width: 45rem;
 }
@@ -183,13 +186,16 @@
   font-size: clamp(1.125rem, 1rem + 0.5vw, 1.3125rem);
   line-height: 1.55;
   font-weight: 450;
-  color: color-mix(in srgb, var(--vp-c-text-1) 60%, var(--vp-c-text-2));
   text-wrap: balance;
 }
 
-/* light text on dark already reads heavier */
+/* light text on dark already reads heavier: a lighter weight, and a colour between the two text colours */
 html.dark .custom-page :where(.with-lead) p.sub-header {
   font-weight: 400;
+}
+
+html.dark .custom-page p.sub-header {
+  color: color-mix(in srgb, var(--vp-c-text-1) 60%, var(--vp-c-text-2));
 }
 
 /* Text in a panel */
@@ -284,11 +290,15 @@ html.dark {
   }
 }
 
-/* the footer's rule is one of the page's hairlines. A rule of its own: the documentation styles set the divider on
-   .VPContent, so the layout root cannot pass it down, and the build dropped this selector from a list shared with
-   .custom-page. */
+/* the rule above the footer's fine print is a soft hairline, as inside the navbar's dropdowns. A rule of its own: the
+   build dropped this selector from a list shared with .custom-page. */
 .Layout:has(.custom-page) > footer {
-  --vp-c-divider: light-dark(#D9DEE3, #2A2F37);
+  --vp-c-divider: var(--divider-soft);
+}
+
+/* light: 2px, as the navbar's line (VitepressAdjustments.css); dark keeps 1px */
+html:not(.dark) .Layout:has(.custom-page) > footer {
+  border-top-width: 2px;
 }
 
 /* the rim is a ::before whose gradient is masked to a one-pixel border, so the surface stays see-through */
@@ -444,6 +454,28 @@ html.dark .custom-page :where(.panel.ringed) {
   mask-image: radial-gradient(ellipse var(--dots-mask-size) at 100% var(--dots-mask-y), #000 40%, transparent 100%);
 }
 
+/* light: white dots fade with the glow under them as well, and are solid white (dotWings.ts). A second mask on the
+   glows' ellipse (centred on the page's top corner) sets their alpha so each dot stays as distinct from the canvas as a
+   dark-mode dot at the same spot. The homepage has its own masks. */
+html:not(.dark) .texture-dots:not(.home-page) > .dot-wing {
+  --dots-glow-y: calc(var(--dots-bleed) - var(--vp-nav-height));
+  --dots-light-alpha: rgba(0, 0, 0, 0.297), rgba(0, 0, 0, 0.31) 10%, rgba(0, 0, 0, 0.348) 20%, rgba(0, 0, 0, 0.42) 30%,
+      rgba(0, 0, 0, 0.546) 40%, rgba(0, 0, 0, 0.766) 50%, #000 60%;
+  mask-composite: intersect;
+}
+
+html:not(.dark) .texture-dots:not(.home-page) > .dot-wing.left {
+  mask-image:
+      radial-gradient(ellipse var(--dots-mask-size) at 0% var(--dots-mask-y), #000 40%, transparent 100%),
+      radial-gradient(ellipse var(--canvas-glow-size) at 0% var(--dots-glow-y), var(--dots-light-alpha));
+}
+
+html:not(.dark) .texture-dots:not(.home-page) > .dot-wing.right {
+  mask-image:
+      radial-gradient(ellipse var(--dots-mask-size) at 100% var(--dots-mask-y), #000 40%, transparent 100%),
+      radial-gradient(ellipse var(--canvas-glow-size) at 100% var(--dots-glow-y), var(--dots-light-alpha));
+}
+
 @media screen and (max-width: 960px) {
   .texture-dots > .dot-wing {
     display: none;
@@ -517,42 +549,12 @@ html.dark .custom-page .dotted-divider {
 body:has(.custom-page) {
   /* a glow in each top corner. Its width follows the window, so the middle, behind the title, stays clear at any size; its
      height is in px, as a percentage follows the page's. */
-  --canvas-glow: color-mix(in srgb, #44A2FF 50%, transparent);
+  --canvas-glow: color-mix(in srgb, #2E95FF 60%, transparent);
   --canvas-glow-height: 800px;
-  --canvas-glow-size: 60vw var(--canvas-glow-height);
+  --canvas-glow-size: 70vw var(--canvas-glow-height);
   --canvas-grain: none;
 
-  /* a bell curve: a straight fade shows an edge where it ends */
-  --canvas-fade:
-      var(--canvas-glow),
-      color-mix(in srgb, var(--canvas-glow) 96.4%, transparent) 10%,
-      color-mix(in srgb, var(--canvas-glow) 86%, transparent) 20%,
-      color-mix(in srgb, var(--canvas-glow) 70.7%, transparent) 30%,
-      color-mix(in srgb, var(--canvas-glow) 53%, transparent) 40%,
-      color-mix(in srgb, var(--canvas-glow) 35.4%, transparent) 50%,
-      color-mix(in srgb, var(--canvas-glow) 20.3%, transparent) 60%,
-      color-mix(in srgb, var(--canvas-glow) 9.4%, transparent) 70%,
-      color-mix(in srgb, var(--canvas-glow) 3%, transparent) 80%,
-      color-mix(in srgb, var(--canvas-glow) 0.4%, transparent) 90%,
-      transparent;
-
-  background-color: var(--custom-page-bg);
-  background-image:
-      var(--canvas-grain),
-      radial-gradient(ellipse var(--canvas-glow-size) at 0% 0px, var(--canvas-fade)),
-      radial-gradient(ellipse var(--canvas-glow-size) at 100% 0px, var(--canvas-fade));
-  background-repeat: repeat, no-repeat, no-repeat;
-}
-
-/* the homepage's hero is taller than the other pages' titles */
-body:has(.home-page) {
-  --canvas-glow-height: 1000px;
-}
-
-html.dark body:has(.custom-page) {
-  --canvas-glow: color-mix(in srgb, #1380F7 15%, transparent);
-  --canvas-glow-size: 70vw var(--canvas-glow-height);
-  /* fades more evenly than on light */
+  /* a bell curve, wide at the top: a straight fade shows an edge where it ends */
   --canvas-fade:
       var(--canvas-glow),
       color-mix(in srgb, var(--canvas-glow) 97%, transparent) 10%,
@@ -565,6 +567,92 @@ html.dark body:has(.custom-page) {
       color-mix(in srgb, var(--canvas-glow) 5.3%, transparent) 80%,
       color-mix(in srgb, var(--canvas-glow) 1%, transparent) 90%,
       transparent;
+
+  --canvas-width: 100%;
+
+  background-color: var(--custom-page-bg);
+  background-image: var(--canvas-layers);
+  background-size: var(--canvas-sizes);
+  background-repeat: var(--canvas-repeat);
+}
+
+/* the canvas's layers, also on .canvas-cover: a box that hides what scrolls under it repaints the canvas behind it,
+   placed by --canvas-width (the page's width) and its own background-position. Under the glows, a wash across the
+   whole top (dark only, --canvas-wash). */
+body:has(.custom-page), .canvas-cover {
+  --canvas-layers:
+      var(--canvas-grain),
+      radial-gradient(ellipse var(--canvas-glow-size) at 0% 0px, var(--canvas-fade)),
+      radial-gradient(ellipse var(--canvas-glow-size) at 100% 0px, var(--canvas-fade)),
+      var(--canvas-wash, none);
+  --canvas-sizes: auto, var(--canvas-width) var(--canvas-glow-height), var(--canvas-width) var(--canvas-glow-height), var(--canvas-width) var(--canvas-glow-height);
+  --canvas-repeat: repeat, no-repeat, no-repeat, no-repeat;
+}
+
+/* the homepage's hero is taller than the other pages' titles */
+body:has(.home-page) {
+  --canvas-glow-height: 1000px;
+}
+
+/* light homepage: a blue band instead of the corner glows, from the top edge (under the white navbar) to the bottom of
+   the window, then a soft shadow in its deep blue. The hero, the statistics and the dots on it turn white
+   (HomePageHero.vue, HomePageStatistics.vue, HomePageCtaButton.vue, HomePage.vue). */
+html:not(.dark) body:has(.home-page) {
+  --band-from: #1945AE;
+  --band-mid: #2058BF;
+  --band-to: #3278D2;
+  --band-ink-2: rgba(255, 255, 255, 0.88); /* the lead's and the statistics' labels */
+  --band-text-shadow: 0 1px 2px rgba(5, 25, 80, 0.22), 0 2px 10px rgba(5, 25, 80, 0.16); /* white text sits on the band */
+  --band-height: max(100svh, var(--band-min-height));
+  --band-min-height: calc(var(--vp-nav-height) + 560px); /* 40px past the statistics, so they stay on blue in a short window */
+
+  /* depth in the band: a deep navy corner and a violet pool on the left, a cyan bloom on the right, a soft light behind
+     the title, the bottom right deepened again under the statistics, and a sheen from the top right */
+  background-image:
+      var(--canvas-grain),
+      linear-gradient(rgba(10, 40, 130, 0.24), rgba(10, 40, 130, 0.09) 35%, rgba(10, 40, 130, 0) 100%),
+      radial-gradient(ellipse 45% 70% at 0% 0%, rgba(8, 30, 140, 0.55), transparent 70%),
+      radial-gradient(ellipse 40% 65% at 92% 4%, rgba(64, 210, 255, 0.5), transparent 70%),
+      radial-gradient(ellipse 45% 60% at 8% 100%, rgba(96, 64, 235, 0.45), transparent 70%),
+      radial-gradient(ellipse 34% 30% at 50% 26%, rgba(140, 200, 255, 0.2), transparent 70%),
+      radial-gradient(ellipse 40% 50% at 100% 100%, rgba(20, 60, 190, 0.38), transparent 70%),
+      radial-gradient(ellipse 60% 70% at 85% 0%, rgba(120, 190, 255, 0.3), transparent),
+      linear-gradient(160deg, var(--band-from), var(--band-mid) 45%, var(--band-to));
+  background-size: auto, 100% 48px, 100% var(--band-height), 100% var(--band-height), 100% var(--band-height), 100% var(--band-height), 100% var(--band-height), 100% var(--band-height), 100% var(--band-height);
+  background-position: 0 0, 0 var(--band-height), 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0;
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+}
+
+/* the statistics move down as they, then the hero, stack; at 320px the title takes three lines */
+@media screen and (max-width: 860px) {
+  html:not(.dark) body:has(.home-page) {
+    --band-min-height: calc(var(--vp-nav-height) + 616px);
+  }
+}
+
+@media screen and (max-width: 719px) {
+  html:not(.dark) body:has(.home-page) {
+    --band-min-height: calc(var(--vp-nav-height) + 820px);
+  }
+}
+
+/* the band starts right under the navbar, with no line. Only at the top of the page (VitePress's .top): once it
+   scrolls, the white bar needs its line over the canvas and cards. */
+html:not(.dark) .Layout:has(.home-page) .VPNavBar.top .divider-line {
+  background-color: transparent;
+}
+
+html.dark body:has(.custom-page) {
+  /* a deeper blue than on light, a little short of full saturation, and it stays blue (not teal) as it fades. Its peak
+     (#0E2F6A, OKLCH 32% 0.110 261) keeps text-2 at 4.5:1 even right on it. */
+  --canvas-glow: color-mix(in srgb, #1159DB 42%, transparent);
+  /* the same blue from the top down, so the middle of the hero, between the corners, is blue too */
+  --canvas-wash: linear-gradient(
+      color-mix(in srgb, #1159DB 16%, transparent),
+      color-mix(in srgb, #1159DB 12%, transparent) 25%,
+      color-mix(in srgb, #1159DB 6%, transparent) 50%,
+      color-mix(in srgb, #1159DB 2%, transparent) 75%,
+      transparent);
   /* grain only on the dark canvas */
   --canvas-grain: url("/homepage/grain-dark.png");
 }
@@ -572,17 +660,19 @@ html.dark body:has(.custom-page) {
 /* a phone is too narrow for two corners: one glow across the top, fading down, at about the corners' average strength */
 @media screen and (max-width: 767px) {
   body:has(.custom-page) {
-    --canvas-glow: color-mix(in srgb, #44A2FF 25%, transparent);
+    --canvas-glow: color-mix(in srgb, #2E95FF 30%, transparent);
+  }
 
-    background-image:
+  body:has(.custom-page), .canvas-cover {
+    --canvas-layers:
         var(--canvas-grain),
         linear-gradient(var(--canvas-fade));
-    background-size: auto, 100% var(--canvas-glow-height);
-    background-repeat: repeat, no-repeat;
+    --canvas-sizes: auto, var(--canvas-width) var(--canvas-glow-height);
+    --canvas-repeat: repeat, no-repeat;
   }
 
   html.dark body:has(.custom-page) {
-    --canvas-glow: color-mix(in srgb, #1380F7 10%, transparent);
+    --canvas-glow: color-mix(in srgb, #1159DB 28%, transparent);
   }
 }
 

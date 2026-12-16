@@ -113,14 +113,62 @@ html:not(.dark) .dark-only {
 
 html.dark {
     --vp-nav-bg-color: #0F161F;
+    --vp-nav-screen-bg-color: var(--vp-nav-bg-color); /* the phone menu, VitePress's own is a neutral black */
     --vp-c-bg-elv: #161E29;
 }
 
-/* in dark the dividers inside a dropdown take the colour of the bar's bottom line, like the panel's border, at half
-   strength; light keeps the usual divider */
-html.dark .VPNavBar .VPMenu,
-html.dark .menu-panel {
-    --vp-c-divider: color-mix(in srgb, var(--vp-nav-divider-color) 50%, transparent);
+/* Hairlines: the navbar's bottom line, the dropdowns' borders and the phone menu's lines are the page's own hairline,
+   so they match the surfaces around them: the documentation's line here, a custom page's blue one on custom pages
+   (CustomPages.css). The navbar sits outside the page's scope, so the layout root passes them down. The lines inside a
+   dropdown (and the footer's fine print) are --divider-soft. The separator before the theme switch and the search
+   box keep VitePress's divider. */
+.Layout {
+    --vp-nav-divider-color: var(--doc-line);
+    --divider-soft: var(--doc-line);
+}
+
+/* .divider holds the bottom line, and on documentation pages its segment over the sidebar column */
+.VPNavBar .divider,
+.VPNavScreen {
+    --vp-c-divider: var(--vp-nav-divider-color);
+}
+
+.VPNavBar .VPMenu,
+.menu-panel {
+    --vp-c-divider: var(--divider-soft);
+}
+
+/* in light the menus' lines are a neutral grey, not the page's blue line: the cards' divider for the phone menu's rows
+   and a dropdown's border, a softer step of it for the lines inside a dropdown */
+html:not(.dark) .Layout {
+    --nav-menu-line: #D9DEE3;
+}
+
+html:not(.dark) .VPNavScreen {
+    --vp-c-divider: var(--nav-menu-line);
+}
+
+html:not(.dark) .VPNavBar .VPMenu,
+html:not(.dark) .menu-panel {
+    --vp-c-divider: color-mix(in srgb, var(--nav-menu-line) 70%, transparent);
+}
+
+/* the phone menu's Appearance switch is one more row of the link list, not VitePress's neutral grey box under it */
+.VPNavScreen .menu + .VPNavScreenAppearance.appearance {
+    margin-top: 0;
+}
+
+.VPNavScreen .VPNavScreenAppearance.appearance {
+    border-radius: 0;
+    border-bottom: 1px solid var(--vp-c-divider);
+    padding: 0.75rem 0 0.6875rem;
+    background-color: transparent;
+}
+
+.VPNavScreen .VPNavScreenAppearance.appearance .text {
+    font-size: 0.875rem;
+    line-height: 1.7142857;
+    color: var(--vp-c-text-1);
 }
 
 /* VitePress makes the home navbar transparent at the top of the page (and always below 60rem): restore the regular
@@ -134,9 +182,10 @@ html.dark .menu-panel {
     background-color: var(--vp-nav-divider-color);
 }
 
-/* VitePress greys the line while the phone menu is open; custom pages keep their blue-leaning one */
-.Layout:has(.custom-page) .VPNavBar.screen-open .divider-line {
-    background-color: var(--vp-nav-divider-color);
+/* on custom pages the light line is 2px, as is the footer's (CustomPages.css); the dark one stays 1px */
+html:not(.dark) .Layout:has(.custom-page) .VPNavBar .divider,
+html:not(.dark) .Layout:has(.custom-page) .VPNavBar .divider-line {
+    height: 2px;
 }
 
 .VPNavBar .VPNavMenuLink.VPNavBarMenuLink {
@@ -195,14 +244,13 @@ html.dark .VPNavBar .VPNavBarMenu .VPNavMenuLink.VPNavBarMenuLink.active {
     border-radius: 24px;
     background: var(--surface-sheen), linear-gradient(var(--surface), var(--surface)), var(--vp-nav-bg-color);
     box-shadow:
-        inset 0 0 0 1px color-mix(in srgb, var(--vp-c-text-1) 13%, transparent),
         0 2px 6px -1px rgba(16, 24, 40, 0.08),
         0 12px 24px -8px rgba(16, 24, 40, 0.14),
         0 40px 80px -20px rgba(50, 50, 93, 0.3);
 }
 
-/* shadows get lost on the near-black page: in dark a menu is a step lighter than the bar, in its blue, with a border
-   in the colour of the bar's bottom line and a dark outline around it */
+/* shadows get lost on the near-black page: in dark a menu is a step lighter than the bar, in its blue, with a dark
+   outline around its border */
 html.dark .VPNavBar .VPFlyout .VPMenu,
 html.dark .menu-panel {
     background:
@@ -223,14 +271,10 @@ html.dark .menu-panel {
     border-radius: inherit;
     padding: 1px;
     pointer-events: none;
-    background: var(--surface-rim);
+    /* the border: in light the menus' grey line, in dark the colour of the bar's bottom line */
+    background: var(--nav-menu-line, var(--vp-nav-divider-color));
     mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     mask-composite: exclude;
-}
-
-html.dark .VPNavBar .VPFlyout .VPMenu::before,
-html.dark .menu-panel::before {
-    background: var(--vp-nav-divider-color);
 }
 
 /* while a navbar menu is open, the page under the bar dims a little, fading with the menu */
@@ -240,7 +284,7 @@ body::after {
     inset: 0;
     z-index: calc(var(--vp-z-index-nav) - 1);
     pointer-events: none;
-    background-color: light-dark(rgba(15, 23, 42, 0.06), rgba(0, 0, 0, 0.25));
+    background-color: light-dark(rgba(15, 23, 42, 0.15), rgba(0, 0, 0, 0.25));
     opacity: 0;
     transition: opacity 0.25s;
 }
@@ -387,13 +431,19 @@ html.dark .VPNavBar .VPNavBarMenu .VPNavBarMenuGroup.active > .button .text {
         transition: border-color 0.2s;
     }
 
+    /* on the dark bar, a faint white outline; :where() leaves the hover colour below the stronger rule */
+    :where(html.dark) .VPNavBar .VPNavBarSearchButton {
+        border-color: rgba(255, 255, 255, 0.12);
+    }
+
     .VPNavBar .VPNavBarSearchButton:hover {
         border-color: var(--vp-c-brand-1);
     }
 
+    /* the shortcut sits on the bar's own colour, like the button around it */
     .VPNavBar .VPNavBarSearchButton .keys {
         border-radius: 6px;
-        background-color: var(--vp-c-bg);
+        background-color: var(--vp-nav-bg-color);
     }
 }
 

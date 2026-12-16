@@ -160,6 +160,13 @@ onBeforeUnmount(() => {
       0 16px 40px -16px light-dark(rgba(16, 24, 40, 0.22), rgba(0, 0, 0, 0.6)));
 }
 
+/* on a phone the app window is shown at about a quarter of its size, so its corners shrink with it */
+@media screen and (max-width: 767px) {
+  .frame {
+    border-radius: 8px;
+  }
+}
+
 .frame img,
 .frame video {
   position: absolute;

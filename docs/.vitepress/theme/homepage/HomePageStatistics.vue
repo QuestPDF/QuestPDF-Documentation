@@ -20,12 +20,10 @@ import { data as statistics } from "virtual:statistics";
 
 /* four numbers in a row, a hairline between neighbours */
 .statistics {
-  /* stronger than the shared divider colour, which fades into the canvas. A quarter of the page's blue, so the rules
-     lean like the canvas without turning blue */
+  /* dark: stronger than the shared divider colour, which fades into the canvas. A quarter of the page's blue, so the
+     rules lean like the canvas without turning blue. Light sets its own below. */
   --rule-ink: color-mix(in srgb, #2196F3 25%, var(--vp-c-text-1));
-  --rule: 1px solid light-dark(
-      color-mix(in srgb, var(--rule-ink) 27%, transparent),
-      color-mix(in srgb, var(--rule-ink) 22%, transparent));
+  --rule: 1px solid color-mix(in srgb, var(--rule-ink) 22%, transparent);
 
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -80,10 +78,22 @@ import { data as statistics } from "virtual:statistics";
   color: var(--vp-c-text-2);
 }
 
-/* grey text collides with the light canvas, and regular text looks thinner on white, so half a weight step up */
+/* light: white on the homepage's blue band (CustomPages.css), the rules too; regular text looks thinner on colour, so
+   the labels are half a weight step up */
+html:not(.dark) .statistics {
+  --rule: 1px solid rgba(255, 255, 255, 0.28);
+}
+
+html:not(.dark) .value {
+  font-weight: 650;
+  color: #FFF;
+  text-shadow: var(--band-text-shadow);
+}
+
 html:not(.dark) .label {
-  font-weight: 450;
-  color: color-mix(in srgb, var(--vp-c-text-1) 82%, transparent);
+  font-weight: 500;
+  color: var(--band-ink-2);
+  text-shadow: var(--band-text-shadow);
 }
 
 /* the same growth as the reseller logos on the pricing page; colours stay as they are */

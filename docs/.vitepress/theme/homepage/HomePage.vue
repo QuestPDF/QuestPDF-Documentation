@@ -56,34 +56,43 @@ useDotWings(root);
   --vp-c-text-2: light-dark(#4E5861, #A9B6C1);
   --mark: light-dark(#2B86DE, #3D96EC); /* the figures' accent (figures/figure.css), unless a card has its own */
   --hero-title-size: clamp(2.5rem, 1.75rem + 3.2vw, 4.5rem);
-  --dots-clear: calc(12.5 * var(--hero-title-size) + 96px); /* the one-line hero title is 12.5em wide */
+  --dots-clear: calc(12.6 * var(--hero-title-size) + 32px); /* the one-line hero title is up to 12.6em wide */
   --dots-height: 576px; /* the top of the quick start window */
 }
 
-/* the wings fade out as the corner glows do (CustomPages.css): the glows' ellipse, centred on the page's top corner,
-   which is above the wing's top by the bleed less the navbar, and their curve as mask alpha. The last 64px fade out
-   too, so the dots never end in a straight row above the quick start window. */
-.home-page > :deep(.dot-wing) {
+/* dark: the wings fade out as the corner glows do (CustomPages.css): the glows' ellipse, centred on the page's top
+   corner, which is above the wing's top by the bleed less the navbar, and their curve as mask alpha. The last 64px fade
+   out too, so the dots never end in a straight row above the quick start window. */
+html.dark .home-page > :deep(.dot-wing) {
   --dots-glow-y: calc(var(--dots-bleed) - var(--vp-nav-height));
-  --dots-fade: #000, rgba(0, 0, 0, 0.964) 10%, rgba(0, 0, 0, 0.86) 20%, rgba(0, 0, 0, 0.707) 30%,
-      rgba(0, 0, 0, 0.53) 40%, rgba(0, 0, 0, 0.354) 50%, rgba(0, 0, 0, 0.203) 60%, rgba(0, 0, 0, 0.094) 70%,
-      rgba(0, 0, 0, 0.03) 80%, rgba(0, 0, 0, 0.004) 90%, transparent;
+  --dots-fade: #000, rgba(0, 0, 0, 0.97) 10%, rgba(0, 0, 0, 0.882) 20%, rgba(0, 0, 0, 0.749) 30%,
+      rgba(0, 0, 0, 0.589) 40%, rgba(0, 0, 0, 0.42) 50%, rgba(0, 0, 0, 0.265) 60%, rgba(0, 0, 0, 0.139) 70%,
+      rgba(0, 0, 0, 0.053) 80%, rgba(0, 0, 0, 0.01) 90%, transparent;
   --dots-end: linear-gradient(#000 calc(100% - 64px), transparent);
   mask-composite: intersect;
 }
 
-html.dark .home-page > :deep(.dot-wing) {
-  --dots-fade: #000, rgba(0, 0, 0, 0.97) 10%, rgba(0, 0, 0, 0.882) 20%, rgba(0, 0, 0, 0.749) 30%,
-      rgba(0, 0, 0, 0.589) 40%, rgba(0, 0, 0, 0.42) 50%, rgba(0, 0, 0, 0.265) 60%, rgba(0, 0, 0, 0.139) 70%,
-      rgba(0, 0, 0, 0.053) 80%, rgba(0, 0, 0, 0.01) 90%, transparent;
-}
-
-.home-page > :deep(.dot-wing.left) {
+html.dark .home-page > :deep(.dot-wing.left) {
   mask-image: radial-gradient(ellipse var(--canvas-glow-size) at 0% var(--dots-glow-y), var(--dots-fade)), var(--dots-end);
 }
 
-.home-page > :deep(.dot-wing.right) {
+html.dark .home-page > :deep(.dot-wing.right) {
   mask-image: radial-gradient(ellipse var(--canvas-glow-size) at 100% var(--dots-glow-y), var(--dots-fade)), var(--dots-end);
+}
+
+/* light: the white dots (dotWings.ts) on the blue band, dimmed so they are as distinct from it as dark mode's from its
+   canvas. They fade towards the middle and over their last 200px, gone by the quick start window's top. */
+html:not(.dark) .home-page > :deep(.dot-wing) {
+  opacity: 0.182;
+  mask-composite: intersect;
+}
+
+html:not(.dark) .home-page > :deep(.dot-wing.left) {
+  mask-image: linear-gradient(to right, #000 35%, transparent), linear-gradient(#000 calc(100% - 200px), transparent);
+}
+
+html:not(.dark) .home-page > :deep(.dot-wing.right) {
+  mask-image: linear-gradient(to left, #000 35%, transparent), linear-gradient(#000 calc(100% - 200px), transparent);
 }
 
 /* below this the wings beside the hero title would be under 150px wide */

@@ -24,7 +24,12 @@ export function useFeaturePath(root: Ref<HTMLElement | null>, areas: Ref<Feature
     const next: FeatureNode[] = [];
 
     if (at >= 0) {
-      const edge = lineOf(sections[at]).getBoundingClientRect().bottom;
+      const line = lineOf(sections[at]) as HTMLElement;
+      const { left, top, bottom: edge } = line.getBoundingClientRect();
+      line.style.setProperty("--line-x", `${left + scrollX}px`);
+      line.style.setProperty("--line-y", `${top + scrollY}px`);
+      line.style.setProperty("--canvas-width", `${document.documentElement.clientWidth}px`);
+
       let items: FeatureNode[] | undefined = areas.value[at].items;
       let list = sections[at].querySelector(":scope > ul");
       next.push(areas.value[at]);

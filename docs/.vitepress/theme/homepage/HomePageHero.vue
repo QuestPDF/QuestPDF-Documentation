@@ -6,9 +6,7 @@ import HomePageCtaButton from "./HomePageCtaButton.vue";
 <template>
   <div class="hero">
     <section class="content">
-      <h1>
-        <span class="highlight-foreground">Code-first</span> PDF library for C#
-      </h1>
+      <h1>Code-first PDF library for C#</h1>
 
       <p class="lead">
         Confidently generate documents with reviewable code, <span class="no-break">hot-reload</span> preview and your favorite AI coding agents.
@@ -67,12 +65,12 @@ import HomePageCtaButton from "./HomePageCtaButton.vue";
 /* Text */
 
 h1 {
-  margin: 0 0 32px;
+  margin: 0 0 40px;
   font-size: var(--hero-title-size);
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.05;
-  letter-spacing: -0.03em;
-  word-spacing: 0.1em;
+  letter-spacing: -0.125rem;
+  word-spacing: 0.5rem;
   color: var(--ink-title);
 }
 
@@ -82,19 +80,10 @@ h1 {
   }
 }
 
-h1 .highlight-foreground {
-  display: inline-block; /* so the gradient box ends at the word, not the full line */
-  padding-right: 0.05em; /* keeps the gradient clip from shaving the last letter's edge */
-  font-weight: 700;
-
-  background-image: linear-gradient(100deg, #1AA3FF 0%, #0A7CFF 55%, #3D5BFF 100%);
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-}
-
-html.dark h1 .highlight-foreground {
-  background-image: linear-gradient(100deg, #4ED4FF 0%, #2FAEFA 50%, #5C8DFF 100%);
+/* light: white on the homepage's blue band (CustomPages.css) */
+html:not(.dark) h1 {
+  color: #FFF;
+  text-shadow: var(--band-text-shadow);
 }
 
 .lead {
@@ -102,13 +91,18 @@ html.dark h1 .highlight-foreground {
   margin: 0 auto;
   font-size: clamp(1.25rem, 1.05rem + 0.92vw, 1.875rem);
   line-height: 1.6;
-  font-weight: 450;
+  font-weight: 500;
   text-wrap: balance;
   color: var(--vp-c-text-1);
 }
 
+html:not(.dark) .lead {
+  color: var(--band-ink-2);
+  text-shadow: var(--band-text-shadow);
+}
+
 html.dark .lead {
-  font-weight: 400;
+  font-weight: 450;
   color: color-mix(in srgb, var(--vp-c-text-1) 60%, var(--vp-c-text-2));
 }
 

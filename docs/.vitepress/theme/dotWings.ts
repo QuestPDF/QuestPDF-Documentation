@@ -24,17 +24,19 @@ const flightPeriod = 3000;
 type Ink = { color: string; alpha: number; radius: number; core?: number };
 
 const inks: Record<Theme, Ink> = {
-  light: { color: "#FFFFFF", alpha: 0.65, radius: 1.25 },
+  /* pure white, at full alpha: the wings' masks (CustomPages.css) or opacity (HomePage.vue) set how strong it shows.
+     A tinted white would vanish where the glow fades towards the near-white canvas. */
+  light: { color: "#FFFFFF", alpha: 1, radius: 1.25 },
   dark: { color: "#A2CAE6", alpha: 0.15, radius: 1.5, core: 1 }
 };
 
 type Stamp = (context: CanvasRenderingContext2D, x: number, y: number, radius: number) => void;
 
 /* the vanishing point's distance from the outer edge, in wing widths: further away flattens the wall */
-const vanishingDistance = 2.5;
+const vanishingDistance = 3.5;
 
 /* the dot radius as a multiple of the base dot's, from the inner edge (0) to the outer edge (1) */
-const dotSize = (nearness: number) => 0.55 + 1.75 * nearness ** 2;
+const dotSize = (nearness: number) => 0.8 + 1.2 * nearness ** 2;
 
 /* new columns fade in over this many pixels as they enter at the inner edge */
 const fadeIn = pitch * 0.6;

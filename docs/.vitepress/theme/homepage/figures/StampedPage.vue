@@ -42,7 +42,7 @@ const { root, live } = useFigure();
   bottom: -44px;
   transform: rotate(-7deg);
   transform-origin: bottom right;
-  transition: translate 500ms var(--settle), rotate 500ms var(--settle);
+  transition: translate 500ms var(--settle), rotate 500ms var(--settle), opacity 500ms var(--settle); /* the fade: figure.css */
   will-change: translate, rotate; /* its own layer, so its edges barely change when the motion ends */
 }
 

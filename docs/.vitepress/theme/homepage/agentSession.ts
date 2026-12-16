@@ -246,6 +246,7 @@ export function useAgentSession(root: Ref<HTMLElement | null>, session: QuickSta
 
   let running = false;
   let inView = false;
+  let scrolledDown = false;
   let alive = true;
   let observer: IntersectionObserver | undefined;
   let countdowns = 0;
@@ -254,9 +255,10 @@ export function useAgentSession(root: Ref<HTMLElement | null>, session: QuickSta
     return new Promise(resolve => setTimeout(resolve, ms));
   }
 
-  /* the session starts the first time the window is mostly on screen in a shown tab */
+  /* the session plays while the window is mostly on screen in a shown tab and the page is scrolled away from the top:
+     on a tall screen the window shows under the hero right after load, before anyone has looked at it */
   function updatePaused() {
-    paused.value = !inView || document.hidden;
+    paused.value = !inView || !scrolledDown || document.hidden;
 
     if (!paused.value && !running)
       void loop();
@@ -436,13 +438,25 @@ export function useAgentSession(root: Ref<HTMLElement | null>, session: QuickSta
       updatePaused();
     }, { threshold: Array.from({ length: 21 }, (_, index) => index / 20) });
 
+    scrolledDown = window.scrollY > 0;
+    window.addEventListener("scroll", onScroll, { passive: true });
+
     observer.observe(root.value!);
     document.addEventListener("visibilitychange", updatePaused);
   });
 
+  function onScroll() {
+    if (scrolledDown === window.scrollY > 0)
+      return;
+
+    scrolledDown = !scrolledDown;
+    updatePaused();
+  }
+
   onUnmounted(() => {
     alive = false;
     observer?.disconnect();
+    window.removeEventListener("scroll", onScroll);
     document.removeEventListener("visibilitychange", updatePaused);
   });
 

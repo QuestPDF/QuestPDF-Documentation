@@ -1,20 +1,21 @@
 /* The kit of the homepage cards' figures. A figure is drawn in ink, and one part of it, the part its card is about,
    carries the card's accent, --mark, as a solid piece with a white glyph. More colour than that fights the text beside
    it; only the two lines of a diff have colours of their own (ChangeFigure.vue), and SpreadFigure is ink only.
-   In dark mode the paper is a dark surface with light ink: a white sheet on a dark card looks like a hole in it. */
+   In dark mode the paper is a dark surface with light ink: a white sheet on a dark card looks like a hole in it. On
+   light, ink and shadows are a slate in the canvas's blue: a neutral grey reads as dirt on the blue-tinted page. */
 
 .sf {
   --paper: light-dark(#FFFFFF, #212832);
   --paper-top: light-dark(#FFFFFF, #29313C);
-  --paper-low: light-dark(#F3F5F9, #1D232B);
-  --paper-edge: light-dark(rgba(16, 24, 40, 0.1), rgba(255, 255, 255, 0.12));
-  --paper-near: light-dark(rgba(16, 24, 40, 0.07), rgba(0, 0, 0, 0.3));
-  --paper-far: light-dark(rgba(16, 24, 40, 0.2), rgba(0, 0, 0, 0.6));
+  --paper-low: light-dark(#F3F7FB, #1D232B);
+  --paper-edge: light-dark(rgba(20, 50, 90, 0.1), rgba(255, 255, 255, 0.12));
+  --paper-near: light-dark(rgba(20, 50, 90, 0.07), rgba(0, 0, 0, 0.3));
+  --paper-far: light-dark(rgba(20, 50, 90, 0.18), rgba(0, 0, 0, 0.6));
   --rim: light-dark(rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.08));
-  --ink-wash: light-dark(rgba(16, 24, 40, 0.04), rgba(255, 255, 255, 0.04)); /* a surface a step deeper than the paper */
-  --ink: light-dark(rgba(60, 60, 67, 0.17), rgba(255, 255, 255, 0.13));
-  --ink-strong: light-dark(rgba(60, 60, 67, 0.4), rgba(255, 255, 255, 0.36));
-  --ink-deep: light-dark(rgba(60, 60, 67, 0.62), rgba(255, 255, 255, 0.58));
+  --ink-wash: light-dark(rgba(20, 60, 110, 0.04), rgba(255, 255, 255, 0.04)); /* a surface a step deeper than the paper */
+  --ink: light-dark(rgba(38, 66, 96, 0.16), rgba(255, 255, 255, 0.13));
+  --ink-strong: light-dark(rgba(38, 66, 96, 0.38), rgba(255, 255, 255, 0.36));
+  --ink-deep: light-dark(rgba(38, 66, 96, 0.6), rgba(255, 255, 255, 0.58));
 
   --settle: cubic-bezier(0.2, 0.7, 0.2, 1);
 
@@ -32,7 +33,7 @@
   --mark-lit: light-dark(color-mix(in srgb, var(--mark) 72%, var(--paper)), var(--mark));
 
   /* under the accent: its own colour glows on a dark card and stains a white one */
-  --accent-shadow: light-dark(rgba(16, 24, 40, 0.2), color-mix(in srgb, var(--mark) 70%, transparent));
+  --accent-shadow: light-dark(rgba(20, 50, 90, 0.2), color-mix(in srgb, var(--mark) 70%, transparent));
 }
 
 .sf-glow {
@@ -113,6 +114,21 @@
   stroke-width: 2.5;
   stroke-dasharray: 0 8;
   stroke-linecap: round;
+}
+
+
+/* On the homepage a figure rests a little faded and comes up whole with its card's gesture. Where nothing hovers (touch,
+   reduced motion) it never goes live, so it stays whole. :where() lets a figure that has its own transition add the fade
+   to it (StampedPage.vue). */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :where(.home-page) .sf {
+    opacity: 0.8;
+    transition: opacity 500ms var(--settle);
+  }
+
+  :where(.home-page) .sf-live {
+    opacity: 1;
+  }
 }
 
 

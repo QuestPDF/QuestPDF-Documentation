@@ -34,7 +34,7 @@ useDotWings(page);
 
         <section v-for="area in visible" :key="area.name">
           <div class="path-anchor" aria-hidden="true">
-            <div class="path-line" :class="{ 'is-shown': path[0] === area }">
+            <div class="path-line canvas-cover" :class="{ 'is-shown': path[0] === area }">
               <template v-if="path[0] === area">
                 <Icon :icon="area.icon" class="path-icon" />
                 <template v-for="(node, index) in path" :key="index">
@@ -175,15 +175,19 @@ useDotWings(page);
   color: var(--vp-c-text-1);
 }
 
-/* the cover over the rows passing under the line. Near the top of the page it lies on the canvas glow, so it runs on
-   past the column and fades out: no edge shows against the glow */
+/* the cover over the rows passing under the line: the page's canvas, glow and grain included, repainted where the line
+   stands (--line-x and --line-y, its place in the page, come from featurePath.ts), so no edge shows */
 .path-line::before {
   --overhang: var(--custom-page-gutter);
   content: "";
   position: absolute;
   inset: 0 calc(-1 * var(--overhang));
   z-index: -1;
-  background-image: linear-gradient(to right, transparent, var(--custom-page-bg) var(--overhang), var(--custom-page-bg) calc(100% - var(--overhang)), transparent);
+  background-color: var(--custom-page-bg);
+  background-image: var(--canvas-layers);
+  background-size: var(--canvas-sizes);
+  background-repeat: var(--canvas-repeat);
+  background-position: calc(var(--overhang) - var(--line-x, 0px)) calc(-1 * var(--line-y, 0px));
 }
 
 @media (min-width: 60rem) {
