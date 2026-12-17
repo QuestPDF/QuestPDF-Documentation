@@ -79,21 +79,48 @@
   color: #FFF;
 }
 
-/* one that is muted at rest and lights up in its turn */
-.sf-accent.waits {
-  background-color: var(--mark-rest);
-  box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.14),
-      0 6px 16px -6px transparent;
-  transition: background-color 300ms ease, box-shadow 300ms ease;
+/* A part that lights up in its turn is drawn twice: itself at rest and, over that but under what it holds, its lit
+   state, which fades in. Opacity and movement are all that a figure animates: a colour, a shadow or a dash offset is
+   drawn again in every frame. */
+.sf-waits {
+  isolation: isolate;
 }
 
-.sf-live .sf-accent.waits {
+.sf-waits::before,
+.sf-swaps::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  transition: opacity 300ms ease;
+}
+
+.sf-waits::before {
   background-color: var(--mark-lit);
+  opacity: 0;
+}
+
+.sf-live .sf-waits::before,
+.sf-live .sf-swaps::after {
+  opacity: 1;
+  transition: opacity var(--lit-time, 250ms) var(--lit-ease, var(--settle)) var(--lit-delay, var(--turn-delay, 0ms));
+}
+
+/* where the lit state is see-through, the one at rest is drawn on ::after, over it, and fades out as it fades in */
+.sf-live .sf-swaps::after {
+  opacity: 0;
+}
+
+.sf-accent:where(.sf-waits) {
+  background-color: var(--mark-rest);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.sf-accent:where(.sf-waits)::before {
   box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.28),
       0 6px 16px -6px var(--accent-shadow);
-  transition: background-color 250ms var(--settle) var(--turn-delay, 0ms), box-shadow 250ms var(--settle) var(--turn-delay, 0ms);
 }
 
 
@@ -117,25 +144,27 @@
 }
 
 
-/* On the homepage a figure rests a little faded and comes up whole with its card's gesture. Where nothing hovers (touch,
-   reduced motion) it never goes live, so it stays whole. :where() lets a figure that has its own transition add the fade
-   to it (StampedPage.vue). */
+/* On the homepage a figure rests faded and comes up whole with its card's gesture. Where nothing hovers (touch,
+   reduced motion) it never goes live, so it stays whole. The fade is a veil of the card's colour over the figure, which
+   looks as the figure's own opacity would: a figure that fades as one group while its parts move stutters in Chrome. */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  :where(.home-page) .sf {
-    opacity: 0.8;
+  .home-page .sf {
+    --sf-rest: 0.75;
+    --card-colour: light-dark(#FFFFFF, #11161D); /* a homepage card's, as it shows on the canvas */
+  }
+
+  .home-page .sf::after {
+    content: "";
+    position: absolute;
+    inset: var(--veil-inset, -12px);
+    background-color: var(--card-colour);
+    box-shadow: 0 0 8px 8px var(--card-colour); /* a soft edge, so that it does not cut a sheet's shadow in a line */
+    opacity: calc(1 - var(--sf-rest));
+    pointer-events: none;
     transition: opacity 500ms var(--settle);
   }
 
-  :where(.home-page) .sf-live {
-    opacity: 1;
+  .home-page .sf-live::after {
+    opacity: 0;
   }
-}
-
-
-/* Motion: one gesture while the figure is .sf-live (figure.ts). A part that stays moved eases there and back; a part
-   that ends on the picture it started from has a transition in .sf-live only, so its return is not seen. */
-
-.sf-live .sf-wire {
-  stroke-dashoffset: -24; /* three dots on: a whole number of dashes */
-  transition: stroke-dashoffset 600ms var(--settle) var(--turn-delay, 0ms);
 }

@@ -81,18 +81,19 @@ html.dark .home-page > :deep(.dot-wing.right) {
 }
 
 /* light: the white dots (dotWings.ts) on the blue band, dimmed so they are as distinct from it as dark mode's from its
-   canvas. They fade towards the middle and over their last 200px, gone by the quick start window's top. */
+   canvas. They fade out over the inner 15% of the wing (which ends 18px from the title) and over their last 200px,
+   gone by the quick start window's top. */
 html:not(.dark) .home-page > :deep(.dot-wing) {
-  opacity: 0.182;
+  opacity: 0.125;
   mask-composite: intersect;
 }
 
 html:not(.dark) .home-page > :deep(.dot-wing.left) {
-  mask-image: linear-gradient(to right, #000 35%, transparent), linear-gradient(#000 calc(100% - 200px), transparent);
+  mask-image: linear-gradient(to right, #000 85%, transparent), linear-gradient(#000 calc(100% - 200px), transparent);
 }
 
 html:not(.dark) .home-page > :deep(.dot-wing.right) {
-  mask-image: linear-gradient(to left, #000 35%, transparent), linear-gradient(#000 calc(100% - 200px), transparent);
+  mask-image: linear-gradient(to left, #000 85%, transparent), linear-gradient(#000 calc(100% - 200px), transparent);
 }
 
 /* below this the wings beside the hero title would be under 150px wide */

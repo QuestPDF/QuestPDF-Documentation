@@ -1,21 +1,17 @@
 <script setup lang="ts">
-import { ref } from "vue";
+/* The Companion App's page: a page of its own, like Features Overview, with no documentation menu beside it. */
+
 import { faCircleCheck, faTag } from "@fortawesome/pro-regular-svg-icons";
 import Icon from "../Icon.vue";
-import { useDotWings } from "../dotWings";
 import HomePageCompanionVideo from "../homepage/HomePageCompanionVideo.vue";
 import CompanionDownload from "../CompanionDownload.vue";
 import CompanionUsage from "./CompanionUsage.vue";
 import ShortcutSheet from "./ShortcutSheet.vue";
 import { VERSION } from "../companionDownloads";
-
-/* The Companion App's page: a page of its own, like Features Overview, with no documentation menu beside it. */
-const page = ref<HTMLElement>();
-useDotWings(page);
 </script>
 
 <template>
-  <div ref="page" class="custom-page companion-page texture-dots">
+  <div class="custom-page companion-page">
     <div class="content">
       <header class="section-header with-lead">
         <h1>Companion App</h1>
@@ -39,10 +35,6 @@ useDotWings(page);
 </template>
 
 <style scoped>
-.companion-page {
-  --dots-clear: 888px; /* the header and 100px of air on each side */
-}
-
 /* from a tablet up the sentence takes two lines, the first ending at "in sync,": a width in em, so the break holds
    while the size follows the window */
 .companion-page p.sub-header {

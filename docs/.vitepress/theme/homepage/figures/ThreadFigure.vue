@@ -30,28 +30,28 @@ const asks = [
   <div ref="root" class="sf thread" :class="{ 'sf-live': live }" aria-hidden="true">
     <span class="sf-glow" />
 
-    <svg class="sf-wires">
-      <path v-for="(ask, index) of asks" :key="index" class="sf-wire" :style="turn(index)" v-bind="ask.leader" />
-    </svg>
+    <div v-for="(ask, index) of asks" :key="index" class="ask" :style="turn(index)">
+      <svg class="sf-wires"><path class="sf-wire" v-bind="ask.leader" /></svg>
 
-    <div v-for="(ask, index) of asks" :key="index" class="sf-lit-sheet bubble" :style="[ask.bubble, turn(index)]">
-      <span class="sf-accent waits spark"><Icon :icon="faSparkles" /></span>
-      <span class="sf-bar strong" :style="ask.words[0]" />
-      <span class="sf-bar" :style="ask.words[1]" />
+      <div class="sf-lit-sheet bubble" :style="ask.bubble">
+        <span class="sf-accent sf-waits spark"><Icon :icon="faSparkles" /></span>
+        <span class="sf-bar strong" :style="ask.words[0]" />
+        <span class="sf-bar" :style="ask.words[1]" />
+      </div>
     </div>
 
     <div class="sf-lit-sheet sheet">
-      <span class="sf-bar strong part" :style="[box(12, 14, 42, 7), turn(0)]" />
+      <span class="sf-bar strong sf-waits part" :style="[box(12, 14, 42, 7), turn(0)]" />
       <span class="sf-bar" :style="box(12, 28, 28)" />
 
-      <span class="sf-bar strong part" :style="[box(12, 50, 80, 8), turn(1)]" />
+      <span class="sf-bar strong sf-waits part" :style="[box(12, 50, 80, 8), turn(1)]" />
       <template v-for="row of 3" :key="row">
         <span class="sf-bar" :style="box(12, 54 + row * 12, 24 + row % 2 * 12, 5)" />
         <span class="sf-bar" :style="box(74, 54 + row * 12, 18, 5)" />
       </template>
 
       <span class="sf-bar" :style="box(44, 113, 18, 5)" />
-      <span class="sf-bar strong part total" :style="[box(68, 108, 24, 15), turn(2)]" />
+      <span class="sf-bar strong sf-waits part total" :style="[box(68, 108, 24, 15), turn(2)]" />
     </div>
   </div>
 </template>
@@ -63,27 +63,19 @@ const asks = [
   height: 148px;
 }
 
-.bubble {
-  border-radius: 14px 14px 14px 5px;
+/* a request and its leader, whose end slides in under the page */
+.ask {
+  position: absolute;
+  inset: 0;
   transition: translate 400ms var(--settle) var(--turn-delay);
 }
 
-.sf-live .bubble {
+.sf-live .ask {
   translate: 4px 0;
 }
 
-/* a leader shortens, from the page's side, by about the 4px its request moves */
-.sf-wire {
-  transform-box: fill-box;
-  transform-origin: right;
-  transition: scale 400ms var(--settle) var(--turn-delay);
-}
-
-.sf-live .sf-wire {
-  scale: 0.95 1;
-  transition:
-      stroke-dashoffset 600ms var(--settle) var(--turn-delay),
-      scale 400ms var(--settle) var(--turn-delay);
+.bubble {
+  border-radius: 14px 14px 14px 5px;
 }
 
 .spark {
@@ -106,14 +98,11 @@ const asks = [
   height: 142px;
 }
 
-.part {
-  transition: background-color 400ms ease;
-}
-
 /* a little after its request */
-.sf-live .part {
-  background-color: var(--mark-lit);
-  transition-delay: calc(var(--turn-delay) + 150ms);
+.part {
+  --lit-time: 400ms;
+  --lit-ease: ease;
+  --lit-delay: calc(var(--turn-delay) + 150ms);
 }
 
 .total {

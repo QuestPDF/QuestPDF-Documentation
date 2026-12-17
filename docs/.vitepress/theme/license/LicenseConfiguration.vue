@@ -1,8 +1,6 @@
 <script setup lang="ts">
-import { ref } from "vue";
 import { faCube, faFileCertificate, faKey, faRocketLaunch, faWifiSlash } from "@fortawesome/pro-regular-svg-icons";
 import Icon from "../Icon.vue";
-import { useDotWings } from "../dotWings";
 import LicenseLineCode from "./LicenseLineCode.vue";
 
 /* a card per license with the line of code that sets it (types: the LicenseType values), then a card of facts about
@@ -32,13 +30,10 @@ const facts = [
   { icon: faRocketLaunch, text: "Never blocks builds or deployments" },
   { icon: faFileCertificate, text: "Your license ID and details, emailed after purchase" }
 ];
-
-const root = ref<HTMLElement>();
-useDotWings(root);
 </script>
 
 <template>
-  <div ref="root" class="custom-page configuration-page texture-dots">
+  <div class="custom-page configuration-page">
     <article class="content">
       <header class="section-header">
         <h1>License configuration</h1>
@@ -78,11 +73,6 @@ useDotWings(root);
 </template>
 
 <style scoped>
-.configuration-page {
-  --dots-clear: 780px; /* the 700px header and 40px of air on each side */
-  --dots-height: 300px; /* the cards reach under the wings: the dots fade out above them */
-}
-
 .content {
   display: flex;
   flex-direction: column;

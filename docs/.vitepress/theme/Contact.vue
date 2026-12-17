@@ -8,7 +8,6 @@ import {
 } from "@fortawesome/pro-light-svg-icons";
 import Icon from "./Icon.vue";
 import { onBeforeUnmount, ref } from "vue";
-import { useDotWings } from "./dotWings";
 import { resellers } from "./pricing/resellers";
 import { contactEmail, invoiceMail, invoiceUpdateMail, plainMail, quoteMail, refundMail, supportMail } from "./contactMails";
 
@@ -205,13 +204,10 @@ async function copyAddress() {
 }
 
 onBeforeUnmount(() => clearTimeout(copiedTimer));
-
-const root = ref<HTMLElement>();
-useDotWings(root);
 </script>
 
 <template>
-  <div ref="root" class="custom-page contact-page texture-dots">
+  <div class="custom-page contact-page">
     <article class="content">
       <header class="section-header">
         <h1>How can we help?</h1>
@@ -304,7 +300,6 @@ useDotWings(root);
 
 <style scoped>
 .contact-page {
-  --dots-clear: 816px; /* the 720px topics card and 48px of air on each side */
   --group-gap: 64px; /* between the topic groups, and from the last one to the card below */
 }
 

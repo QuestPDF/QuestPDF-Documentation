@@ -1,4 +1,4 @@
-/* The dot wings beside custom page headers (.texture-dots): each wing is a wall of a corridor receding towards the
+/* The dot wings beside the homepage hero (.texture-dots): each wing is a wall of a corridor receding towards the
    page's h1, and the page flies slowly down it. Columns step back a fixed 24px, so the drawing does not scale with the
    wing; it is drawn for the measured wing, on one canvas per wing, once the page is mounted. After 24px of flight the
    lattice repeats itself, so the loop is seamless. */
@@ -24,7 +24,7 @@ const flightPeriod = 3000;
 type Ink = { color: string; alpha: number; radius: number; core?: number };
 
 const inks: Record<Theme, Ink> = {
-  /* pure white, at full alpha: the wings' masks (CustomPages.css) or opacity (HomePage.vue) set how strong it shows.
+  /* pure white, at full alpha: the homepage's masks and opacity (HomePage.vue) set how strong it shows.
      A tinted white would vanish where the glow fades towards the near-white canvas. */
   light: { color: "#FFFFFF", alpha: 1, radius: 1.25 },
   dark: { color: "#A2CAE6", alpha: 0.15, radius: 1.5, core: 1 }

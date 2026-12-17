@@ -23,17 +23,18 @@ const leaders = computed(() => joints.map(({ x, y }, index) => leader(x + RADIUS
 <template>
   <div ref="root" class="sf perimeter" :class="{ 'sf-live': live }" aria-hidden="true">
     <span class="sf-lit-sheet frame hosting" />
-    <span class="frame system" :style="turn(1)" />
-    <span class="frame runtime" :style="turn(0)" />
+    <span class="sf-waits sf-swaps frame system" :style="turn(1)" />
+    <span class="sf-waits sf-swaps frame runtime" :style="turn(0)" />
+    <span class="glow" />
     <span class="sf-accent application"><Icon :icon="faFileLines" /></span>
 
     <svg class="sf-wires leaders">
-      <path v-for="(line, index) of leaders" :key="index" class="sf-wire" :style="turn(index)" v-bind="line" />
+      <path v-for="(line, index) of leaders" :key="index" class="sf-wire" v-bind="line" />
     </svg>
     <span
         v-for="(joint, index) of joints"
         :key="index"
-        class="joint"
+        class="sf-waits joint"
         :style="{ left: `${joint.x}px`, top: `calc(50% + ${joint.y}px)`, ...turn(index) }" />
   </div>
 </template>
@@ -41,12 +42,15 @@ const leaders = computed(() => joints.map(({ x, y }, index) => leader(x + RADIUS
 <style scoped>
 
 .perimeter {
+  --veil-inset: -4px -24px; /* past the leaders' ends, short of the rows' text */
+
   position: absolute;
   inset: 0;
 }
 
 /* centred on one point, 100px from the left */
 .frame,
+.glow,
 .application {
   position: absolute;
   left: calc(100px - var(--size) / 2);
@@ -59,31 +63,35 @@ const leaders = computed(() => joints.map(({ x, y }, index) => leader(x + RADIUS
 .system { --size: 138px; border-radius: 25px; }
 .runtime { --size: 84px; border-radius: 20px; }
 
-/* washes add up, so each frame is a step deeper than the one around it; they take the accent only while lit */
 .system,
-.runtime {
-  --ring: var(--ink);
-  --ring-width: 1.5px;
+.runtime,
+.joint {
+  --lit-time: 400ms;
+  --lit-ease: ease;
+}
 
+/* washes add up, so each frame is a step deeper than the one around it */
+.system::after,
+.runtime::after {
   background-color: var(--ink-wash);
   box-shadow:
-      inset 0 0 0 var(--ring-width) var(--ring),
+      inset 0 0 0 1.5px var(--ink),
       inset 0 2px 0 0 var(--rim);
-  transition: box-shadow 400ms ease var(--turn-delay), background-color 400ms ease var(--turn-delay);
 }
 
-.sf-live .system,
-.sf-live .runtime {
-  --ring-width: 2px;
-
+.system::before,
+.runtime::before {
   background-color: light-dark(color-mix(in srgb, var(--mark) 9%, transparent), color-mix(in srgb, var(--mark) 14%, transparent));
+  box-shadow:
+      inset 0 0 0 2px var(--ring),
+      inset 0 2px 0 0 var(--rim);
 }
 
-.sf-live .system {
+.system {
   --ring: light-dark(color-mix(in srgb, var(--mark) 38%, transparent), color-mix(in srgb, var(--mark) 60%, transparent));
 }
 
-.sf-live .runtime {
+.runtime {
   --ring: light-dark(color-mix(in srgb, var(--mark) 55%, transparent), color-mix(in srgb, var(--mark) 85%, transparent));
 }
 
@@ -95,14 +103,26 @@ const leaders = computed(() => joints.map(({ x, y }, index) => leader(x + RADIUS
   justify-content: center;
   border-radius: 12px;
   font-size: 1.1875rem;
-  transition: scale 400ms var(--settle), box-shadow 400ms ease;
+  transition: scale 400ms var(--settle);
 }
 
 .sf-live .application {
   scale: 1.18;
-  box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.28),
-      0 8px 22px -4px var(--accent-shadow);
+}
+
+/* the rest of its glow once it is lit, at its size then; beside it, as a part that scales is cheap only while nothing
+   in it fades */
+.glow {
+  --size: 47px;
+
+  border-radius: 14px;
+  box-shadow: 0 9px 26px -5px color-mix(in srgb, var(--accent-shadow) 70%, transparent);
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+
+.sf-live .glow {
+  opacity: 1;
 }
 
 /* its zero is the figure's middle, as in the script */
@@ -118,12 +138,12 @@ const leaders = computed(() => joints.map(({ x, y }, index) => leader(x + RADIUS
   border-radius: 50%;
   background-color: light-dark(#8E8E93, #8B8E94);
   box-shadow: 0 0 0 2px var(--paper);
-  transition: scale 400ms var(--settle) var(--turn-delay), background-color 400ms ease var(--turn-delay);
 }
 
-.sf-live .joint {
-  scale: 1.35;
-  background-color: var(--mark-lit);
+/* a little larger once it is lit */
+.joint::before {
+  inset: -1px;
+  box-shadow: 0 0 0 3px var(--paper);
 }
 
 /* phones: the rows stand under the figure, so nothing leads to them */

@@ -18,14 +18,14 @@ const { root, live } = useFigure();
       <span class="sf-bar strong" :style="box(42, 15, 36, 6)" />
       <span class="sf-bar" :style="box(86, 15, 50, 6)" />
 
-      <div class="line out" :style="turn(0)">
-        <span class="sf-accent waits sign" />
+      <div class="sf-waits sf-swaps line out" :style="turn(0)">
+        <span class="sf-accent sf-waits sign"><span class="stroke" /></span>
         <span class="sf-bar" :style="box(46, 10, 40, 6)" />
         <span class="sf-bar" :style="box(94, 10, 30, 6)" />
       </div>
 
-      <div class="line in" :style="turn(1)">
-        <span class="sf-accent waits sign" />
+      <div class="sf-waits sf-swaps line in" :style="turn(1)">
+        <span class="sf-accent sf-waits sign"><span class="stroke" /></span>
         <span class="sf-bar strong" :style="box(46, 10, 48, 6)" />
         <span class="sf-bar strong" :style="box(102, 10, 44, 6)" />
       </div>
@@ -44,9 +44,9 @@ const { root, live } = useFigure();
       <span class="sf-bar" :style="box(10, 65, 38)" />
       <span class="sf-bar" :style="box(62, 65, 18)" />
       <span class="sf-bar" :style="box(22, 91, 16)" />
-      <span class="sf-accent waits moved" />
+      <span class="sf-accent sf-waits moved" />
 
-      <span class="sf-accent waits approved"><Icon :icon="faCheck" /></span>
+      <span class="sf-accent sf-waits approved"><Icon :icon="faCheck" /></span>
     </div>
   </div>
 </template>
@@ -66,15 +66,20 @@ const { root, live } = useFigure();
   border-radius: 14px;
 }
 
-/* it takes its colour only while it is lit */
 .line {
   position: absolute;
   left: 6px;
   right: 6px;
   height: 26px;
   border-radius: 8px;
+}
+
+.line::after {
   background-color: var(--ink-wash);
-  transition: background-color 300ms ease;
+}
+
+.line::before {
+  background-color: light-dark(color-mix(in srgb, var(--mark) 9%, transparent), color-mix(in srgb, var(--mark) 14%, transparent));
 }
 
 .line.out {
@@ -89,11 +94,6 @@ const { root, live } = useFigure();
   top: 57px;
 }
 
-.sf-live .line {
-  background-color: light-dark(color-mix(in srgb, var(--mark) 9%, transparent), color-mix(in srgb, var(--mark) 14%, transparent));
-  transition: background-color 250ms var(--settle) var(--turn-delay);
-}
-
 .sign {
   position: absolute;
   left: 4px;
@@ -103,10 +103,8 @@ const { root, live } = useFigure();
   border-radius: 5px;
 }
 
-/* the minus and the plus, drawn as strokes */
-.sign::before,
-.in .sign::after {
-  content: "";
+/* the minus, and in the plus its upright */
+.stroke {
   position: absolute;
   left: 4px;
   top: 8px;
@@ -116,7 +114,12 @@ const { root, live } = useFigure();
   background-color: currentColor;
 }
 
-.in .sign::after {
+.in .stroke::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-color: inherit;
   rotate: 90deg;
 }
 
@@ -132,11 +135,6 @@ const { root, live } = useFigure();
 .sf-live .sheet {
   transform: translateY(-3px) rotate(1deg);
   transition-delay: var(--turn-delay);
-}
-
-/* softer than the lines' marks, in keeping with the page's move */
-.sf-live .sheet .sf-accent {
-  transition-duration: 300ms;
 }
 
 /* the part of the page the change moved */
@@ -159,17 +157,10 @@ const { root, live } = useFigure();
   width: 30px;
   height: 30px;
   border-radius: 50%;
+  box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      0 0 0 4px color-mix(in srgb, var(--mark) 18%, var(--paper)); /* its edge, as the seal's */
   font-size: 1rem;
-}
-
-/* its edge, as the seal's */
-.approved::before {
-  content: "";
-  position: absolute;
-  inset: -4px;
-  z-index: -1;
-  border-radius: 50%;
-  background-color: color-mix(in srgb, var(--mark) 18%, var(--paper));
 }
 
 </style>

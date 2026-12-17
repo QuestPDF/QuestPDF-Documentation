@@ -22,7 +22,7 @@ const others = [{ y: 74, widths: [44, 84] }, { y: 110, widths: [36, 70] }];
     </div>
 
     <div class="sf-lit-sheet newest">
-      <span class="sf-accent waits avatar sender" />
+      <span class="sf-accent sf-waits avatar sender" />
       <span class="sf-bar strong" :style="box(46, 11, 56, 6)" />
       <span class="sf-bar" :style="box(46, 23, 96, 5)" />
     </div>

@@ -93,6 +93,8 @@ onBeforeUnmount(() => observer?.disconnect());
 <style scoped>
 
 .spread {
+  --veil-inset: 24px -12px -12px; /* clear of the shadow of the button above */
+
   position: absolute;
   inset: 0;
   overflow: clip;

@@ -14,39 +14,41 @@ const STEP = 28; /* from one page to the next */
 const lanes = [16, 49, 82, 115].map((y, index) => {
   const from = 42 + index * 16; /* on the chip's edge */
 
-  /* Its dots move three on (figure.css) while the pages move a step, so three of them are a step long. It runs on
-     under the nearest page, whose dots leave with it. */
+  /* it runs on under the nearest page, with three dots to a page's step */
   return { y, wire: leader(90, from, FIRST + STEP, y, { bendTo: BEND, gap: STEP / 3 }) };
 });
 
-/* from the farthest to the nearest, so each page lies over the one ahead of it; then one more than a lane shows:
-   the next page, unseen, a step before the nearest */
-const pages = Array.from({ length: PAGES + 1 }, (_, index) => FIRST + (PAGES - 1 - index) * STEP);
+/* A lane's pages, in the three parts that move differently: the farthest, which leaves; those behind it; and one more
+   than a lane shows, unseen, a step before the nearest. In this order each page lies over the one ahead of it. */
+const place = (index: number) => FIRST + index * STEP;
+
+const parts = {
+  leaving: [place(PAGES - 1)],
+  moving: Array.from({ length: PAGES - 1 }, (_, index) => place(PAGES - 2 - index)),
+  arriving: [place(-1)]
+};
 </script>
 
 <template>
   <div ref="root" class="sf parallel" :class="{ 'sf-live': live }" :style="{ '--step': `${STEP}px` }" aria-hidden="true">
     <svg class="sf-wires">
-      <path v-for="(lane, index) of lanes" :key="lane.y" class="sf-wire" :style="turn(index + 1)" v-bind="lane.wire" />
+      <path v-for="lane of lanes" :key="lane.y" class="sf-wire" v-bind="lane.wire" />
     </svg>
 
     <div class="sf-lit-sheet chip">
       <span v-for="side of ['north', 'south', 'west']" :key="side" class="pins" :class="side" />
-      <span v-for="(lane, index) of lanes" :key="lane.y" class="sf-accent waits core" :style="turn(index)" />
+      <span v-for="(lane, index) of lanes" :key="lane.y" class="sf-accent sf-waits core" :style="turn(index)" />
     </div>
 
-    <!-- a lane needs its own element: its first and last pages move differently -->
-    <div v-for="(lane, index) of lanes" :key="lane.y" :style="turn(index + 1)">
-      <div
-          v-for="x of pages"
-          :key="x"
-          class="sf-lit-sheet page"
-          :style="{ left: `${x}px`, top: `${lane.y - 14}px` }">
-        <span class="sf-bar strong" :style="box(5, 5, 12, 5)" />
-        <span class="sf-bar" :style="box(5, 13, 13)" />
-        <span class="sf-bar" :style="box(5, 20, 9)" />
+    <template v-for="(lane, index) of lanes" :key="lane.y">
+      <div v-for="(pages, part) of parts" :key="part" class="part" :class="part" :style="{ top: `${lane.y - 14}px`, ...turn(index + 1) }">
+        <div v-for="x of pages" :key="x" class="sf-lit-sheet page" :style="{ left: `${x}px` }">
+          <span class="sf-bar strong" :style="box(5, 5, 12, 5)" />
+          <span class="sf-bar" :style="box(5, 13, 13)" />
+          <span class="sf-bar" :style="box(5, 20, 9)" />
+        </div>
       </div>
-    </div>
+    </template>
   </div>
 </template>
 
@@ -101,15 +103,14 @@ const pages = Array.from({ length: PAGES + 1 }, (_, index) => FIRST + (PAGES - 1
   background-image: repeating-linear-gradient(to bottom, var(--ink-strong) 0 4px, transparent 4px 12px);
 }
 
+/* a slower, even fade: four large tiles in a row would otherwise seem to switch on */
 .core {
+  --lit-time: 450ms;
+  --lit-ease: ease;
+
+  position: relative;
   height: 30px;
   border-radius: 9px;
-}
-
-/* a slower, even fade: four large tiles in a row would otherwise seem to switch on */
-.sf-live .chip .core {
-  transition-duration: 450ms;
-  transition-timing-function: ease;
 }
 
 .page {
@@ -123,28 +124,29 @@ const pages = Array.from({ length: PAGES + 1 }, (_, index) => FIRST + (PAGES - 1
       0 6px 10px -6px var(--paper-far);
 }
 
-.page:last-child {
+.part {
+  position: absolute;
+  left: 0;
+}
+
+.arriving {
   opacity: 0;
 }
 
-/* in step with the pages */
-.sf-live .sf-wire {
-  transition-duration: 500ms;
-}
-
-/* every page moves on a step, so the lane ends as it began */
-.sf-live .page {
+/* The pages move on a step, so the lane ends as it began: the transitions are in .sf-live only, and the return to rest
+   is not seen. */
+.sf-live .moving,
+.sf-live .arriving {
   translate: var(--step) 0;
   transition: translate 500ms var(--settle) var(--turn-delay), opacity 300ms ease var(--turn-delay);
 }
 
-.sf-live .page:last-child {
+.sf-live .arriving {
   opacity: 1;
 }
 
 /* the farthest one stays, and fades away once the page behind it has slid halfway over it */
-.sf-live .page:first-child {
-  translate: none;
+.sf-live .leaving {
   opacity: 0;
   transition: opacity 200ms ease-out calc(var(--turn-delay) + 100ms);
 }

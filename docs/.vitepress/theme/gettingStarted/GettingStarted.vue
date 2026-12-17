@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
-import { useDotWings } from "../dotWings";
+import { placeCover } from "../canvasCover";
 import { data as points } from "./steps.data";
 import { useStepKeys } from "./arrowKeys";
 import NextSteps from "./NextSteps.vue";
@@ -20,8 +20,7 @@ const preview = computed(() => points[active.value]);
    its code (StepResult.vue), and the finished invoice closes the tutorial */
 const finished = points[points.length - 1].pages;
 
-/* the step whose heading is pinned under the navbar: only that heading covers the code passing under it. At rest the
-   cover would hide the canvas's glow, dots and grain behind the heading */
+/* the step whose heading is pinned under the navbar: only that heading covers the code passing under it */
 const stuck = ref(-1);
 let frame = 0;
 
@@ -36,6 +35,8 @@ function update() {
     const resting = step.getBoundingClientRect().top + parseFloat(getComputedStyle(heading).marginTop);
     return box.top > resting + 0.5 && box.bottom > 0;
   });
+
+  if (stuck.value >= 0) placeCover(steps[stuck.value].firstElementChild as HTMLElement);
 }
 
 const schedule = () => frame ||= requestAnimationFrame(update);
@@ -55,13 +56,10 @@ onBeforeUnmount(() => {
 const track = ref<HTMLElement>();
 const closing = ref<InstanceType<typeof NextSteps>>();
 useStepKeys(steps, active, track, band, () => closing.value!.$el);
-
-const root = ref<HTMLElement>();
-useDotWings(root);
 </script>
 
 <template>
-  <div ref="root" class="custom-page getting-started texture-dots">
+  <div class="custom-page getting-started">
     <div class="content">
       <header class="section-header with-lead">
         <h1>Getting started</h1>
@@ -73,7 +71,7 @@ useDotWings(root);
           <template v-for="(point, n) of points" :key="n">
             <div v-if="n > 0" class="dotted-divider" aria-hidden="true"></div>
             <article :id="`step-${n + 1}`" :ref="element => steps[n] = element as HTMLElement" class="step" :class="{ current: n === active }">
-              <div class="step-heading" :class="{ stuck: n === stuck }">
+              <div class="step-heading canvas-cover" :class="{ stuck: n === stuck }">
                 <span class="number" aria-hidden="true">{{ n + 1 }}</span>
                 <h3 class="card-title">{{ point.title }}</h3>
               </div>
@@ -196,8 +194,8 @@ useDotWings(root);
   padding-block: 16px;
 }
 
-/* the cover over the code passing under a pinned heading, as the Features Overview's path line: the page's colour and
-   grain, past the column and faded out at the sides and below, so no edge shows against the canvas */
+/* the cover over the code passing under a pinned heading (.canvas-cover in CustomPages.css): past the column and faded
+   out at the sides and below */
 .step-heading.stuck::before {
   --overhang: 24px;
   --fade: 16px;
@@ -205,8 +203,6 @@ useDotWings(root);
   position: absolute;
   inset: 0 calc(-1 * var(--overhang)) calc(-1 * var(--fade));
   z-index: -1;
-  background-color: var(--custom-page-bg);
-  background-image: var(--canvas-grain);
   mask-image:
     linear-gradient(to right, transparent, #000 var(--overhang), #000 calc(100% - var(--overhang)), transparent),
     linear-gradient(to bottom, #000 calc(100% - var(--fade)), transparent);

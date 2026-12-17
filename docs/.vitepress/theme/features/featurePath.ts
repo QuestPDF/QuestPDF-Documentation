@@ -4,6 +4,7 @@
    covers the heading and nothing else, a feature when the middle of its row passes the line's bottom edge. */
 
 import { onBeforeUnmount, onMounted, shallowRef, watch, type Ref } from "vue";
+import { placeCover } from "../canvasCover";
 import type { FeatureArea, FeatureNode } from "./featureTree";
 
 const middle = (element: Element) => {
@@ -25,10 +26,8 @@ export function useFeaturePath(root: Ref<HTMLElement | null>, areas: Ref<Feature
 
     if (at >= 0) {
       const line = lineOf(sections[at]) as HTMLElement;
-      const { left, top, bottom: edge } = line.getBoundingClientRect();
-      line.style.setProperty("--line-x", `${left + scrollX}px`);
-      line.style.setProperty("--line-y", `${top + scrollY}px`);
-      line.style.setProperty("--canvas-width", `${document.documentElement.clientWidth}px`);
+      const edge = line.getBoundingClientRect().bottom;
+      placeCover(line);
 
       let items: FeatureNode[] | undefined = areas.value[at].items;
       let list = sections[at].querySelector(":scope > ul");

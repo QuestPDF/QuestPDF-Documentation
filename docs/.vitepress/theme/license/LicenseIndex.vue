@@ -4,8 +4,6 @@ import {
   faBuildings, faCompass, faHandshake, faLock, faShieldCheck, faUserGroup
 } from "@fortawesome/pro-light-svg-icons";
 import Icon from "../Icon.vue";
-import { ref } from "vue";
-import { useDotWings } from "../dotWings";
 
 /* the licenses, then the terms and policies; a divider separates the two groups */
 const groups = [
@@ -20,14 +18,10 @@ const groups = [
     { icon: faLock, title: "Privacy Policy", link: "/privacy-policy.html" }
   ]
 ];
-
-const root = ref<HTMLElement>();
-useDotWings(root);
-
 </script>
 
 <template>
-  <div ref="root" class="custom-page legal-page texture-dots">
+  <div class="custom-page legal-page">
     <article class="content">
       <header class="section-header">
         <h1>QuestPDF Legal Terms</h1>
@@ -64,10 +58,6 @@ useDotWings(root);
 </template>
 
 <style scoped>
-.legal-page {
-  --dots-clear: 810px; /* the 600px cards and about 100px of air on each side */
-}
-
 .content {
   display: flex;
   flex-direction: column;

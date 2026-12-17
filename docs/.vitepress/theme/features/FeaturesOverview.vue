@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef } from "vue";
+import { computed, useTemplateRef } from "vue";
 import Icon from "../Icon.vue";
-import { useDotWings } from "../dotWings";
 import FeatureTreeNode from "./FeatureTreeNode.vue";
 import IndexFilter from "./IndexFilter.vue";
 import { useFeaturePath } from "./featurePath";
@@ -16,13 +15,10 @@ const { query, finding, visible, matches, openFirst } = useTreeFilter(featureTre
 const summary = computed(() => finding.value ? `${matches.value} ${matches.value === 1 ? "match" : "matches"}` : "");
 
 const path = useFeaturePath(useTemplateRef("root"), visible);
-
-const page = ref<HTMLElement>();
-useDotWings(page);
 </script>
 
 <template>
-  <div ref="page" class="custom-page features-page texture-dots">
+  <div class="custom-page features-page">
     <div class="content">
       <header class="section-header with-lead">
         <h1>Features Overview</h1>
@@ -63,10 +59,6 @@ useDotWings(page);
 </template>
 
 <style scoped>
-.features-page {
-  --dots-clear: 888px; /* the column and 100px of air on each side */
-}
-
 .features-page p.sub-header {
   margin-bottom: 2.5rem;
 }
@@ -175,19 +167,13 @@ useDotWings(page);
   color: var(--vp-c-text-1);
 }
 
-/* the cover over the rows passing under the line: the page's canvas, glow and grain included, repainted where the line
-   stands (--line-x and --line-y, its place in the page, come from featurePath.ts), so no edge shows */
+/* the cover over the rows passing under the line (.canvas-cover in CustomPages.css) */
 .path-line::before {
   --overhang: var(--custom-page-gutter);
   content: "";
   position: absolute;
   inset: 0 calc(-1 * var(--overhang));
   z-index: -1;
-  background-color: var(--custom-page-bg);
-  background-image: var(--canvas-layers);
-  background-size: var(--canvas-sizes);
-  background-repeat: var(--canvas-repeat);
-  background-position: calc(var(--overhang) - var(--line-x, 0px)) calc(-1 * var(--line-y, 0px));
 }
 
 @media (min-width: 60rem) {

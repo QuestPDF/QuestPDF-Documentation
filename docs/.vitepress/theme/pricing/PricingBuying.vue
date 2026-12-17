@@ -42,7 +42,7 @@ const box = (x: number, y: number, width: number, height: number) =>
                 <div class="item" :style="box(12, 140, 216, 46)">
                   <span class="sf-bar strong" :style="box(12, 13, 92, 7)" />
                   <span class="sf-bar" :style="box(12, 28, 120, 5)" />
-                  <span class="sf-accent waits price" :style="box(160, 13, 44, 20)" />
+                  <span class="sf-accent sf-waits price" :style="box(160, 13, 44, 20)" />
                 </div>
 
                 <template v-for="(widths, index) of [[104, 72], [112, 64]]" :key="index">

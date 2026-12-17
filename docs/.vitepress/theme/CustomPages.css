@@ -4,7 +4,7 @@
 :root {
   --custom-page-width: 1216px;
   --custom-page-gutter: 32px;
-  --custom-page-bg: light-dark(#F0F7FF, #0C1118);
+  --custom-page-bg: light-dark(#F5F8FD, #0C1118);
 }
 
 @media screen and (max-width: 767px) {
@@ -68,12 +68,11 @@
 /* on the layout root, so the navbar and the footer follow the page: its width, and the blue-leaning hairline under the
    navbar, around its dropdowns and above the footer (VitepressAdjustments.css), at half strength inside them. Both stay
    white in light; in dark they take the page's blue tint, the navbar the canvas just below it, where the glows tint it
-   a little more, the footer the plain canvas. The line is in the glows' hue (OKLCH 253), with as much colour as its
-   lightness allows on light; on dark it is a see-through pale blue (OKLCH 79% 0.1 258 at 12%, the dropdowns' own
-   tint), so it takes the colour of whatever it crosses. */
+   a little more, the footer the plain canvas. The line is in the canvas's hue on light; on dark it is a see-through
+   pale blue (OKLCH 79% 0.1 258 at 12%, the dropdowns' own tint), so it takes the colour of whatever it crosses. */
 .Layout:has(.custom-page) {
   --custom-page-width: 90rem;
-  --custom-page-divider: light-dark(#B2D4FD, rgba(146, 189, 251, 0.12));
+  --custom-page-divider: light-dark(#D3DFF2, rgba(146, 189, 251, 0.12));
   --custom-page-footer-bg: light-dark(#FFFFFF, #0C1118);
   --vp-nav-bg-color: light-dark(#FFFFFF, #0D1521);
   --vp-nav-screen-bg-color: var(--vp-nav-bg-color);
@@ -426,10 +425,10 @@ html.dark .custom-page :where(.panel.ringed) {
   isolation: isolate; /* keeps the wings (z-index: -1) above the canvas but below the content */
 }
 
-/* one canvas per wing, drawn and flown by useDotWings (dotWings.ts). A page whose header text or first card reaches the
-   wings sets --dots-clear to the width that must stay free, so the dots stay beside it; one whose cards reach under
-   the wings sets --dots-height to where the dots fade out. The wings run on behind the navbar and above the page by
-   --dots-bleed, so the macOS overscroll pull reveals more dots instead of an empty band. */
+/* one canvas per wing, drawn and flown by useDotWings (dotWings.ts); only the homepage hero has them. The page sets
+   --dots-clear to the width its title needs, so the dots stay beside it, and --dots-height to where they fade out.
+   The wings run on behind the navbar and above the page by --dots-bleed, so the macOS overscroll pull reveals more
+   dots instead of an empty band. */
 .texture-dots > .dot-wing {
   --dots-bleed: calc(var(--vp-nav-height) + 200px);
   --dots-mask-size: 200% calc(0.85 * var(--dots-height, 420px));
@@ -452,28 +451,6 @@ html.dark .custom-page :where(.panel.ringed) {
 .texture-dots > .dot-wing.right {
   right: 0;
   mask-image: radial-gradient(ellipse var(--dots-mask-size) at 100% var(--dots-mask-y), #000 40%, transparent 100%);
-}
-
-/* light: white dots fade with the glow under them as well, and are solid white (dotWings.ts). A second mask on the
-   glows' ellipse (centred on the page's top corner) sets their alpha so each dot stays as distinct from the canvas as a
-   dark-mode dot at the same spot. The homepage has its own masks. */
-html:not(.dark) .texture-dots:not(.home-page) > .dot-wing {
-  --dots-glow-y: calc(var(--dots-bleed) - var(--vp-nav-height));
-  --dots-light-alpha: rgba(0, 0, 0, 0.297), rgba(0, 0, 0, 0.31) 10%, rgba(0, 0, 0, 0.348) 20%, rgba(0, 0, 0, 0.42) 30%,
-      rgba(0, 0, 0, 0.546) 40%, rgba(0, 0, 0, 0.766) 50%, #000 60%;
-  mask-composite: intersect;
-}
-
-html:not(.dark) .texture-dots:not(.home-page) > .dot-wing.left {
-  mask-image:
-      radial-gradient(ellipse var(--dots-mask-size) at 0% var(--dots-mask-y), #000 40%, transparent 100%),
-      radial-gradient(ellipse var(--canvas-glow-size) at 0% var(--dots-glow-y), var(--dots-light-alpha));
-}
-
-html:not(.dark) .texture-dots:not(.home-page) > .dot-wing.right {
-  mask-image:
-      radial-gradient(ellipse var(--dots-mask-size) at 100% var(--dots-mask-y), #000 40%, transparent 100%),
-      radial-gradient(ellipse var(--canvas-glow-size) at 100% var(--dots-glow-y), var(--dots-light-alpha));
 }
 
 @media screen and (max-width: 960px) {
@@ -514,7 +491,7 @@ html.dark .custom-page .dotted-divider {
   margin: 0;
 }
 
-/* in light a shade darker than --ink-accent, as #1976D2 on the canvas is 4.35:1 (#0E70CB: 4.73) */
+/* in light a shade darker than --ink-accent, for 4.5:1 on the blue at the top of a page */
 .custom-page .dotted-label-title {
   margin: 0;
   font-size: 0.9375rem;
@@ -524,7 +501,7 @@ html.dark .custom-page .dotted-divider {
   word-spacing: 0.1em;
   text-transform: uppercase;
   text-align: center;
-  color: light-dark(#0E70CB, oklch(0.78 0.10 245));
+  color: light-dark(#0A63B5, oklch(0.78 0.10 245));
 }
 
 /* up to 700px the longest titles leave the lines a stray dot or two each */
@@ -547,9 +524,9 @@ html.dark .custom-page .dotted-divider {
    that import it. */
 
 body:has(.custom-page) {
-  /* a glow in each top corner. Its width follows the window, so the middle, behind the title, stays clear at any size; its
-     height is in px, as a percentage follows the page's. */
-  --canvas-glow: color-mix(in srgb, #2E95FF 60%, transparent);
+  /* the blue at the top of the page. Its width follows the window; its height is in px, as a percentage follows the
+     page's. */
+  --canvas-glow: #C8DCFD;
   --canvas-glow-height: 800px;
   --canvas-glow-size: 70vw var(--canvas-glow-height);
   --canvas-grain: none;
@@ -577,8 +554,8 @@ body:has(.custom-page) {
 }
 
 /* the canvas's layers, also on .canvas-cover: a box that hides what scrolls under it repaints the canvas behind it,
-   placed by --canvas-width (the page's width) and its own background-position. Under the glows, a wash across the
-   whole top (dark only, --canvas-wash). */
+   placed by --canvas-width (the page's width) and its own background-position. Dark: a glow in each top corner, so the
+   middle, behind the title, stays clear at any size, over a wash across the whole top. */
 body:has(.custom-page), .canvas-cover {
   --canvas-layers:
       var(--canvas-grain),
@@ -587,6 +564,40 @@ body:has(.custom-page), .canvas-cover {
       var(--canvas-wash, none);
   --canvas-sizes: auto, var(--canvas-width) var(--canvas-glow-height), var(--canvas-width) var(--canvas-glow-height), var(--canvas-width) var(--canvas-glow-height);
   --canvas-repeat: repeat, no-repeat, no-repeat, no-repeat;
+}
+
+/* the cover itself: a ::before that reaches --overhang past the box on each side, placed by placeCover (canvasCover.ts) */
+.canvas-cover::before {
+  background-color: var(--custom-page-bg);
+  background-image: var(--canvas-layers);
+  background-size: var(--canvas-sizes);
+  background-repeat: var(--canvas-repeat);
+  background-position: calc(var(--overhang, 0px) - var(--cover-x, 0px)) calc(-1 * var(--cover-y, 0px));
+}
+
+/* light: the blue spans the top and melts into the canvas 1000px under the navbar; a soft light behind the title, the
+   canvas's own colour on the same bell curve, leaves it on both sides. The homepage paints its band instead. */
+html:not(.dark) body:has(.custom-page) {
+  --canvas-glow-height: calc(1000px + var(--vp-nav-height));
+}
+
+@media screen and (min-width: 768px) {
+  html:not(.dark) body:has(.custom-page), html:not(.dark) .canvas-cover {
+    --canvas-layers:
+        radial-gradient(ellipse 46% 70% at 50% 17%,
+            rgba(245, 248, 253, 0.85), rgba(245, 248, 253, 0.825) 10%, rgba(245, 248, 253, 0.75) 20%,
+            rgba(245, 248, 253, 0.637) 30%, rgba(245, 248, 253, 0.501) 40%, rgba(245, 248, 253, 0.357) 50%,
+            rgba(245, 248, 253, 0.225) 60%, rgba(245, 248, 253, 0.118) 70%, rgba(245, 248, 253, 0.045) 80%,
+            rgba(245, 248, 253, 0.009) 90%, rgba(245, 248, 253, 0)),
+        linear-gradient(var(--canvas-fade));
+    --canvas-sizes: var(--canvas-width) var(--canvas-glow-height);
+    --canvas-repeat: no-repeat;
+  }
+}
+
+/* light: a faint white glow lifts the page title off the blue */
+html:not(.dark) .custom-page:not(.home-page) .section-header h1 {
+  text-shadow: 0 0 4px rgba(255, 255, 255, 0.35), 0 0 20px rgba(255, 255, 255, 0.6);
 }
 
 /* the homepage's hero is taller than the other pages' titles */
@@ -657,10 +668,21 @@ html.dark body:has(.custom-page) {
   --canvas-grain: url("/homepage/grain-dark.png");
 }
 
+/* the other pages: a greyer, dimmer blue behind their shorter titles (peak OKLCH 31% 0.088 262, the homepage's 35% 0.127) */
+html.dark body:has(.custom-page):not(:has(.home-page)) {
+  --canvas-glow: color-mix(in srgb, #2258C0 32%, transparent);
+  --canvas-wash: linear-gradient(
+      color-mix(in srgb, #2258C0 12%, transparent),
+      color-mix(in srgb, #2258C0 9%, transparent) 25%,
+      color-mix(in srgb, #2258C0 4.5%, transparent) 50%,
+      color-mix(in srgb, #2258C0 1.5%, transparent) 75%,
+      transparent);
+}
+
 /* a phone is too narrow for two corners: one glow across the top, fading down, at about the corners' average strength */
 @media screen and (max-width: 767px) {
   body:has(.custom-page) {
-    --canvas-glow: color-mix(in srgb, #2E95FF 30%, transparent);
+    --canvas-glow: color-mix(in srgb, #C8DCFD 75%, transparent);
   }
 
   body:has(.custom-page), .canvas-cover {
@@ -673,6 +695,10 @@ html.dark body:has(.custom-page) {
 
   html.dark body:has(.custom-page) {
     --canvas-glow: color-mix(in srgb, #1159DB 28%, transparent);
+  }
+
+  html.dark body:has(.custom-page):not(:has(.home-page)) {
+    --canvas-glow: color-mix(in srgb, #2258C0 21%, transparent);
   }
 }
 

@@ -1,5 +1,5 @@
 <template>
-  <section ref="root" class="custom-page document-page legal-page texture-dots">
+  <section class="custom-page document-page legal-page">
     <div class="content">
       <header class="section-header document-header">
         <a class="document-back" href="/license">
@@ -38,22 +38,13 @@
 import { faArrowLeft } from "@fortawesome/pro-solid-svg-icons";
 import Icon from "../../Icon.vue";
 import { data } from "./licenseDocuments.data";
-import { ref } from "vue";
-import { useDotWings } from "../../dotWings";
 
 const props = defineProps<{ id: string }>();
 
 const doc = data[props.id];
-
-const root = ref<HTMLElement>();
-useDotWings(root);
 </script>
 
 <style>
-
-.document-page {
-  --dots-clear: 916px; /* the 820px document card and 48px of air on each side */
-}
 
 .document-page .content {
   display: flex;
@@ -74,7 +65,7 @@ useDotWings(root);
   margin-bottom: 24px;
   font-weight: 500;
   white-space: nowrap;
-  color: var(--vp-c-brand-1);
+  color: light-dark(#0A63B5, var(--vp-c-brand-1)); /* as the dotted labels: 4.5:1 on the blue */
   transition: color 0.2s ease;
 }
 
