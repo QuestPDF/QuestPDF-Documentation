@@ -8,6 +8,7 @@ import {
 } from '@fortawesome/pro-light-svg-icons'
 import imageSizePlugin from "./markdownit-imagesize-plugin.ts";
 import {getOgImageHead, writeOgImage} from "./ogImage.ts";
+import {iconsPlugin} from "./icons.ts";
 import {statisticsPlugin} from "./statistics.ts";
 import type {ThemeConfig} from "./theme/themeConfig.ts";
 
@@ -40,6 +41,7 @@ export default defineConfig<ThemeConfig>({
       },
       plugins: [
           statisticsPlugin(),
+          iconsPlugin(),
 
           llmstxt({
               domain: 'https://www.questpdf.com',
@@ -82,8 +84,8 @@ export default defineConfig<ThemeConfig>({
 
     themeConfig: {
         logo: {
-            light: '/questpdf-logo-nav-light.webp',
-            dark: '/questpdf-logo-nav-dark.webp',
+            light: '/questpdf-logo-light.svg',
+            dark: '/questpdf-logo-dark.svg',
             alt: 'QuestPDF'
         },
         siteTitle: false,

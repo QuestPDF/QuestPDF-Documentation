@@ -83,8 +83,8 @@ const year = new Date().getFullYear();
       <template v-if="showLinks">
         <div class="brand">
           <a class="logo" href="/" aria-label="QuestPDF home">
-            <img class="light-only" src="/questpdf-logo-nav-light.webp" alt="" width="792" height="128" loading="lazy">
-            <img class="dark-only" src="/questpdf-logo-nav-dark.webp" alt="" width="792" height="128" loading="lazy">
+            <img class="light-only" src="/questpdf-logo-light.svg" alt="" width="1530" height="256" loading="lazy">
+            <img class="dark-only" src="/questpdf-logo-dark.svg" alt="" width="1530" height="256" loading="lazy">
           </a>
 
           <p class="tagline">Code-first PDF library for C#</p>

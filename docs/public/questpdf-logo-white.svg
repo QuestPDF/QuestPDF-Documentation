@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1530 256" width="1530" height="256" fill="none" role="img" aria-labelledby="qpdf-title">
+  <title id="qpdf-title">QuestPDF</title>
+  <desc>QuestPDF logo: document icon and wordmark, all-white wordmark, for the homepage's blue band</desc>
+  <defs>
+    <!-- Icon · ribbon colour: cyan to azure along the light direction (top-left to bottom-right) -->
+    <linearGradient id="qpdf-ribbon" gradientUnits="userSpaceOnUse" x1="24" y1="40" x2="232" y2="248">
+      <stop offset="0" stop-color="#0AD2FF"/>
+      <stop offset=".5" stop-color="#18A6FF"/>
+      <stop offset="1" stop-color="#2873FF"/>
+    </linearGradient>
+    <radialGradient id="qpdf-sheen" gradientUnits="userSpaceOnUse" cx="76" cy="40" r="150">
+      <stop offset="0" stop-color="#FFF" stop-opacity=".13"/>
+      <stop offset=".55" stop-color="#FFF" stop-opacity=".03"/>
+      <stop offset="1" stop-color="#FFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="qpdf-page" gradientUnits="userSpaceOnUse" x1="64" y1="64" x2="160" y2="192">
+      <stop offset=".6" stop-color="#FFF"/>
+      <stop offset="1" stop-color="#EAF6FF"/>
+    </linearGradient>
+    <linearGradient id="qpdf-fold" gradientUnits="userSpaceOnUse" x1="142" y1="82" x2="112" y2="112">
+      <stop offset="0" stop-color="#C9EEFF"/>
+      <stop offset=".35" stop-color="#9BDDFF"/>
+      <stop offset="1" stop-color="#7CCDFF"/>
+    </linearGradient>
+    <clipPath id="qpdf-clip-ribbon"><path d="M0 64H64V0H80A144 144 0 0 1 224 144V192H160A64 64 0 0 1 224 256H64A64 64 0 0 1 0 192Z"/></clipPath>
+    <clipPath id="qpdf-clip-page"><path d="M64 64H112L160 112V192H64Z"/></clipPath>
+    <!-- Ribbon volume: deep-blue inner shadow on the edges facing away from the light, thin rim light on the edges facing it -->
+    <filter id="qpdf-volume" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="9"/>
+      <feOffset dx="-4" dy="-4" result="shadeMask"/>
+      <feFlood flood-color="#0B2FB0" flood-opacity=".3"/>
+      <feComposite operator="out" in2="shadeMask"/>
+      <feComposite operator="in" in2="SourceAlpha" result="shade"/>
+      <feGaussianBlur in="SourceAlpha" stdDeviation="1.4"/>
+      <feOffset dx="1.5" dy="1.5" result="rimMask"/>
+      <feFlood flood-color="#C8F6FF" flood-opacity=".3"/>
+      <feComposite operator="out" in2="rimMask"/>
+      <feComposite operator="in" in2="SourceAlpha" result="rim"/>
+      <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="shade"/><feMergeNode in="rim"/></feMerge>
+    </filter>
+    <!-- Page elevation: wide ambient shadow plus a tight contact shadow, tinted blue so they stay clean on the ribbon -->
+    <filter id="qpdf-elevation" x="-40%" y="-30%" width="180%" height="160%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="9"/>
+      <feOffset dx="3" dy="5" result="ambientMask"/>
+      <feFlood flood-color="#0A2A8F" flood-opacity=".3"/>
+      <feComposite operator="in" in2="ambientMask" result="ambient"/>
+      <feGaussianBlur in="SourceAlpha" stdDeviation="2"/>
+      <feOffset dx="1" dy="1.5" result="contactMask"/>
+      <feFlood flood-color="#0A2A8F" flood-opacity=".22"/>
+      <feComposite operator="in" in2="contactMask" result="contact"/>
+      <feMerge><feMergeNode in="ambient"/><feMergeNode in="contact"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="qpdf-soften" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="3"/>
+    </filter>
+  </defs>
+  <g id="qpdf-icon">
+    <path fill="url(#qpdf-ribbon)" filter="url(#qpdf-volume)" d="M0 64H64V0H80A144 144 0 0 1 224 144V192H160A64 64 0 0 1 224 256H64A64 64 0 0 1 0 192Z"/>
+    <path fill="url(#qpdf-sheen)" d="M0 64H64V0H80A144 144 0 0 1 224 144V192H160A64 64 0 0 1 224 256H64A64 64 0 0 1 0 192Z"/>
+    <g clip-path="url(#qpdf-clip-ribbon)">
+      <path fill="url(#qpdf-page)" filter="url(#qpdf-elevation)" d="M64 64H112L160 112V192H64Z"/>
+    </g>
+    <g clip-path="url(#qpdf-clip-page)">
+      <path fill="#1668D8" fill-opacity=".22" filter="url(#qpdf-soften)" d="M110 75L150 115H110Z"/>
+    </g>
+    <path fill="url(#qpdf-fold)" d="M112 64L160 112H112Z"/>
+  </g>
+  <g id="qpdf-wordmark" fill-rule="evenodd">
+    <g id="qpdf-quest" fill="#FFF">
+      <path d="M478.22 187.2L494.71 203.69L473.71 224.69L457.1 208.07C443.8 216.83 427.17 221.78 407.49 221.78C351.55 221.78 320.25 181.79 320.25 128.09C320.25 74.39 351.55 34.4 407.49 34.4C463.43 34.4 494.73 74.39 494.73 128.09C494.73 150.95 489.06 171.33 478.22 187.2ZM432.93 183.91L418.59 169.57L439.59 148.56L452.59 161.56C456.84 151.83 458.75 140.28 458.75 128.09C458.75 94.84 444.52 66.37 407.49 66.37C370.46 66.37 356.23 94.84 356.23 128.09C356.23 161.33 370.46 189.81 407.49 189.81C417.62 189.81 426.04 187.68 432.93 183.91Z"/>
+      <path d="M518.23 83.14L552.57 83.14L552.57 142.92C552.57 162.75 554.58 189.98 580.74 189.98C607.78 189.98 610.5 167.57 610.5 146.11L610.5 83.14L644.84 83.14L644.84 218L614.8 218L614.8 204.17C600.44 218.62 588.81 221.85 568.85 221.85C531.22 221.85 518.23 191.76 518.23 158.65Z"/>
+      <path d="M797.77 160.06L702.95 160.06C705.98 179.07 715.25 189.97 735.39 189.97C748.73 189.97 756.28 184.23 762.65 173.1L796.63 182.81C784.07 207.65 763.54 221.74 734.99 221.74C695.56 221.74 666.34 191.98 666.34 152.58C666.34 110.96 691.87 79.36 734.99 79.36C774.74 79.36 798.13 109 798.13 147.1C798.13 151.35 797.85 155.78 797.77 160.06ZM703.91 134.9L763.11 134.9C761.47 118.04 753.16 108.91 735.69 108.91C718.18 108.91 707.13 117.97 703.91 134.9Z"/>
+      <path d="M934.57 119.32L900 125.55C896.64 113.72 889.31 108.54 876.6 108.54C869.41 108.54 857.33 110.23 857.33 119.79C857.33 140.8 935.86 128.5 935.86 177.14C935.86 209.95 907.98 221.78 879.31 221.78C847.96 221.78 825.99 209.2 819.13 177.55L853.77 172.34C858.58 186.35 866.93 192.62 882.12 192.62C890.96 192.62 901.04 189.45 901.04 178.97C901.04 156.82 823.51 169.17 823.51 121.85C823.51 91.28 851.01 79.36 877.64 79.36C905.01 79.36 928.96 90.49 934.57 119.32Z"/>
+      <path d="M990.42 45.56L1024.42 45.56L1024.42 75.44L1059.65 75.44L1059.65 109.28L1024.42 109.28L1024.42 169.4C1024.42 192.38 1037.9 189.95 1055.52 189.95L1063.31 189.95L1063.31 218.12C1055.31 219.35 1045.89 220.44 1037.75 220.44C1010.28 220.44 990.42 208.14 990.42 178.65L990.42 109.28L956.36 109.28L956.36 75.44L990.42 75.44Z"/>
+    </g>
+    <g id="qpdf-pdf-letters" fill="#FFF">
+      <path d="M1095.31 38L1174.25 38C1211.07 38 1232.95 60.7 1232.95 97.53C1232.95 134.36 1211.07 157.05 1174.25 157.05L1129.55 157.05L1129.55 218L1095.31 218ZM1129.55 69.72L1129.55 125.25L1173.35 125.25C1189.77 125.25 1198.51 113.06 1198.51 97.53C1198.51 82 1189.77 69.72 1173.35 69.72Z"/>
+      <path d="M1252.45 38L1319.04 38C1371.84 38 1399.81 78.4 1399.81 128C1399.81 177.6 1371.84 218 1319.04 218L1252.45 218ZM1286.69 70.06L1286.69 185.94L1320.04 185.94C1352.14 185.94 1363.93 155.54 1363.93 128C1363.93 100.46 1352.14 70.06 1320.04 70.06Z"/>
+      <path d="M1419.81 38L1530 38L1530 72.05L1454.05 72.05L1454.05 111.12L1515.03 111.12L1515.03 145.16L1454.05 145.16L1454.05 218L1419.81 218Z"/>
+    </g>
+  </g>
+</svg>

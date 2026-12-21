@@ -66,10 +66,11 @@
 }
 
 /* on the layout root, so the navbar and the footer follow the page: its width, and the blue-leaning hairline under the
-   navbar, around its dropdowns and above the footer (VitepressAdjustments.css), at half strength inside them. Both stay
-   white in light; in dark they take the page's blue tint, the navbar the canvas just below it, where the glows tint it
-   a little more, the footer the plain canvas. The line is in the canvas's hue on light; on dark it is a see-through
-   pale blue (OKLCH 79% 0.1 258 at 12%, the dropdowns' own tint), so it takes the colour of whatever it crosses. */
+   navbar, around its dropdowns and above the footer (VitepressAdjustments.css), at half strength inside them. The
+   footer, and the navbar once it has a surface (it is clear at the top of the page), stay white in light; in dark they
+   take the page's blue tint, the navbar the canvas just below it, where the glows tint it a little more, the footer the
+   plain canvas. The line is in the canvas's hue on light; on dark it is a see-through pale blue (OKLCH 79% 0.1 258 at
+   12%, the dropdowns' own tint), so it takes the colour of whatever it crosses. */
 .Layout:has(.custom-page) {
   --custom-page-width: 90rem;
   --custom-page-divider: light-dark(#D3DFF2, rgba(146, 189, 251, 0.12));
@@ -427,8 +428,7 @@ html.dark .custom-page :where(.panel.ringed) {
 
 /* one canvas per wing, drawn and flown by useDotWings (dotWings.ts); only the homepage hero has them. The page sets
    --dots-clear to the width its title needs, so the dots stay beside it, and --dots-height to where they fade out.
-   The wings run on behind the navbar and above the page by --dots-bleed, so the macOS overscroll pull reveals more
-   dots instead of an empty band. */
+   The wings run on behind the navbar and above the page by --dots-bleed. */
 .texture-dots > .dot-wing {
   --dots-bleed: calc(var(--vp-nav-height) + 200px);
   --dots-mask-size: 200% calc(0.85 * var(--dots-height, 420px));
@@ -523,6 +523,12 @@ html.dark .custom-page .dotted-divider {
 /* Page canvas: it lives here, not in the page components, because in dev a component's CSS loads only on the pages
    that import it. */
 
+/* no macOS rubber-band: past the page's edge the browser paints only the plain background colour, so a fast scroll would
+   pull the blue away from the window's top and show an empty, near-white strip. It has to sit on the root element. */
+html:has(.custom-page) {
+  overscroll-behavior-y: none;
+}
+
 body:has(.custom-page) {
   /* the blue at the top of the page. Its width follows the window; its height is in px, as a percentage follows the
      page's. */
@@ -605,7 +611,7 @@ body:has(.home-page) {
   --canvas-glow-height: 1000px;
 }
 
-/* light homepage: a blue band instead of the corner glows, from the top edge (under the white navbar) to the bottom of
+/* light homepage: a blue band instead of the corner glows, from the top edge (behind the clear navbar) to the bottom of
    the window, then a soft shadow in its deep blue. The hero, the statistics and the dots on it turn white
    (HomePageHero.vue, HomePageStatistics.vue, HomePageCtaButton.vue, HomePage.vue). */
 html:not(.dark) body:has(.home-page) {
@@ -645,12 +651,6 @@ html:not(.dark) body:has(.home-page) {
   html:not(.dark) body:has(.home-page) {
     --band-min-height: calc(var(--vp-nav-height) + 820px);
   }
-}
-
-/* the band starts right under the navbar, with no line. Only at the top of the page (VitePress's .top): once it
-   scrolls, the white bar needs its line over the canvas and cards. */
-html:not(.dark) .Layout:has(.home-page) .VPNavBar.top .divider-line {
-  background-color: transparent;
 }
 
 html.dark body:has(.custom-page) {

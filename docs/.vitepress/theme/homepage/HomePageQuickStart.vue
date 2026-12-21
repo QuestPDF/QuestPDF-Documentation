@@ -15,7 +15,7 @@ const probe = ref<HTMLElement | null>(null);
 /* how many lines and characters the code shows, measured once mounted (narrow layouts show fewer) */
 const shownLines = ref(session.lines);
 const columns = ref(Infinity);
-const { files, active, lines, promptIndex, promptText, typing, sent, working, finished, applied, zoom, marked, scrolled, shifted, asking, countdown, paused, resetting, unfold } = useAgentSession(windowElement, session, { lines: shownLines, columns });
+const { files, active, lines, promptIndex, promptText, typing, sent, working, finished, applied, zoom, marked, scrolled, shifted, asking, countdown, paused, scrolledDown, resetting, unfold } = useAgentSession(windowElement, session, { lines: shownLines, columns });
 
 const placeholder = "Ask the agent to change the invoice…";
 
@@ -226,7 +226,7 @@ function lineHtml(line: Line, folded: boolean, number?: number) {
             <pre ref="code" class="shiki" tabindex="0"><code v-html="codeHtml"></code><span ref="probe" class="probe" aria-hidden="true">0</span></pre>
           </div>
 
-          <div class="composer" :class="{ asking, sent, working }">
+          <div class="composer" :class="{ asking, sent, working, waiting: !scrolledDown }">
             <Icon class="composer-icon" :icon="faSparkles" />
 
             <!-- every request, hidden, under the typed one: the box is as tall as the longest from the start, so a
@@ -653,7 +653,23 @@ html.dark .window.paused .composer {
   background-image: linear-gradient(110deg, var(--composer-from) 0%, var(--composer-to) 100%);
   box-shadow: var(--composer-shadow);
   overflow: hidden;
-  transition: box-shadow 0.4s ease, opacity 0.45s ease, --composer-from 0.5s ease, --composer-to 0.5s ease, border-color 0.5s ease;
+  transition: box-shadow 0.4s ease, opacity 0.45s ease, translate 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), --composer-from 0.5s ease, --composer-to 0.5s ease, border-color 0.5s ease;
+}
+
+/* at the top of the page the window is only a glimpse under the hero, so the composer stays out of it until the page
+   scrolls; it keeps its place, so nothing moves. Beside the page it rises from under the bottom edge, the screen's or
+   the panel's, whichever cuts the window off: 48px covers its distance from either and its shadow. */
+.composer.waiting {
+  translate: 0 calc(100% + 48px);
+  pointer-events: none;
+}
+
+/* under the code it would cross the page's window, so there, as with reduced motion, it fades in */
+@media (max-width: 1023px), (prefers-reduced-motion: reduce) {
+  .composer.waiting {
+    opacity: 0;
+    translate: none;
+  }
 }
 
 .composer-icon,

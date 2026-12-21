@@ -114,6 +114,8 @@ export function useAgentSession(root: Ref<HTMLElement | null>, session: QuickSta
   const shifted = ref(0);
   /* the window is not mostly on screen, so the session and the composer's motion stand still */
   const paused = ref(true);
+  /* the page is scrolled away from the top; until then the composer is hidden and the session waits */
+  const scrolledDown = ref(false);
   /* the session fades out before it starts over */
   const resetting = ref(false);
 
@@ -246,7 +248,6 @@ export function useAgentSession(root: Ref<HTMLElement | null>, session: QuickSta
 
   let running = false;
   let inView = false;
-  let scrolledDown = false;
   let alive = true;
   let observer: IntersectionObserver | undefined;
   let countdowns = 0;
@@ -258,7 +259,7 @@ export function useAgentSession(root: Ref<HTMLElement | null>, session: QuickSta
   /* the session plays while the window is mostly on screen in a shown tab and the page is scrolled away from the top:
      on a tall screen the window shows under the hero right after load, before anyone has looked at it */
   function updatePaused() {
-    paused.value = !inView || !scrolledDown || document.hidden;
+    paused.value = !inView || !scrolledDown.value || document.hidden;
 
     if (!paused.value && !running)
       void loop();
@@ -424,6 +425,9 @@ export function useAgentSession(root: Ref<HTMLElement | null>, session: QuickSta
   resetSession();
 
   onMounted(() => {
+    scrolledDown.value = window.scrollY > 0;
+    window.addEventListener("scroll", onScroll, { passive: true });
+
     /* nothing waits to start, so nothing is dimmed as paused */
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       showFinishedSession();
@@ -438,19 +442,19 @@ export function useAgentSession(root: Ref<HTMLElement | null>, session: QuickSta
       updatePaused();
     }, { threshold: Array.from({ length: 21 }, (_, index) => index / 20) });
 
-    scrolledDown = window.scrollY > 0;
-    window.addEventListener("scroll", onScroll, { passive: true });
-
     observer.observe(root.value!);
     document.addEventListener("visibilitychange", updatePaused);
   });
 
   function onScroll() {
-    if (scrolledDown === window.scrollY > 0)
+    if (scrolledDown.value === window.scrollY > 0)
       return;
 
-    scrolledDown = !scrolledDown;
-    updatePaused();
+    scrolledDown.value = !scrolledDown.value;
+
+    /* with reduced motion there is no observer, and no session to play */
+    if (observer)
+      updatePaused();
   }
 
   onUnmounted(() => {
@@ -460,5 +464,5 @@ export function useAgentSession(root: Ref<HTMLElement | null>, session: QuickSta
     document.removeEventListener("visibilitychange", updatePaused);
   });
 
-  return { files, active, lines, promptIndex, promptText, typing, sent, working, finished, applied, zoom, marked, scrolled, shifted, asking, countdown, paused, resetting, unfold };
+  return { files, active, lines, promptIndex, promptText, typing, sent, working, finished, applied, zoom, marked, scrolled, shifted, asking, countdown, paused, scrolledDown, resetting, unfold };
 }

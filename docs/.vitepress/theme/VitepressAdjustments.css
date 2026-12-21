@@ -41,18 +41,6 @@ body {
     margin-right: 0;
 }
 
-@media (min-width: 48rem) {
-    .VPNavBar .VPNavBarSearch {
-        padding-inline-start: 2.5rem;
-    }
-}
-
-@media (min-width: 60rem) {
-    .VPNavBar .VPNavBarSearch {
-        padding-inline-start: 3.5rem;
-    }
-}
-
 .VPLink.link.active,
 .VPLink.link.active > span.link-text,
 .outline-link.active {
@@ -120,8 +108,7 @@ html.dark {
 /* Hairlines: the navbar's bottom line, the dropdowns' borders and the phone menu's lines are the page's own hairline,
    so they match the surfaces around them: the documentation's line here, a custom page's blue one on custom pages
    (CustomPages.css). The navbar sits outside the page's scope, so the layout root passes them down. The lines inside a
-   dropdown (and the footer's fine print) are --divider-soft. The separator before the theme switch and the search
-   box keep VitePress's divider. */
+   dropdown (and the footer's fine print) are --divider-soft. */
 .Layout {
     --vp-nav-divider-color: var(--doc-line);
     --divider-soft: var(--doc-line);
@@ -171,21 +158,117 @@ html:not(.dark) .menu-panel {
     color: var(--vp-c-text-1);
 }
 
-/* VitePress makes the home navbar transparent at the top of the page (and always below 60rem): restore the regular
-   surface and divider. */
-.VPNavBar.home::before {
-    background-color: var(--vp-nav-bg-color) !important;
-    backdrop-filter: var(--vp-nav-backdrop-filter) !important;
+/* On custom pages the bar is see-through over the canvas, parted from it only by a see-through line. From 60rem up it
+   stays in place while the page scrolls, so past the top it takes its regular surface, to keep its links readable over
+   the content; below that it scrolls away with the page and stays clear. The bar's state only sets these variables. */
+.VPNavBar {
+    --bar-surface: var(--vp-nav-bg-color);
+    --bar-line: var(--vp-nav-divider-color);
+    --bar-ink: var(--vp-c-text-1);
+    --bar-ink-2: var(--vp-c-text-2);
+    --bar-hover: var(--surface-hover);
+    --bar-logo: normal;
+    --bar-shadow: none;
 }
 
-.VPNavBar.home .divider-line {
-    background-color: var(--vp-nav-divider-color);
+.Layout:has(.custom-page) .VPNavBar:not(.screen-open) {
+    --bar-surface: transparent;
+    --bar-line: light-dark(rgba(20, 70, 160, 0.14), rgba(146, 189, 251, 0.12));
 }
 
-/* on custom pages the light line is 2px, as is the footer's (CustomPages.css); the dark one stays 1px */
-html:not(.dark) .Layout:has(.custom-page) .VPNavBar .divider,
-html:not(.dark) .Layout:has(.custom-page) .VPNavBar .divider-line {
-    height: 2px;
+/* the light homepage's bar lies on the blue band (CustomPages.css), so what is on it turns white */
+html:not(.dark) .Layout:has(.home-page) .VPNavBar:not(.screen-open) {
+    --bar-line: rgba(255, 255, 255, 0.18);
+    --bar-ink: #FFFFFF;
+    --bar-ink-2: rgba(255, 255, 255, 0.88);
+    --bar-hover: rgba(255, 255, 255, 0.14);
+    --bar-logo: url("/questpdf-logo-white.svg");
+}
+
+/* scrolled: back to the values at the top, plus a shadow. It is spread past the window's sides, so it does not fade out
+   towards them, and lifted by about as much, so only its soft edge shows below the bar. */
+@media (min-width: 60rem) {
+    html .Layout:has(.custom-page) .VPNavBar:not(.top):not(.screen-open) {
+        --bar-surface: var(--vp-nav-bg-color);
+        --bar-line: var(--vp-nav-divider-color);
+        --bar-shadow: 0 -6px 16px 8px light-dark(rgba(10, 40, 110, 0.12), rgba(0, 0, 0, 0.4));
+        --bar-ink: var(--vp-c-text-1);
+        --bar-ink-2: var(--vp-c-text-2);
+        --bar-hover: var(--surface-hover);
+        --bar-logo: normal;
+    }
+}
+
+/* !important: VitePress has its own surfaces for the home navbar */
+.VPNavBar::before {
+    background-color: var(--bar-surface) !important;
+    box-shadow: var(--bar-shadow);
+}
+
+.Layout .VPNavBar:not(.screen-open)::before {
+    transition: background-color 0.25s, box-shadow 0.25s;
+}
+
+.VPNavBar .divider-line {
+    background-color: var(--bar-line) !important;
+}
+
+/* set on the bar's own controls, not on the bar, because the dropdowns inside it keep the page's colours */
+.VPNavBar .VPNavBarMenuLink,
+.VPNavBar .VPNavBarMenuGroup > .button,
+.VPNavBar .VPNavBarExtra > .button,
+.VPNavBar .VPNavBarSearchButton,
+.VPNavBar .VPNavBarHamburger {
+    --vp-c-text-1: var(--bar-ink);
+    --vp-c-text-2: var(--bar-ink-2);
+    --surface-hover: var(--bar-hover);
+}
+
+/* Theme switch, a labelled row in the ⋯ menu and the phone menu (in the bar it is an icon, below): the track and its
+   border are tints of the ink around it, so they suit any surface. The knob is light in both themes. */
+.VPSwitchAppearance {
+    --switch-ink: var(--vp-c-text-1);
+    --vp-input-switch-bg-color: color-mix(in srgb, var(--switch-ink) 14%, transparent);
+    --vp-input-border-color: color-mix(in srgb, var(--switch-ink) 24%, transparent);
+    --vp-c-brand-1: color-mix(in srgb, var(--switch-ink) 60%, transparent); /* the border on hover */
+    --vp-c-neutral-inverse: light-dark(#FFFFFF, #F5F5F7); /* the knob */
+}
+
+/* the moon on the light knob */
+html.dark .VPSwitchAppearance .check {
+    --vp-c-text-1: #111111;
+}
+
+/* sized by font size, as Font Awesome does: 1em is 512 of its units, and the sun is 576 across */
+.VPSwitchAppearance .check .icon :is(.sun, .moon) {
+    inset: 0;
+    margin: auto;
+    width: 1em;
+    height: 1em;
+    font-size: 0.8125rem;
+}
+
+.VPSwitchAppearance .check .icon .sun {
+    width: 1.125em;
+    height: 1.125em;
+}
+
+/* below 48rem the search button is a bare icon */
+.VPNavBar .VPNavBarSearchButton {
+    color: var(--bar-ink);
+}
+
+.VPNavBar .VPNavBarTitle .logo {
+    content: var(--bar-logo);
+}
+
+/* on custom pages the light line is 1px while the bar is clear, and 2px, as is the footer's (CustomPages.css), once the
+   bar has its surface; the dark one is always 1px */
+@media (min-width: 60rem) {
+    html:not(.dark) .Layout:has(.custom-page) .VPNavBar:not(.top) .divider,
+    html:not(.dark) .Layout:has(.custom-page) .VPNavBar:not(.top) .divider-line {
+        height: 2px;
+    }
 }
 
 .VPNavBar .VPNavMenuLink.VPNavBarMenuLink {
@@ -419,44 +502,109 @@ html.dark .VPNavBar .VPNavBarMenu .VPNavBarMenuGroup.active > .button .text {
     }
 }
 
-/* Search */
+/* Search: an icon beside the theme button, as VitePress shows it on phones, with the links' pill on hover. The shortcut
+   becomes its tooltip. */
 @media (min-width: 48rem) {
-    /* the field is an outline on the bar, not a second surface */
-    .VPNavBar .VPNavBarSearchButton {
-        height: 40px;
-        padding: 0 8px 0 12px;
-        border: 1px solid var(--vp-c-divider);
-        border-radius: 10px;
-        background-color: var(--vp-nav-bg-color);
-        transition: border-color 0.2s;
+    .VPNavBar .content-body > .search {
+        order: 1;
+        margin-inline: 0;
+        padding: 0;
     }
 
-    /* on the dark bar, a faint white outline; :where() leaves the hover colour below the stronger rule */
-    :where(html.dark) .VPNavBar .VPNavBarSearchButton {
-        border-color: rgba(255, 255, 255, 0.12);
+    .VPNavBar .content-body > :is(.translations, .appearance, .social-links, .extra) {
+        order: 2;
+    }
+
+    .VPNavBar .VPNavBarSearchButton {
+        position: relative;
+        justify-content: center;
+        width: 44px;
+        height: 36px;
+        padding: 0;
+        border-radius: 16px;
+        font-size: 1.25rem;
+        color: var(--bar-ink);
+        background-color: transparent;
+        transition: background-color 0.2s;
     }
 
     .VPNavBar .VPNavBarSearchButton:hover {
-        border-color: var(--vp-c-brand-1);
-    }
-
-    /* the shortcut sits on the bar's own colour, like the button around it */
-    .VPNavBar .VPNavBarSearchButton .keys {
-        border-radius: 6px;
-        background-color: var(--vp-nav-bg-color);
-    }
-}
-
-@media (min-width: 80rem) {
-    .VPNavBar .VPNavBarSearchButton {
-        min-width: 220px;
+        background-color: var(--surface-hover);
     }
 
     .VPNavBar .VPNavBarSearchButton .text {
-        font-size: 0.875rem;
+        display: none;
     }
 
     .VPNavBar .VPNavBarSearchButton .keys {
-        margin-left: auto;
+        position: absolute;
+        top: calc(100% + 8px);
+        left: 50%;
+        translate: -50% 0;
+        padding: 0.375rem 0.5rem;
+        border: none;
+        border-radius: 8px;
+        color: light-dark(#FFFFFF, #111111);
+        background-color: light-dark(#333E49, #F5F5F7);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.15s;
     }
+
+    .VPNavBar .VPNavBarSearchButton:focus-visible .keys {
+        opacity: 1;
+    }
+}
+
+@media (min-width: 48rem) and (hover: hover) {
+    .VPNavBar .VPNavBarSearchButton:hover .keys {
+        opacity: 1;
+    }
+}
+
+/* Theme button: in the bar the switch is reduced to its icon, a twin of the search button, with no separator before it.
+   The icon shows the theme a click switches to; the labelled switch's knob shows the current one. VitePress's
+   !important transitions need the same here. */
+.VPNavBar .content-body > .appearance::before {
+    content: none;
+}
+
+.VPNavBar .content-body > .appearance .VPSwitchAppearance {
+    width: 44px;
+    height: 36px;
+    border: none;
+    border-radius: 16px;
+    background-color: transparent;
+    transition: background-color 0.2s !important;
+}
+
+.VPNavBar .content-body > .appearance .VPSwitchAppearance:hover {
+    background-color: var(--bar-hover);
+}
+
+.VPNavBar .content-body > .appearance .VPSwitchAppearance :is(.check, .icon) {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    height: auto;
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: none;
+    transform: none;
+    transition: none !important;
+}
+
+.VPNavBar .content-body > .appearance .VPSwitchAppearance :is(.sun, .moon) {
+    font-size: 1.25rem; /* as the search icon */
+    color: var(--bar-ink);
+}
+
+html:not(.dark) .VPNavBar .content-body > .appearance .VPSwitchAppearance .sun,
+html.dark .VPNavBar .content-body > .appearance .VPSwitchAppearance .moon {
+    opacity: 0;
+}
+
+html:not(.dark) .VPNavBar .content-body > .appearance .VPSwitchAppearance .moon,
+html.dark .VPNavBar .content-body > .appearance .VPSwitchAppearance .sun {
+    opacity: 1;
 }
