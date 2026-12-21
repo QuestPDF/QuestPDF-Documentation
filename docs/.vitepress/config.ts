@@ -37,6 +37,9 @@ export default defineConfig<ThemeConfig>({
           alias: [{
               find: /^.*\/VPSidebarItem\.vue$/,
               replacement: fileURLToPath(new URL('./theme/SidebarItem.vue', import.meta.url))
+          }, {
+              find: /^.*\/VPSwitchAppearance\.vue$/,
+              replacement: fileURLToPath(new URL('./theme/SwitchAppearance.vue', import.meta.url))
           }]
       },
       plugins: [
