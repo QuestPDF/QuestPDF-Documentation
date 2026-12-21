@@ -7,7 +7,7 @@
 
       <section class="titled-section">
         <h2 class="section-title">Built for Developers</h2>
-        <div class="card-rows">
+        <div class="panel card-stack">
           <HomePageQuickStartCards />
           <HomePageCompanion />
         </div>
@@ -15,7 +15,7 @@
 
       <section class="titled-section">
         <h2 class="section-title">Built for Production</h2>
-        <div class="card-rows">
+        <div class="panel card-grid">
           <HomePageTrust class="card-pair" />
           <HomePageEngine class="card-pair" />
         </div>
@@ -70,21 +70,48 @@ import "./figures/figure.css";
   text-align: center;
 }
 
-.card-rows {
-  display: flex;
-  flex-direction: column;
-  gap: var(--section-gap);
+/* one panel: the C# and AI cards side by side, the Companion App under them, dividers between */
+.card-stack {
+  padding: 0;
+  overflow: clip;
+}
+
+.card-stack > * + * {
+  border-top: 1px solid var(--vp-c-divider);
+}
+
+/* One panel holds the four production cards, two by two with dividers between them; each component's two cards
+   are a row, its own box set aside so the cards share the panel's grid. */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 0;
+  overflow: clip;
 }
 
 .card-pair {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--section-gap);
+  display: contents;
+}
+
+.card-grid :deep(.panel-cell:nth-child(even)) {
+  border-left: 1px solid var(--vp-c-divider);
+}
+
+.card-grid .card-pair + .card-pair :deep(.panel-cell) {
+  border-top: 1px solid var(--vp-c-divider);
 }
 
 @media screen and (max-width: 1180px) {
-  .card-pair {
+  .card-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .card-grid :deep(.panel-cell:nth-child(even)) {
+    border-left: none;
+  }
+
+  .card-grid :deep(.panel-cell:not(:first-child)) {
+    border-top: 1px solid var(--vp-c-divider);
   }
 }
 

@@ -6,7 +6,7 @@ import { leader, turn, useFigure } from "./figure";
 
 /* Hosting holds the operating system, which holds the runtime, which holds your application. Each frame has a leader
    to its row; `rows` are the rows' middles, in px from the middle of the figure. On hover the
-   application lifts and its colour fills the frames around it and their joints, from the inside out. */
+   application lifts and lights up, and its colour fills the frames around it and their joints, from the inside out. */
 const props = defineProps<{ rows: number[] }>();
 
 const { root, live } = useFigure();
@@ -26,7 +26,7 @@ const leaders = computed(() => joints.map(({ x, y }, index) => leader(x + RADIUS
     <span class="sf-waits sf-swaps frame system" :style="turn(1)" />
     <span class="sf-waits sf-swaps frame runtime" :style="turn(0)" />
     <span class="glow" />
-    <span class="sf-accent application"><Icon :icon="faFileLines" /></span>
+    <span class="sf-accent sf-waits application"><Icon :icon="faFileLines" /></span>
 
     <svg class="sf-wires leaders">
       <path v-for="(line, index) of leaders" :key="index" class="sf-wire" v-bind="line" />

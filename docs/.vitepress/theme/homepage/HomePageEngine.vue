@@ -13,7 +13,7 @@ const notes = [
 
 <template>
   <div>
-    <article class="panel engine-card">
+    <article class="panel-cell engine-card">
       <h3 class="card-title">Pure speed, without a web browser</h3>
 
       <ul class="notes" aria-label="Why no web browser is needed">

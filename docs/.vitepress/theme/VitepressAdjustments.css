@@ -7,6 +7,10 @@
     --vp-c-bg: #ffffff;
     --vp-c-bg-alt: #f6f6f8;
     --vp-c-text-2: #47505A;
+
+    /* the bar's links and icons, a shade darker than body text so they hold up on the light canvas */
+    --bar-ink-rest: #1E2833;
+    --bar-ink-rest-2: #2A3440;
 }
 
 
@@ -22,6 +26,9 @@
     /* VitePress's own whites lean to cream, which turns yellow on the blue canvas */
     --vp-c-text-1: #DEE2E8;
     --vp-c-text-2: #939AA6;
+
+    --bar-ink-rest: var(--vp-c-text-1);
+    --bar-ink-rest-2: var(--vp-c-text-2);
 }
 
 :root {
@@ -165,8 +172,8 @@ html:not(.dark) .menu-panel {
 .VPNavBar {
     --bar-surface: var(--vp-nav-bg-color);
     --bar-line: var(--vp-nav-divider-color);
-    --bar-ink: var(--vp-c-text-1);
-    --bar-ink-2: var(--vp-c-text-2);
+    --bar-ink: var(--bar-ink-rest);
+    --bar-ink-2: var(--bar-ink-rest-2);
     --bar-hover: var(--surface-hover);
     --bar-logo: normal;
     --bar-shadow: none;
@@ -199,8 +206,8 @@ html:not(.dark) .Layout:has(.home-page) .VPNavBar:not(.screen-open) {
         --bar-surface: var(--vp-nav-bg-color);
         --bar-line: var(--vp-nav-divider-color);
         --bar-shadow: 0 -6px 16px 8px light-dark(rgba(10, 40, 110, 0.12), rgba(0, 0, 0, 0.4));
-        --bar-ink: var(--vp-c-text-1);
-        --bar-ink-2: var(--vp-c-text-2);
+        --bar-ink: var(--bar-ink-rest);
+        --bar-ink-2: var(--bar-ink-rest-2);
         --bar-hover: var(--surface-hover);
         --bar-logo: normal;
         --bar-text-shadow: none;

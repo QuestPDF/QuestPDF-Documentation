@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { faCheck } from "@fortawesome/pro-regular-svg-icons";
+import { faCheck } from "@fortawesome/pro-solid-svg-icons";
 import Icon from "../Icon.vue";
 import StampedPage from "./figures/StampedPage.vue";
 import HomePagePlatformRows from "./HomePagePlatformRows.vue";
@@ -19,7 +19,7 @@ const standards: Standard[] = [
 
 <template>
   <div>
-    <article class="panel compliance">
+    <article class="panel-cell compliance">
       <h3 class="card-title">Validated, standards-compliant output</h3>
       <p class="card-description">
         Every release is tested against
@@ -30,7 +30,7 @@ const standards: Standard[] = [
 
       <ul class="standards">
         <li v-for="standard of standards" :key="standard.name" class="standard">
-          <span class="standard-check"><Icon :icon="faCheck" /></span>
+          <Icon class="standard-check" :icon="faCheck" />
           <p class="standard-text">
             <strong class="standard-name">{{ standard.name }}</strong> for {{ standard.purpose }}
           </p>
@@ -40,7 +40,7 @@ const standards: Standard[] = [
       <StampedPage />
     </article>
 
-    <article class="panel platform">
+    <article class="panel-cell platform">
       <h3 class="card-title">Runs entirely inside your application</h3>
       <p class="card-description">Document generation happens locally, in your own process. No network calls, no telemetry, no license server. Works air-gapped.</p>
 
@@ -82,21 +82,24 @@ const standards: Standard[] = [
 
 .standard {
   display: grid;
-  grid-template-columns: 24px minmax(0, 1fr);
-  gap: 1rem;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 12px;
 }
 
-/* a check on a green tile: on this card a check means "passes validation" */
+/* a bare green check, as on the pricing page's Community tier (PricingTiers.vue): it sits 1px above the first line's
+   centre, where it looks level with the text */
 .standard-check {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 6px;
-  background-color: color-mix(in srgb, var(--positive) 12%, transparent);
-  color: var(--positive);
-  font-size: 1rem;
+  width: 18px;
+  height: 18px;
+  margin-block: 2px 4px;
+  color: light-dark(#67B84D, #81C784);
+}
+
+/* dark: a light tick on a dark card looks larger, so it is a step smaller */
+html.dark .standard-check {
+  width: 16px;
+  height: 16px;
+  margin-block: 3px 5px;
 }
 
 .standard-text {

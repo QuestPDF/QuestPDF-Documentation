@@ -43,7 +43,7 @@ const cards: Card[] = [
 
 <template>
   <div class="quick-start-cards">
-    <article v-for="card of cards" :key="card.kind" class="panel quick-start-card" :class="card.kind">
+    <article v-for="card of cards" :key="card.kind" class="panel-cell quick-start-card" :class="card.kind">
       <h3 class="card-title">{{ card.title }}</h3>
 
       <ul class="notes" :aria-label="card.label">
@@ -66,7 +66,10 @@ const cards: Card[] = [
 .quick-start-cards {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--section-gap);
+}
+
+.quick-start-card + .quick-start-card {
+  border-left: 1px solid var(--vp-c-divider);
 }
 
 .quick-start-card {
@@ -84,17 +87,15 @@ const cards: Card[] = [
   --mark: light-dark(#7E57C2, #8F6CE0);
 }
 
-/* the cards' own glows go under the panel sheen */
+/* the cards' own glows, over the shared panel's sheen */
 html.dark .code-card {
   background-image:
-      var(--surface-sheen),
       radial-gradient(ellipse 90% 55% at 0% 64px, color-mix(in srgb, #64B5F6 10%, transparent), transparent),
       radial-gradient(ellipse 50% 30% at 0% 64px, color-mix(in srgb, #29B6F6 4%, transparent), transparent);
 }
 
 html.dark .agent-card {
   background-image:
-      var(--surface-sheen),
       radial-gradient(ellipse 90% 55% at 0% 64px, color-mix(in srgb, #9575CD 10%, transparent), transparent),
       radial-gradient(ellipse 50% 30% at 0% 64px, color-mix(in srgb, #AB47BC 4%, transparent), transparent);
 }
@@ -136,6 +137,11 @@ html.dark .quick-start-card .card-title {
 @media screen and (max-width: 760px) {
   .quick-start-cards {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .quick-start-card + .quick-start-card {
+    border-left: none;
+    border-top: 1px solid var(--vp-c-divider);
   }
 }
 

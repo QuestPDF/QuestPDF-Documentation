@@ -57,8 +57,8 @@ import HomePageCtaButton from "./HomePageCtaButton.vue";
    a royal blue around it, both on the bell curve. The layer reaches from the top of the page to 480px under the hero,
    behind everything on the page and over its canvas. */
 html.dark .hero {
-  --horizon-core: oklch(0.84 0.1 230 / 0.18);
-  --horizon-blue: oklch(0.62 0.19 256 / 0.306);
+  --horizon-core: oklch(0.84 0.1 230 / 0.13);
+  --horizon-blue: oklch(0.62 0.19 256 / 0.23);
 
   position: relative;
 }

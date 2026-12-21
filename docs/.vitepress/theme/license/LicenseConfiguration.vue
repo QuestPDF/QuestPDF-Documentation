@@ -40,8 +40,8 @@ const facts = [
         <p class="sub-header">Configuring the license takes one line of code. Choose the license that applies to your organization and add it to your application's startup code, so it runs before the first PDF is generated.</p>
       </header>
 
-      <div class="grid">
-        <section v-for="license of licenses" :key="license.name" class="panel narrow license">
+      <div class="panel narrow grid">
+        <section v-for="license of licenses" :key="license.name" class="panel-cell license">
           <div>
             <h2 class="card-title">{{ license.name }}</h2>
             <p class="card-description">{{ license.text }}</p>
@@ -52,7 +52,7 @@ const facts = [
           </div>
         </section>
 
-        <section class="panel narrow ringed facts" aria-label="What the license setup involves">
+        <section class="panel-cell facts" aria-label="What the license setup involves">
           <ul class="points">
             <li v-for="fact of facts" :key="fact.text">
               <Icon :icon="fact.icon" />
@@ -89,12 +89,17 @@ const facts = [
   text-wrap: balance;
 }
 
+/* one panel: a cell per license and the facts, with lines between them */
 .grid {
   display: flex;
   flex-direction: column;
-  gap: var(--section-gap);
+  padding: 0;
   width: 100%;
   max-width: 600px;
+}
+
+.grid > .panel-cell + .panel-cell {
+  border-top: 1px solid var(--vp-c-divider);
 }
 
 .license {
@@ -126,7 +131,7 @@ const facts = [
 
 /* from one edge of the card to the other */
 hr {
-  margin: 24px calc(2px - var(--panel-padding-x));
+  margin: 24px calc(-1 * var(--panel-padding-x));
   border: none;
   border-top: 1px solid var(--vp-c-divider);
 }
@@ -149,6 +154,14 @@ hr {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     max-width: 1216px;
+  }
+
+  .grid > .panel-cell:nth-child(even) {
+    border-left: 1px solid var(--vp-c-divider);
+  }
+
+  .grid > .panel-cell:nth-child(2) {
+    border-top: none;
   }
 }
 </style>

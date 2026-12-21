@@ -24,8 +24,9 @@ export function leader(fromX: number, fromY: number, toX: number, toY: number, {
   };
 }
 
-/* A figure is a finished picture that makes one short gesture when its card comes under the pointer, moved or scrolled
-   there: it is `live` (.sf-live) while it is. Nothing moves on touch or with reduced motion. */
+/* A figure is a finished picture that makes one short gesture when its card (or its cell of a shared panel) comes under
+   the pointer, moved or scrolled there: it is `live` (.sf-live) while it is. Nothing moves on touch or with reduced
+   motion. */
 export function useFigure() {
   const root = ref<HTMLElement>();
   const live = ref(false);
@@ -48,7 +49,7 @@ export function useFigure() {
     if (reducedMotion())
       return;
 
-    card = root.value!.closest<HTMLElement>(".panel");
+    card = root.value!.closest<HTMLElement>(".panel-cell, .panel");
     card?.addEventListener("pointerenter", onEnter);
     card?.addEventListener("pointerleave", onLeave);
   });

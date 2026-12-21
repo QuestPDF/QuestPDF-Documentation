@@ -159,8 +159,16 @@ const { root, live } = useFigure();
   border-radius: 50%;
   box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.14),
-      0 0 0 4px color-mix(in srgb, var(--mark) 18%, var(--paper)); /* its edge, as the seal's */
+      0 0 0 4px var(--mark-edge-rest); /* its edge, as the seal's */
   font-size: 1rem;
+}
+
+/* lit, its edge takes the accent's tint, over the one at rest */
+.approved::before {
+  box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      0 0 0 4px color-mix(in srgb, var(--mark) 18%, var(--paper)),
+      0 6px 16px -6px var(--accent-shadow);
 }
 
 </style>

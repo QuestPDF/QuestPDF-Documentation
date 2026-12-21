@@ -18,8 +18,8 @@ const box = (x: number, y: number, width: number, height: number) =>
   <article class="content">
     <h2 class="section-title">Buying Through Procurement</h2>
 
-    <div class="routes">
-      <section class="panel quote-card">
+    <div class="panel routes">
+      <section class="panel-cell quote-card">
         <div class="layout">
           <div class="text">
             <h3 class="card-title">Need a Formal Quote?</h3>
@@ -56,7 +56,7 @@ const box = (x: number, y: number, width: number, height: number) =>
         </div>
       </section>
 
-      <section class="panel reseller-card">
+      <section class="panel-cell reseller-card">
         <h3 class="card-title">Purchasing via a Software Reseller?</h3>
         <p class="card-description">Licenses can be ordered through any software reseller. No partner agreement is required, and the license is issued to your company.</p>
 
@@ -80,18 +80,29 @@ const box = (x: number, y: number, width: number, height: number) =>
 }
 
 
+/* One panel holds both routes, side by side with a divider between them, or stacked on narrower screens. */
 .routes {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--section-gap);
   width: 100%;
   margin: 0 auto;
+  padding: 0;
+  overflow: clip;
+}
+
+.reseller-card {
+  border-left: 1px solid var(--vp-c-divider);
 }
 
 @media screen and (max-width: 1240px) {
   .routes {
     grid-template-columns: minmax(0, 1fr);
     max-width: 1040px;
+  }
+
+  .reseller-card {
+    border-left: none;
+    border-top: 1px solid var(--vp-c-divider);
   }
 }
 

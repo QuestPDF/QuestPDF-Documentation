@@ -64,10 +64,6 @@ const groups = [
   align-items: center;
 }
 
-.section-header h1 {
-  margin-bottom: var(--header-gap);
-}
-
 .plain-language,
 .documents,
 .dotted-divider {

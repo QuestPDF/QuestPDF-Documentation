@@ -263,35 +263,37 @@ onBeforeUnmount(() => clearTimeout(copiedTimer));
 
       <div class="dotted-divider"></div>
 
-      <section class="panel narrow side-card company">
-        <div class="icon-tile">
-          <Icon class="love" :icon="faHeart" />
-        </div>
-
-        <div>
-          <h2 class="card-title">Proudly Developed By</h2>
-          <div class="company-details">
-            <p class="card-description">{{ business.name }}</p>
-            <p class="card-description"><span v-for="line of business.address" :key="line">{{ line }}</span></p>
-            <p class="card-description">VAT {{ business.vat }}</p>
+      <div class="panel narrow side-cards">
+        <section class="panel-cell side-card company">
+          <div class="icon-tile">
+            <Icon class="love" :icon="faHeart" />
           </div>
-        </div>
-      </section>
 
-      <section class="panel narrow side-card paddle">
-        <div class="icon-tile">
-          <Icon :icon="faMoneyBills" />
-        </div>
-
-        <div>
-          <h2 class="card-title">Payments Are Handled by Paddle</h2>
-          <p class="card-description">We collaborate with Paddle, our authorised reseller and Merchant of Record, to process payments securely and ensure worldwide tax compliance. Paddle issues your invoice, while the license comes from QuestPDF.</p>
-          <div class="actions">
-            <a class="action" :href="paddleProcurement" target="_blank">Paddle Vendor Details and W-9</a>
-            <a class="action" :href="paddleSupport" target="_blank">Contact Paddle</a>
+          <div>
+            <h2 class="card-title">Proudly Developed By</h2>
+            <div class="company-details">
+              <p class="card-description">{{ business.name }}</p>
+              <p class="card-description"><span v-for="line of business.address" :key="line">{{ line }}</span></p>
+              <p class="card-description">VAT {{ business.vat }}</p>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+
+        <section class="panel-cell side-card paddle">
+          <div class="icon-tile">
+            <Icon :icon="faMoneyBills" />
+          </div>
+
+          <div>
+            <h2 class="card-title">Payments Are Handled by Paddle</h2>
+            <p class="card-description">We collaborate with Paddle, our authorised reseller and Merchant of Record, to process payments securely and ensure worldwide tax compliance. Paddle issues your invoice, while the license comes from QuestPDF.</p>
+            <div class="actions">
+              <a class="action" :href="paddleProcurement" target="_blank">Paddle Vendor Details and W-9</a>
+              <a class="action" :href="paddleSupport" target="_blank">Contact Paddle</a>
+            </div>
+          </div>
+        </section>
+      </div>
 
       <span class="visually-hidden" aria-live="polite">{{ copied ? "Copied" : "" }}</span>
     </article>
@@ -309,12 +311,9 @@ onBeforeUnmount(() => clearTimeout(copiedTimer));
   align-items: center;
 }
 
-.section-header h1 {
-  margin-bottom: var(--header-gap);
-}
-
 .topic-groups,
 .side-card,
+.side-cards,
 .content > .dotted-divider {
   width: 100%;
   max-width: 720px;
@@ -465,7 +464,6 @@ onBeforeUnmount(() => clearTimeout(copiedTimer));
   display: flex;
   align-items: flex-start;
   gap: 20px;
-  margin-top: var(--section-gap);
 }
 
 /* the title's 32px line sits on the middle of the 48px tile */
@@ -474,9 +472,13 @@ onBeforeUnmount(() => clearTimeout(copiedTimer));
   padding-top: 8px;
 }
 
-/* the divider brings its own margins */
-.dotted-divider + .side-card {
-  margin-top: 0;
+/* the company and Paddle cards share one panel, a line between them */
+.side-cards {
+  padding: 0;
+}
+
+.side-card + .side-card {
+  border-top: 1px solid var(--vp-c-divider);
 }
 
 /* apart from the last group as the groups are from each other, so it does not read as part of it */

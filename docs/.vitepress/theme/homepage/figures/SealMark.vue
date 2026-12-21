@@ -60,7 +60,7 @@ const [checkWidth, checkHeight, , , checkPath] = faCheck.icon;
 }
 
 .rest .edge {
-  fill: color-mix(in srgb, var(--mark) 18%, var(--paper));
+  fill: var(--mark-edge-rest);
 }
 
 .lit .edge {

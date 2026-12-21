@@ -4,7 +4,7 @@ import SpreadFigure from "./figures/SpreadFigure.vue";
 </script>
 
 <template>
-  <article class="panel features-card">
+  <article class="panel-cell features-card">
     <h3 class="card-title">{{ featureCount }}+ document features</h3>
     <p class="card-description">Precise typography, flexible layouts, rich visual content and fine control over every page. Everything you need to build professional documents.</p>
     <a class="action primary" href="/features-overview.html">Explore features</a>

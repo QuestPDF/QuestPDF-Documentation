@@ -38,7 +38,7 @@
   /* Space */
   --title-gap: 20px; /* a card's title to its text */
   --actions-gap: 28px; /* a card's text to its buttons */
-  --header-gap: 56px; /* a page's title to its first card */
+  --header-gap: 40px; /* a page's title to its first card, when no sub-header comes between them */
   --measure: 53ch; /* about 72 characters: the average letter of Inter is narrower than its zero */
 
   /* Shape: a row sits 8px inside its panel, so its corners are 8px tighter */
@@ -61,7 +61,7 @@
 
 @media screen and (max-width: 700px) {
   :root {
-    --header-gap: 48px;
+    --header-gap: 32px;
   }
 }
 
@@ -114,9 +114,9 @@
 }
 
 .custom-page h1 {
-  font-size: clamp(2.25rem, 25.8px + 2.6vw, 2.75rem);
+  font-size: clamp(2.25rem, 25.8px + 2.6vw, 2.5rem);
   font-weight: 700;
-  line-height: clamp(2.5rem, 24.7px + 3.9vw, 3.25rem);
+  line-height: clamp(2.5rem, 24.7px + 3.9vw, 3rem);
   letter-spacing: var(--tracking-display);
   margin-bottom: 2rem;
   color: var(--ink-title);
@@ -174,6 +174,11 @@
 
 /* Features Overview and the Companion page open with a sentence under the title: larger, in text-1 under the
    darker title. Its size and the header's width hold the Features Overview's sentence in two lines, even where a browser sets the text a little wider. */
+/* a title on its own is nearer the page's first card than one with a sub-header under it */
+.custom-page .section-header > h1:only-child {
+  margin-bottom: var(--header-gap);
+}
+
 .custom-page :where(.section-header.with-lead) {
   max-width: 45rem;
 }
@@ -252,24 +257,20 @@ html.dark .custom-page p.sub-header {
   --surface-edge:
       inset 0 0 0 1px color-mix(in srgb, var(--vp-c-text-1) 7%, transparent),
       0 1px 2px rgba(16, 24, 40, 0.04),
-      0 16px 40px -20px rgba(16, 24, 40, 0.16),
-      0 2px 24px transparent; /* the hover's halo */
-  --surface-edge-hover: /* the same shadows in other colours, so a fade between the two moves nothing */
-      inset 0 0 0 1px color-mix(in srgb, var(--vp-c-text-1) 7%, transparent),
-      0 1px 2px rgba(16, 24, 40, 0.06),
-      0 16px 40px -20px rgba(16, 24, 40, 0.12),
-      0 2px 24px rgba(16, 24, 40, 0.1);
-  --surface-hairline-hover: light-dark(color-mix(in srgb, var(--vp-c-text-1) 14%, transparent), rgba(255, 255, 255, 0.055));
+      0 16px 40px -20px rgba(16, 24, 40, 0.16);
   --surface-rim: linear-gradient(180deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.25) 50%, rgba(255, 255, 255, 0));
   --surface-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 160px);
 }
 
 html.dark {
-  --surface: rgba(255, 255, 255, 0.02);
+  /* see-through, so a card is always a step lighter than what is behind it, the glow at the top of a page included.
+     Tinted in the site's blue (hue 219°, as the canvas's glow #2258C0 / #1159DB and the menus' #8FB8FF), not white. */
+  --surface: rgba(224, 235, 255, 0.04);
   --surface-inner: rgba(0, 0, 0, 0.4);
   --surface-edge: none;
-  --surface-edge-hover: none;
-  --surface-rim: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03) 50%, rgba(255, 255, 255, 0.012));
+  /* the rim is the page's hairline (--custom-page-divider: see-through pale blue at 12%), lit a little from above: it
+     never fades below the dividers inside the card, so the lines that split a panel meet its edge at the same strength */
+  --surface-rim: linear-gradient(180deg, rgba(146, 189, 251, 0.2), rgba(146, 189, 251, 0.12) 50%);
   --surface-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.025), rgba(255, 255, 255, 0) 160px);
 }
 
@@ -279,8 +280,11 @@ html.dark {
   --panel-padding-x: clamp(24px, 4.14vw - 4.95px, 48px);
   --section-gap: 24px; /* between cards, and between sections without a title */
   --title-space: 72px; /* above a section's title */
-  /* VitePress's light divider is too faint on white */
-  --vp-c-divider: light-dark(#D9DEE3, #2A2F37);
+  /* VitePress's light divider is too faint on white; dark takes the page's see-through blue hairline, the navbar's and
+     the panels' rim, rather than an opaque grey that turns neutral over the blue glows */
+  --vp-c-divider: light-dark(#D9DEE3, rgba(146, 189, 251, 0.12));
+  /* the cards are flat: no sheen down from their top edge (the navbar's dropdowns, outside the page, keep theirs) */
+  --surface-sheen: none;
 }
 
 /* cards in two columns need their width, so the sides reach 64px only at 1280px */
@@ -324,38 +328,10 @@ html:not(.dark) .Layout:has(.custom-page) > footer {
   mask-composite: exclude;
 }
 
-/* The homepage's cards and the pricing page's tiers and procurement cards light up a little under the pointer: a
-   hairline over the rim, with a soft halo on light and a breath of white on dark. Only opacity and shadow colour fade,
-   nothing moves. The shadow is the card's own, as some cards clip their layers. Touch screens keep :hover after a tap,
-   so they stay out. */
-@media (hover: hover) {
-  .home-page :where(.panel),
-  .pricing-page :where(.license-tier, .quote-card, .reseller-card) {
-    transition: box-shadow 0.4s ease;
-  }
-
-  .home-page :where(.panel:hover),
-  .pricing-page :where(.license-tier:hover, .quote-card:hover, .reseller-card:hover) {
-    box-shadow: var(--surface-edge-hover);
-  }
-
-  .home-page :where(.panel)::after,
-  .pricing-page :where(.license-tier, .quote-card, .reseller-card)::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    pointer-events: none;
-    background-color: light-dark(transparent, rgba(255, 255, 255, 0.012));
-    box-shadow: inset 0 0 0 1px var(--surface-hairline-hover);
-    opacity: 0;
-    transition: opacity 0.4s ease;
-  }
-
-  .home-page :where(.panel:hover)::after,
-  .pricing-page :where(.license-tier:hover, .quote-card:hover, .reseller-card:hover)::after {
-    opacity: 1;
-  }
+/* one card's share of a panel that holds several, divided by lines: the panel keeps no padding of its own */
+.custom-page :where(.panel-cell) {
+  position: relative;
+  padding: var(--panel-padding-y) var(--panel-padding-x);
 }
 
 /* a card up to 720px wide: 48px from a tablet up */
@@ -381,25 +357,8 @@ html.dark .custom-page :where(.panel.ringed) {
 }
 
 /* the glass rim sits inside the 2px border, so its corners are 2px tighter than the card's */
-.custom-page :where(.panel.ringed)::before,
-.custom-page :where(.panel.ringed)::after {
+.custom-page :where(.panel.ringed)::before {
   border-radius: calc(var(--radius-panel) - 2px);
-}
-
-/* under the pointer the ringed pricing tier's blue ring is its hairline: the halo around it deepens, and a grey
-   line inside the blue would only blur it. Dark keeps its drop shadow (the html.dark rule wins) and gets the breath
-   of white. */
-@media (hover: hover) {
-  .pricing-page :where(.license-tier.ringed:hover) {
-    box-shadow:
-        var(--surface-edge-hover),
-        0 0 0 6px color-mix(in srgb, var(--ring) 18%, transparent),
-        0 24px 48px -24px color-mix(in srgb, var(--ring) 35%, transparent);
-  }
-
-  .pricing-page :where(.license-tier.ringed)::after {
-    box-shadow: none;
-  }
 }
 
 .custom-page .icon-tile {
@@ -425,29 +384,36 @@ html.dark .custom-page :where(.panel.ringed) {
   height: 4px;
   margin: 48px auto;
   pointer-events: none;
-  /* --dotted-divider-dot, set on an ancestor, recolours the dots */
-  background-image: radial-gradient(circle, var(--dotted-divider-dot, color-mix(in srgb, color-mix(in srgb, #1E88E5 85%, var(--vp-c-text-1)) 40%, transparent)) 1px, transparent 1.5px);
+  background-image: radial-gradient(circle, color-mix(in srgb, color-mix(in srgb, #1E88E5 85%, var(--vp-c-text-1)) 40%, transparent) 1px, transparent 1.5px);
   background-size: 20px 4px;
   background-position: center;
   mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
 }
 
 html.dark .custom-page .dotted-divider {
-  background-image: radial-gradient(circle, var(--dotted-divider-dot, color-mix(in srgb, var(--vp-c-text-1) 16%, transparent)) 1px, transparent 1.5px);
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--vp-c-text-1) 16%, transparent) 1px, transparent 1.5px);
 }
 
-/* a group's label set into a dotted line, in a soft tint of the accent (Pricing FAQ, Contact) */
+/* a group's label set into a hairline, in a soft tint of the accent (Pricing FAQ, Contact) */
 .custom-page .dotted-label {
-  --dotted-divider-dot: color-mix(in srgb, var(--ink-accent) 45%, transparent);
-
   display: flex;
   align-items: center;
   gap: 24px;
 }
 
-.custom-page .dotted-label > .dotted-divider {
+/* html.dark too, or its dotted background-image would paint over the line */
+.custom-page .dotted-label > .dotted-divider,
+html.dark .custom-page .dotted-label > .dotted-divider {
   flex: 1;
+  height: 1px;
   margin: 0;
+  background: color-mix(in srgb, var(--ink-accent) 22%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 40%);
+}
+
+.custom-page .dotted-label > .dotted-divider:last-child,
+html.dark .custom-page .dotted-label > .dotted-divider:last-child {
+  mask-image: linear-gradient(270deg, transparent, #000 40%);
 }
 
 /* in light a shade darker than --ink-accent, for 4.5:1 on the blue at the top of a page */
@@ -463,7 +429,7 @@ html.dark .custom-page .dotted-divider {
   color: light-dark(#0A63B5, oklch(0.78 0.10 245));
 }
 
-/* up to 700px the longest titles leave the lines a stray dot or two each */
+/* up to 700px the longest titles leave the lines only a stub each */
 @media screen and (max-width: 700px) {
   .custom-page .dotted-label {
     justify-content: center;

@@ -1,5 +1,5 @@
 <template>
-  <div class="panel companion">
+  <div class="panel-cell companion">
     <div class="companion-text">
       <h3 class="card-title">Companion App</h3>
       <p class="card-description">Make a change, see the result. Hot-&#8288;reload keeps the preview in sync, so every tweak is quick and effortless.</p>

@@ -62,8 +62,8 @@ const actions: Action[] = [
         <h1 class="purchase-title">Thank you! Please check your email inbox for license confirmation and setup instructions.</h1>
       </header>
 
-      <div class="purchase-cards">
-        <section class="panel narrow success-card">
+      <div class="panel narrow purchase-cards">
+        <section class="panel-cell success-card">
           <div class="description-items">
             <div v-for="item in items" :key="item.title" class="description-item">
               <div class="icon-tile">
@@ -81,7 +81,7 @@ const actions: Action[] = [
           </div>
         </section>
 
-        <section class="panel narrow assistance-card">
+        <section class="panel-cell assistance-card">
           <div>
             <h2 class="card-title">Do you need assistance?</h2>
             <p class="card-description">
@@ -144,10 +144,11 @@ const actions: Action[] = [
   font-size: 18px;
 }
 
+/* one panel: the purchase's next steps, then the support note under a line */
 .purchase-cards {
   display: flex;
   flex-direction: column;
-  gap: var(--section-gap);
+  padding: 0;
   width: 100%;
   max-width: 720px; /* the Contact page width */
 }
@@ -196,6 +197,7 @@ const actions: Action[] = [
 .assistance-card {
   display: flex;
   flex-direction: column;
+  border-top: 1px solid var(--vp-c-divider);
 }
 
 .assistance-card a.action {

@@ -83,7 +83,8 @@ import { faqCategories as categories } from "./faq";
   font-size: var(--text-lead);
   line-height: var(--leading-lead);
   font-weight: 400;
-  color: var(--vp-c-text-2);
+  /* dark: halfway to the open question's white, as the answers are; plain text-2 reads too dim on the dark card */
+  color: light-dark(var(--vp-c-text-2), color-mix(in srgb, var(--vp-c-text-1), var(--vp-c-text-2)));
 }
 
 /* dark text on white reads lighter than light on dark */

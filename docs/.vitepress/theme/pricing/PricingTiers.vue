@@ -4,25 +4,20 @@
       <h1>Perpetual Licensing</h1>
     </header>
 
-    <div class="license-tiers">
-      <section v-for="license of licenses" :key="license.name" class="license-tier panel narrow"
-               :class="[license.name, { ringed: license.name === 'professional' }]">
-        <div v-if="license.name === 'professional'" class="tag"><Icon :icon="faStar" />Most Popular</div>
-
+    <div class="license-tiers panel narrow">
+      <section v-for="license of licenses" :key="license.name" class="license-tier" :class="license.name">
         <header>
-          <div class="tier-name">{{ license.name }}</div>
+          <h2 class="tier-name">{{ license.name }}</h2>
 
-          <div v-if="license.price">
+          <div v-if="license.price" class="price">
             <span class="price-value">${{ license.price.toLocaleString("en-US") }}</span>
             <span class="price-tax">+ local tax</span>
           </div>
 
-          <p v-else class="price-value price-free">Free forever</p>
+          <p v-else class="price price-value">Free forever</p>
 
           <div class="tier-description" v-html="license.description" />
         </header>
-
-        <hr>
 
         <div class="details">
           <div v-for="detail of license.details" :key="detail" class="details-item">
@@ -44,7 +39,7 @@
 </template>
 
 <script setup lang="ts">
-import { faStar, faCheck } from "@fortawesome/pro-solid-svg-icons";
+import { faCheck } from "@fortawesome/pro-solid-svg-icons";
 import Icon from "../Icon.vue";
 
 import {usePaddle} from "../paddle";
@@ -137,129 +132,76 @@ const licenses = [
 }
 
 
-/* Each card is a subgrid of six shared rows, so sections line up across the cards; the children are pinned to their
-   rows because only the professional card has the tag. */
-
-.section-header h1 {
-  margin-bottom: var(--header-gap);
-}
+/* One panel holds the three tiers, each a subgrid of four shared rows so their sections line up, with a divider
+   between neighbours. */
 
 .license-tiers {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: repeat(6, auto); /* tag, header, divider, details, action, footnote */
-  gap: 0 var(--section-gap);
+  grid-template-rows: repeat(4, auto); /* header, details, action, footnote */
+  padding: 0;
 }
 
 .license-tier {
   display: grid;
   grid-template-rows: subgrid;
-  grid-row: span 6;
+  grid-row: span 4;
   justify-items: start;
   align-items: start;
   padding: var(--panel-padding-y) var(--panel-padding-x);
 }
 
-.license-tier .tag { grid-row: 1; }
-.license-tier header { grid-row: 2; }
-.license-tier hr { grid-row: 3; }
-.license-tier .details { grid-row: 4; }
-.license-tier .action { grid-row: 5; }
-.license-tier .footnote { grid-row: 6; }
-
-.license-tier hr {
-  margin: 32px 0;
-  border: none;
-  border-top: 1px solid var(--vp-c-divider);
-  width: 100%
+.license-tier + .license-tier {
+  border-left: 1px solid var(--vp-c-divider);
 }
 
-
-.license-tier.professional {
-  z-index: 1;
-}
-
-.license-tier.community {
-  border-radius: var(--radius-panel) 0 0 var(--radius-panel);
-  margin: 48px 0;
-}
-
-.license-tier.enterprise {
-  border-radius: 0 var(--radius-panel) var(--radius-panel) 0;
-  margin: 48px 0;
-}
-
-
-/* The badge fills the 46px by which the professional card rises above its neighbours; the tracked capitals need a
-   wider word space, or "MOST POPULAR" runs together. */
-.license-tier .tag {
-  justify-self: stretch;
-  margin: calc(-1 * var(--panel-padding-y)) calc(-1 * var(--panel-padding-x)) 0;
-  height: 46px;
-  border-radius: calc(var(--radius-panel) - 2px) calc(var(--radius-panel) - 2px) 0 0;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  white-space: nowrap;
-
-  color: light-dark(var(--action), #7CC4FF);
-  background-color: light-dark(#FFFFFF, transparent);
-  box-shadow: inset 0 -2px 0 light-dark(rgba(33, 150, 243, 0.2), rgba(100, 181, 246, 0.14));
-  font-size: 0.875rem;
-  font-weight: 700;
-  line-height: 1;
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-label);
-  word-spacing: 4px;
-}
-
-.license-tier .tag .icon {
-  font-size: 1rem;
-  color: light-dark(var(--action), #7CC4FF);
-}
-
-html.dark .license-tier .tag {
-  gap: 10px;
-  font-weight: 600;
-}
+.license-tier header { grid-row: 1; }
+.license-tier .details { grid-row: 2; margin-top: 32px; }
+.license-tier .action { grid-row: 3; }
+.license-tier .footnote { grid-row: 4; }
 
 
 .license-tier header {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 24px;
+  gap: 16px;
 }
 
+/* the name is a heading in its tier's colour, written as a word: the key is lowercase */
 .license-tier .tier-name {
-  border-radius: 12px;
-  padding: 6px 24px;
+  margin: 0;
+  font-size: var(--text-title);
+  line-height: var(--leading-title);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-label);
-  font-size: 0.875rem;
+  letter-spacing: var(--tracking-title);
+  text-transform: capitalize;
 }
 
+/* light: Material's green 700, about 4.1:1 on white, enough for a bold title */
 .license-tier.community .tier-name {
-  background-color: light-dark(#67B84D33, #4CAF5022);
-  color: light-dark(#1B5E20, #A5D6A7);
+  color: light-dark(#388E3C, #A5D6A7);
 }
 
 .license-tier.professional .tier-name {
-  background-color: var(--action);
-  color: white;
+  color: light-dark(var(--action), #7CC4FF);
 }
 
 .license-tier.enterprise .tier-name {
-  background-color: light-dark(#212121, #EEEEEE);
-  color: light-dark(white, #212121);
+  color: light-dark(#212121, #EEEEEE);
+}
+
+/* the price and its note share a baseline, in a row of one height, so the three descriptions start on one line */
+.license-tier .price {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  height: 2.5rem;
 }
 
 .license-tier .price-value {
-  font-size: 2.25rem;
-  line-height: 2.25rem;
+  font-size: 2.5rem;
+  line-height: 2.5rem;
   font-weight: 700;
   letter-spacing: var(--tracking-display);
   font-variant-numeric: tabular-nums;
@@ -267,20 +209,19 @@ html.dark .license-tier .tag {
 }
 
 .license-tier .price-tax {
-  margin-left: 8px;
-  font-weight: 400;
-  color: var(--vp-c-text-1);
+  font-size: 1rem;
+  color: var(--vp-c-text-2);
   white-space: nowrap;
 }
 
-.license-tier .price-free {
-  opacity: 0.9;
-}
-
+/* in the list's colour */
 .license-tier .tier-description {
   color: var(--vp-c-text-1);
   font-size: 1rem;
+  font-weight: 500;
   line-height: 1.625rem;
+  text-wrap: pretty;
+  margin-top: 16px; /* 32px below the price with the header's gap */
 }
 
 
@@ -311,12 +252,14 @@ html.dark .check-icon {
   margin-block: 3px 5px;
 }
 
+/* no single word left on a line of its own */
 .details-item p {
   color: var(--vp-c-text-1);
+  text-wrap: pretty;
 }
 
 .license-tier.community .check-icon {
-  color: light-dark(#67B84D, #81C784);
+  color: light-dark(#388E3C, #A5D6A7); /* the tier name's green */
 }
 
 .license-tier.professional .check-icon {
@@ -330,7 +273,7 @@ html.dark .check-icon {
 
 .license-tier .action {
   justify-self: stretch;
-  margin-top: 32px;
+  margin-top: 44px;
 }
 
 /* see CustomPages.css for --fill */
@@ -413,6 +356,7 @@ html.dark .check-icon {
 .license-tier .footnote {
   place-self: normal;
   text-align: center;
+  text-wrap: balance;
   margin-top: 16px;
 
   font-size: var(--text-label);
@@ -442,24 +386,17 @@ html.dark .check-icon {
   .license-tiers {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: var(--section-gap);
+    max-width: 560px;
+    margin-inline: auto;
   }
 
   .license-tier {
     grid-template-rows: auto; /* subgrid has no parent grid here */
-    width: 100%;
-    max-width: 560px;
   }
 
-  .license-tier .tag {
-    margin-bottom: var(--panel-padding-y);
-  }
-
-  .license-tier.community,
-  .license-tier.enterprise {
-    margin: 0;
-    border-radius: var(--radius-panel);
+  .license-tier + .license-tier {
+    border-left: none;
+    border-top: 1px solid var(--vp-c-divider);
   }
 }
 

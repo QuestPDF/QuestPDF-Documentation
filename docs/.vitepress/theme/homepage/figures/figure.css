@@ -26,8 +26,9 @@
 /* what follows from --mark, on the accent too: a part may have a colour of its own */
 .sf,
 .sf-accent {
-  /* the accent of a part that lights up on hover, while it waits */
+  /* the accent of a part that lights up on hover, while it waits, and the ring round it (the seal's, the approval's) */
   --mark-rest: light-dark(color-mix(in srgb, var(--mark) 45%, var(--paper)), color-mix(in srgb, var(--mark) 62%, var(--paper)));
+  --mark-edge-rest: color-mix(in srgb, var(--mark) 18%, var(--paper));
 
   /* and once it is lit: on white the full accent is too loud */
   --mark-lit: light-dark(color-mix(in srgb, var(--mark) 72%, var(--paper)), var(--mark));
@@ -144,13 +145,30 @@
 }
 
 
-/* On the homepage a figure rests faded and comes up whole with its card's gesture. Where nothing hovers (touch,
-   reduced motion) it never goes live, so it stays whole. The fade is a veil of the card's colour over the figure, which
-   looks as the figure's own opacity would: a figure that fades as one group while its parts move stutters in Chrome. */
+/* On the homepage a figure rests faded and without colour, and comes up whole, in its colours, with its card's
+   gesture. Where nothing hovers (touch, reduced motion) it never goes live, so it stays whole and coloured. The fade is
+   a veil of the card's colour over the figure, which looks as the figure's own opacity would: a figure that fades as
+   one group while its parts move stutters in Chrome. */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .home-page .sf {
-    --sf-rest: 0.75;
-    --card-colour: light-dark(#FFFFFF, #11161D); /* a homepage card's, as it shows on the canvas */
+    --sf-rest: 0.85;
+    --card-colour: light-dark(#FFFFFF, #141A21); /* a homepage card's, as it shows on the canvas (--surface) */
+  }
+
+  /* at rest an accent is ink: a solid slate on light, as the bars are, and a light grey on dark */
+  .home-page :is(.sf, .sf-accent) {
+    --mark-rest: light-dark(color-mix(in srgb, rgb(38, 66, 96) 40%, var(--paper)), color-mix(in srgb, #FFFFFF 30%, var(--paper)));
+    --mark-edge-rest: light-dark(color-mix(in srgb, rgb(38, 66, 96) 12%, var(--paper)), color-mix(in srgb, #FFFFFF 12%, var(--paper)));
+  }
+
+  /* the tinted light behind a figure comes with the gesture */
+  .home-page .sf-glow {
+    opacity: 0;
+    transition: opacity 500ms var(--settle);
+  }
+
+  .home-page .sf-live .sf-glow {
+    opacity: 1;
   }
 
   .home-page .sf::after {
