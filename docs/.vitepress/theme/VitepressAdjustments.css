@@ -169,6 +169,8 @@ html:not(.dark) .menu-panel {
     --bar-hover: var(--surface-hover);
     --bar-logo: normal;
     --bar-shadow: none;
+    --bar-text-shadow: none;
+    --bar-icon-shadow: none;
 }
 
 .Layout:has(.custom-page) .VPNavBar:not(.screen-open) {
@@ -183,6 +185,10 @@ html:not(.dark) .Layout:has(.home-page) .VPNavBar:not(.screen-open) {
     --bar-ink-2: rgba(255, 255, 255, 0.88);
     --bar-hover: rgba(255, 255, 255, 0.14);
     --bar-logo: url("/questpdf-logo-white.svg");
+    /* the white links and icons sit on the band as the hero's title does: the band's text shadow (CustomPages.css),
+       and for the icons the same two layers as drop shadows */
+    --bar-text-shadow: var(--band-text-shadow);
+    --bar-icon-shadow: drop-shadow(0 1px 2px rgba(5, 25, 80, 0.22)) drop-shadow(0 2px 10px rgba(5, 25, 80, 0.16));
 }
 
 /* scrolled: back to the values at the top, plus a shadow. It is spread past the window's sides, so it does not fade out
@@ -196,6 +202,8 @@ html:not(.dark) .Layout:has(.home-page) .VPNavBar:not(.screen-open) {
         --bar-ink-2: var(--vp-c-text-2);
         --bar-hover: var(--surface-hover);
         --bar-logo: normal;
+        --bar-text-shadow: none;
+        --bar-icon-shadow: none;
     }
 }
 
@@ -222,6 +230,19 @@ html:not(.dark) .Layout:has(.home-page) .VPNavBar:not(.screen-open) {
     --vp-c-text-1: var(--bar-ink);
     --vp-c-text-2: var(--bar-ink-2);
     --surface-hover: var(--bar-hover);
+    text-shadow: var(--bar-text-shadow);
+}
+
+.VPNavBar :is(.VPNavBarSearchButton, .VPNavBarMenuGroup > .button, .VPNavBarExtra > .button) :is(svg, [class*="vpi-"]),
+.VPNavBar .content-body > .appearance .VPSwitchAppearance :is(.sun, .moon),
+.VPNavBar .VPNavBarHamburger .container {
+    filter: var(--bar-icon-shadow);
+}
+
+/* the tooltips under the bar's buttons are dark chips, not on the band */
+.VPNavBar .VPNavBarSearchButton .keys,
+.VPNavBar .content-body > .appearance .VPSwitchAppearance::after {
+    text-shadow: none;
 }
 
 /* Theme switch, a labelled row in the ⋯ menu and the phone menu (in the bar it is an icon, below): the track and its
@@ -333,8 +354,8 @@ html.dark .VPNavBar .VPNavBarMenu .VPNavMenuLink.VPNavBarMenuLink.active {
         0 40px 80px -20px rgba(50, 50, 93, 0.3);
 }
 
-/* shadows get lost on the near-black page: in dark a menu is a step lighter than the bar, in its blue, with a dark
-   outline around its border */
+/* shadows get lost on the near-black page: in dark a menu is a step lighter than the bar, in its blue, with a faint
+   dark outline around its border and a soft shadow (a heavy black one reads as a dark halo on the homepage's navy band) */
 html.dark .VPNavBar .VPFlyout .VPMenu,
 html.dark .menu-panel {
     background:
@@ -342,9 +363,9 @@ html.dark .menu-panel {
         linear-gradient(rgba(143, 184, 255, 0.07), rgba(143, 184, 255, 0.07)),
         var(--vp-nav-bg-color);
     box-shadow:
-        0 0 0 1px rgba(0, 0, 0, 0.6),
-        0 12px 24px -8px rgba(0, 0, 0, 0.6),
-        0 40px 80px -20px rgba(0, 0, 0, 0.85);
+        0 0 0 1px rgba(0, 0, 0, 0.3),
+        0 8px 16px -8px rgba(0, 0, 0, 0.35),
+        0 24px 48px -16px rgba(0, 0, 0, 0.4);
 }
 
 .VPNavBar .VPFlyout .VPMenu::before,

@@ -26,7 +26,7 @@
 
         <div class="details">
           <div v-for="detail of license.details" :key="detail" class="details-item">
-            <Icon class="check-icon" :icon="faSquareCheck" />
+            <Icon class="check-icon" :icon="faCheck" />
             <p>{{ detail }}</p>
           </div>
         </div>
@@ -44,8 +44,7 @@
 </template>
 
 <script setup lang="ts">
-import { faStar } from "@fortawesome/pro-solid-svg-icons";
-import { faSquareCheck } from "@fortawesome/pro-duotone-svg-icons";
+import { faStar, faCheck } from "@fortawesome/pro-solid-svg-icons";
 import Icon from "../Icon.vue";
 
 import {usePaddle} from "../paddle";
@@ -293,14 +292,23 @@ html.dark .license-tier .tag {
 
 .details-item {
   display: grid;
-  grid-template-columns: 24px 1fr;
+  grid-template-columns: 18px 1fr;
   gap: 12px;
 }
 
+/* the tick starts at the column's left edge and sits 1px above the first line's centre, where it looks level with the text. The column is 18px in both
+   themes, so the text starts at the same place whatever the tick's size. */
 .check-icon {
-  width: 24px;
-  font-size: 24px;
-  --fa-secondary-opacity: 0.2;
+  width: 18px;
+  height: 18px;
+  margin-block: 2px 4px;
+}
+
+/* dark: a light tick on a dark card looks larger, so it is a step smaller */
+html.dark .check-icon {
+  width: 16px;
+  height: 16px;
+  margin-block: 3px 5px;
 }
 
 .details-item p {
@@ -308,20 +316,15 @@ html.dark .license-tier .tag {
 }
 
 .license-tier.community .check-icon {
-  --fa-primary-color: light-dark(#67B84D, #81C784);
-  --fa-secondary-color: light-dark(#67B84D, #81C784);
+  color: light-dark(#67B84D, #81C784);
 }
 
 .license-tier.professional .check-icon {
-  --fa-primary-color: white;
-  --fa-secondary-color: var(--action);
-  --fa-secondary-opacity: 1.0;
+  color: light-dark(var(--action), #64B5F6);
 }
 
 .license-tier.enterprise .check-icon {
-  --fa-primary-color: light-dark(transparent, #444);
-  --fa-secondary-color: light-dark(#444, white);
-  --fa-secondary-opacity: 1.0;
+  color: light-dark(#444, white);
 }
 
 

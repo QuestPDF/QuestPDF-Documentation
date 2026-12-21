@@ -19,7 +19,7 @@
   --action: #1976D2;
   --action-hover: light-dark(#1565C0, #1E88E5);
   --ring: light-dark(#2196F3, #3D8BD4);
-  --ink-title: light-dark(#142630, var(--vp-c-text-1));
+  --ink-title: light-dark(#142630, #F3F6FB); /* dark: the logo's "Quest", a step above the body text */
   --ink-accent: light-dark(#1976D2, oklch(0.78 0.10 245));
   --positive: light-dark(#2E7D32, #81C784);
   --code-gutter: light-dark(#6B6B70, #85858C); /* line numbers and fold markers, at 4.5:1 or more */
@@ -419,47 +419,6 @@ html.dark .custom-page :where(.panel.ringed) {
 }
 
 
-/* Dot wings */
-
-.texture-dots {
-  position: relative;
-  isolation: isolate; /* keeps the wings (z-index: -1) above the canvas but below the content */
-}
-
-/* one canvas per wing, drawn and flown by useDotWings (dotWings.ts); only the homepage hero has them. The page sets
-   --dots-clear to the width its title needs, so the dots stay beside it, and --dots-height to where they fade out.
-   The wings run on behind the navbar and above the page by --dots-bleed. */
-.texture-dots > .dot-wing {
-  --dots-bleed: calc(var(--vp-nav-height) + 200px);
-  --dots-mask-size: 200% calc(0.85 * var(--dots-height, 420px));
-  --dots-mask-y: calc(var(--dots-bleed) + 0.08 * var(--dots-height, 420px));
-
-  position: absolute;
-  top: calc(-1 * var(--dots-bleed));
-  width: min(28%, max(0px, (100% - var(--dots-clear, 0px)) / 2));
-  height: calc(var(--dots-height, 420px) + var(--dots-bleed));
-  z-index: -1;
-  pointer-events: none;
-}
-
-/* the masks are anchored at the outer edge, where the dots are largest */
-.texture-dots > .dot-wing.left {
-  left: 0;
-  mask-image: radial-gradient(ellipse var(--dots-mask-size) at 0% var(--dots-mask-y), #000 40%, transparent 100%);
-}
-
-.texture-dots > .dot-wing.right {
-  right: 0;
-  mask-image: radial-gradient(ellipse var(--dots-mask-size) at 100% var(--dots-mask-y), #000 40%, transparent 100%);
-}
-
-@media screen and (max-width: 960px) {
-  .texture-dots > .dot-wing {
-    display: none;
-  }
-}
-
-
 /* Seam between two kinds of content that no title parts */
 
 .custom-page .dotted-divider {
@@ -606,22 +565,22 @@ html:not(.dark) .custom-page:not(.home-page) .section-header h1 {
   text-shadow: 0 0 4px rgba(255, 255, 255, 0.35), 0 0 20px rgba(255, 255, 255, 0.6);
 }
 
-/* the homepage's hero is taller than the other pages' titles */
+/* the homepage's hero is taller than the other pages' titles; it lies on a band in both themes, from the top edge
+   (behind the clear navbar) to the bottom of the window */
 body:has(.home-page) {
   --canvas-glow-height: 1000px;
+  --band-height: max(100svh, var(--band-min-height));
+  --band-min-height: calc(var(--vp-nav-height) + 560px); /* 40px past the statistics, so they stay on blue in a short window */
 }
 
-/* light homepage: a blue band instead of the corner glows, from the top edge (behind the clear navbar) to the bottom of
-   the window, then a soft shadow in its deep blue. The hero, the statistics and the dots on it turn white
-   (HomePageHero.vue, HomePageStatistics.vue, HomePageCtaButton.vue, HomePage.vue). */
+/* light homepage: a blue band instead of the corner glows, then a soft shadow in its deep blue. The hero and its
+   facts are white on it (HomePageHero.vue, HomePageCtaButton.vue). */
 html:not(.dark) body:has(.home-page) {
   --band-from: #1945AE;
   --band-mid: #2058BF;
   --band-to: #3278D2;
   --band-ink-2: rgba(255, 255, 255, 0.88); /* the lead's and the statistics' labels */
   --band-text-shadow: 0 1px 2px rgba(5, 25, 80, 0.22), 0 2px 10px rgba(5, 25, 80, 0.16); /* white text sits on the band */
-  --band-height: max(100svh, var(--band-min-height));
-  --band-min-height: calc(var(--vp-nav-height) + 560px); /* 40px past the statistics, so they stay on blue in a short window */
 
   /* depth in the band: a deep navy corner and a violet pool on the left, a cyan bloom on the right, a soft light behind
      the title, the bottom right deepened again under the statistics, and a sheen from the top right */
@@ -642,13 +601,13 @@ html:not(.dark) body:has(.home-page) {
 
 /* the statistics move down as they, then the hero, stack; at 320px the title takes three lines */
 @media screen and (max-width: 860px) {
-  html:not(.dark) body:has(.home-page) {
+  body:has(.home-page) {
     --band-min-height: calc(var(--vp-nav-height) + 616px);
   }
 }
 
 @media screen and (max-width: 719px) {
-  html:not(.dark) body:has(.home-page) {
+  body:has(.home-page) {
     --band-min-height: calc(var(--vp-nav-height) + 820px);
   }
 }
@@ -677,6 +636,43 @@ html.dark body:has(.custom-page):not(:has(.home-page)) {
       color-mix(in srgb, #2258C0 4.5%, transparent) 50%,
       color-mix(in srgb, #2258C0 1.5%, transparent) 75%,
       transparent);
+}
+
+/* dark homepage: the light band at night. The same band and pools in a deep navy, quiet enough for a dark theme; it
+   has no lower edge: from its upper third it melts into the canvas on the bell curve and is gone at the bottom of the
+   window. Its light is not a corner bloom: it rises from behind the quick start (HomePageHero.vue). */
+html.dark body:has(.home-page) {
+  --band-height: calc(max(100svh, var(--band-min-height)) + 300px); /* the fade ends 300px under the window's bottom */
+  --band-from: #0A1D50;
+  --band-mid: #0B2158;
+  --band-to: #0E2D6B;
+  --band-ink-2: rgba(255, 255, 255, 0.86);
+  --band-text-shadow: 0 1px 2px rgba(2, 10, 40, 0.3), 0 2px 10px rgba(2, 10, 40, 0.22);
+
+  background-image:
+      var(--canvas-grain),
+      linear-gradient(
+          transparent 0%,
+          color-mix(in oklab, var(--custom-page-bg) 1%, transparent) 10%,
+          color-mix(in oklab, var(--custom-page-bg) 5.3%, transparent) 20%,
+          color-mix(in oklab, var(--custom-page-bg) 13.9%, transparent) 30%,
+          color-mix(in oklab, var(--custom-page-bg) 26.5%, transparent) 40%,
+          color-mix(in oklab, var(--custom-page-bg) 42%, transparent) 50%,
+          color-mix(in oklab, var(--custom-page-bg) 58.9%, transparent) 60%,
+          color-mix(in oklab, var(--custom-page-bg) 74.9%, transparent) 70%,
+          color-mix(in oklab, var(--custom-page-bg) 88.2%, transparent) 80%,
+          color-mix(in oklab, var(--custom-page-bg) 97%, transparent) 90%,
+          var(--custom-page-bg) 100%),
+      radial-gradient(ellipse 45% 70% at 0% 0%, rgba(4, 14, 56, 0.14), transparent 70%),
+      radial-gradient(ellipse 40% 65% at 92% 4%, rgba(40, 170, 240, 0.08), transparent 70%),
+      radial-gradient(ellipse 45% 60% at 8% 100%, rgba(96, 64, 235, 0.28), transparent 70%),
+      radial-gradient(ellipse 34% 30% at 50% 26%, rgba(110, 170, 255, 0.1), transparent 70%),
+      radial-gradient(ellipse 40% 50% at 100% 100%, rgba(6, 20, 100, 0.4), transparent 70%),
+      radial-gradient(ellipse 60% 70% at 85% 0%, rgba(80, 150, 255, 0.14), transparent),
+      linear-gradient(160deg, var(--band-from), var(--band-mid) 45%, var(--band-to));
+  background-size: auto, 100% calc(var(--band-height) * 0.69), 100% var(--band-height), 100% var(--band-height), 100% var(--band-height), 100% var(--band-height), 100% var(--band-height), 100% var(--band-height), 100% var(--band-height);
+  background-position: 0 0, 0 calc(var(--band-height) * 0.31), 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0;
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
 }
 
 /* a phone is too narrow for two corners: one glow across the top, fading down, at about the corners' average strength */
@@ -808,8 +804,9 @@ html.dark :is(a, button).action.primary:hover {
   align-items: flex-start;
   gap: 16px;
   padding: 6px 0;
-  font-weight: 500;
-  color: var(--vp-c-text-1);
+  /* a weight between regular and medium and a colour nearer text-2, so the card's title leads */
+  font-weight: 450;
+  color: color-mix(in srgb, var(--vp-c-text-1) 80%, var(--vp-c-text-2));
 }
 
 .custom-page :where(.notes > .note, .points > li) > .icon {
