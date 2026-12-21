@@ -231,7 +231,7 @@ footer {
 }
 
 :is(.proof, .link-category, .fine-print) a:hover {
-  color: var(--vp-c-text-1);
+  color: light-dark(#1B1B1F, var(--vp-c-text-1)); /* the column titles' near-black */
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;

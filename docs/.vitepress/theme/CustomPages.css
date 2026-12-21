@@ -84,7 +84,7 @@
 /* text in the canvas's blue (OKLCH hue 245) at VitePress's lightness: its own greys lean violet on the blue canvas */
 .custom-page {
   --vp-c-text-1: light-dark(#333E49, #DCE3EA);
-  --vp-c-text-2: light-dark(#5E6973, #8F9BA7);
+  --vp-c-text-2: light-dark(#47505A, #8F9BA7);
   --vp-c-text-3: light-dark(#89949E, #616D77);
 }
 

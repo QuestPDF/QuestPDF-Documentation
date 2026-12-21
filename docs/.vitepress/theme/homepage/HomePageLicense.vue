@@ -143,10 +143,11 @@ html.dark .half .card-title {
 
 .footer p a {
   font-weight: 600;
-  color: var(--vp-c-brand-1);
+  color: light-dark(#1565C0, #64B5F6); /* the button's blue, a step darker on the light surface and lifted on the dark one, not the cyan brand ink */
 }
 
 .footer p a:hover {
+  color: light-dark(#0D47A1, #90CAF9);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
