@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { faCube, faFileCertificate, faKey, faRocketLaunch, faWifiSlash } from "@fortawesome/pro-regular-svg-icons";
+import { faBadgeCheck, faCube, faFileCertificate, faKey, faRocketLaunch, faWifiSlash } from "@fortawesome/pro-regular-svg-icons";
 import Icon from "../Icon.vue";
 import LicenseLineCode from "./LicenseLineCode.vue";
 
-/* a card per license with the line of code that sets it (types: the LicenseType values), then a card of facts about
-   the setup */
+/* a cell per license with the line of code that sets it (types: the LicenseType values), a cell of facts about the
+   setup, then a footer row with the way on to pricing */
 const licenses = [
   {
     name: "Evaluation",
@@ -28,6 +28,7 @@ const facts = [
   { icon: faWifiSlash, text: "No network calls, works offline and air-gapped" },
   { icon: faCube, text: "No extra software, only the NuGet package" },
   { icon: faRocketLaunch, text: "Never blocks builds or deployments" },
+  { icon: faBadgeCheck, text: "Every feature under every license, no watermarks" },
   { icon: faFileCertificate, text: "Your license ID and details, emailed after purchase" }
 ];
 </script>
@@ -52,21 +53,21 @@ const facts = [
           </div>
         </section>
 
-        <section class="panel-cell facts" aria-label="What the license setup involves">
+        <section class="panel-cell facts">
+          <h2 class="card-title">Nothing else to set up</h2>
+
           <ul class="points">
             <li v-for="fact of facts" :key="fact.text">
               <Icon :icon="fact.icon" />
               <span>{{ fact.text }}</span>
             </li>
           </ul>
-
-          <hr>
-
-          <div class="actions">
-            <a class="action primary" href="/pricing.html">Compare licenses</a>
-            <a class="action" href="/pricing.html#faq">Read the FAQ</a>
-          </div>
         </section>
+
+        <div class="footer">
+          <p>Not sure which license applies to you? See the <a href="/pricing.html#faq">licensing FAQ</a>.</p>
+          <a class="action primary" href="/pricing.html">Compare licenses</a>
+        </div>
       </div>
     </article>
   </div>
@@ -98,7 +99,7 @@ const facts = [
   max-width: 600px;
 }
 
-.grid > .panel-cell + .panel-cell {
+.grid > * + * {
   border-top: 1px solid var(--vp-c-divider);
 }
 
@@ -116,36 +117,42 @@ const facts = [
   margin-top: auto;
 }
 
-/* in a row of cards its content sits in the middle of the taller card */
 .facts {
   --tint: var(--positive);
 
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  gap: 24px;
 }
 
 .points {
   margin-top: 0;
 }
 
-/* from one edge of the card to the other */
-hr {
-  margin: 24px calc(-1 * var(--panel-padding-x));
-  border: none;
-  border-top: 1px solid var(--vp-c-divider);
-}
-
-.actions {
+/* the homepage licensing panel's footer: a line of help, the button at the far end */
+.footer {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 32px;
+  padding: 24px var(--panel-padding-x);
+  color: var(--vp-c-text-2);
 }
 
-@media (max-width: 700px) {
-  .actions {
-    flex-direction: column;
-  }
+.footer p {
+  margin: 0;
+}
+
+.footer p a {
+  font-weight: 600;
+  color: light-dark(#1565C0, #64B5F6);
+}
+
+.footer p a:hover {
+  color: light-dark(#0D47A1, #90CAF9);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* two by two */
@@ -162,6 +169,10 @@ hr {
 
   .grid > .panel-cell:nth-child(2) {
     border-top: none;
+  }
+
+  .footer {
+    grid-column: 1 / -1;
   }
 }
 </style>
