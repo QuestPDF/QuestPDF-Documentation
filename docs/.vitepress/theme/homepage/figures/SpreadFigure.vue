@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from "vue";
-import { box, useFigure } from "./figure";
+import { box, turn, useFigure } from "./figure";
 
 /* The three families the card's sentence names, each as a page: typography, layout, visual content. On hover
-   the fan opens a little further. */
+   the fan opens a little further, and one part of each page takes the accent, from the left page to the right. */
 const { root, live } = useFigure();
 
 const columns = [20, 32, 25, 44, 36];
@@ -33,8 +33,11 @@ onBeforeUnmount(() => observer?.disconnect());
   <div ref="root" class="sf spread" :class="{ 'sf-live': live }" aria-hidden="true">
     <div class="fan" :style="{ zoom, '--apart': `${apart}px` }">
       <!-- typography -->
-      <div class="sf-lit-sheet leaf is-left">
-        <strong class="letters">Aa</strong>
+      <div class="sf-lit-sheet leaf is-left" :style="turn(0)">
+        <strong class="letters">
+          <span>Aa</span>
+          <span class="lit">Aa</span>
+        </strong>
         <span class="sf-bar strong" :style="box(106, 24, 66, 12)" />
         <span class="sf-bar strong" :style="box(106, 44, 50, 8)" />
         <span class="sf-bar" :style="box(106, 60, 38, 6)" />
@@ -50,12 +53,12 @@ onBeforeUnmount(() => observer?.disconnect());
       </div>
 
       <!-- visual content -->
-      <div class="sf-lit-sheet leaf is-right">
+      <div class="sf-lit-sheet leaf is-right" :style="turn(2)">
         <span
             v-for="(height, index) of columns"
             :key="index"
             class="column"
-            :class="{ lit: index === 3 }"
+            :class="{ 'sf-waits peak': index === 3 }"
             :style="box(18 + index * 23, 64 - height, 16, height)" />
         <span class="floor" />
 
@@ -72,12 +75,12 @@ onBeforeUnmount(() => observer?.disconnect());
       </div>
 
       <!-- layout -->
-      <div class="sf-lit-sheet leaf is-middle">
+      <div class="sf-lit-sheet leaf is-middle" :style="turn(1)">
         <span class="block" :style="box(18, 18, 96, 46)" />
         <span class="block" :style="box(122, 18, 50, 19)" />
         <span class="block" :style="box(122, 45, 50, 19)" />
 
-        <span class="band" />
+        <span class="sf-waits band" />
         <template v-for="line of 5" :key="line">
           <span class="sf-bar" :style="box(18, 86 + line * 15, 58, 6)" />
           <span class="sf-bar" :style="box(98, 86 + line * 15, 28, 6)" />
@@ -136,6 +139,13 @@ onBeforeUnmount(() => observer?.disconnect());
 .sf-live .is-middle { translate: 0 -8px; }
 .sf-live .is-right { translate: 6px 0; rotate: 1.5deg; }
 
+/* The parts that take the accent, one to a page: the letters, the table's head and the tallest column. They are ink
+   at rest and light up as figure.css has it, each page a turn after the one on its left. */
+.sf-waits {
+  --lit-time: 400ms;
+  --lit-ease: ease;
+}
+
 /* typography */
 .letters {
   position: absolute;
@@ -146,6 +156,29 @@ onBeforeUnmount(() => observer?.disconnect());
   font-weight: 700;
   letter-spacing: -0.04em;
   color: var(--ink-deep);
+}
+
+/* text has no box to fill, so the letters are set twice and trade places: over one another, the ink would show round
+   the accent's edges */
+.letters span {
+  transition: opacity 300ms ease;
+}
+
+.letters .lit {
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--mark-lit);
+  opacity: 0;
+}
+
+.sf-live .letters span {
+  opacity: 0;
+  transition: opacity 400ms ease var(--turn-delay);
+}
+
+.sf-live .letters .lit {
+  opacity: 1;
 }
 
 /* layout */
@@ -172,7 +205,7 @@ onBeforeUnmount(() => observer?.disconnect());
   background-color: var(--ink-strong);
 }
 
-.column.lit {
+.column.peak {
   background-color: var(--ink-deep);
 }
 

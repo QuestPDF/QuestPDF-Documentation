@@ -1,6 +1,7 @@
 /* The kit of the homepage cards' figures. A figure is drawn in ink, and one part of it, the part its card is about,
    carries the card's accent, --mark, as a solid piece with a white glyph. More colour than that fights the text beside
-   it; only the two lines of a diff have colours of their own (ChangeFigure.vue), and SpreadFigure is ink only.
+   it; only the two lines of a diff have colours of their own (ChangeFigure.vue). SpreadFigure has three pages and no
+   part its card is about more than the others, so each page has a small one, which is ink until the card's gesture.
    In dark mode the paper is a dark surface with light ink: a white sheet on a dark card looks like a hole in it. On
    light, ink and shadows are a slate in the canvas's blue: a neutral grey reads as dirt on the blue-tinted page. */
 
