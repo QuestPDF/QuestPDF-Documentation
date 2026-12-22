@@ -79,8 +79,8 @@ const path = useFeaturePath(useTemplateRef("root"), visible);
   --row: 6px;
   --branch: var(--doc-line-strong);
 
-  /* the areas' icons: the blue of the Companion page's shortcut sheet */
-  --area-tint: light-dark(var(--action), var(--vp-c-brand-1));
+  /* the areas' icons and names: the blue of the homepage's "Create and review in C#" card */
+  --area-tint: light-dark(#0288D1, #73C5FF);
 }
 
 @media (min-width: 60rem) {
@@ -97,6 +97,7 @@ const path = useFeaturePath(useTemplateRef("root"), visible);
   margin: 48px 0 6px;
   font-size: 1.375rem;
   line-height: calc(4 / 3);
+  color: var(--area-tint); /* as a quick start card's title on the homepage */
   scroll-margin-top: calc(var(--bar) + 1.5rem); /* a jump to the area lands its heading below where the line takes over */
   outline: none; /* a jump to the area gives its heading the focus */
 }

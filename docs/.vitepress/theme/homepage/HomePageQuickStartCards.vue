@@ -79,11 +79,11 @@ const cards: Card[] = [
 }
 
 .code-card {
-  --tint: light-dark(#0288D1, #80C8FF);
+  --tint: light-dark(#0288D1, #73C5FF);
 }
 
 .agent-card {
-  --tint: light-dark(#5E35B1, #B388FF);
+  --tint: light-dark(#5E35B1, #BD94FF);
   --mark: light-dark(#7E57C2, #8F6CE0);
 }
 
@@ -100,8 +100,8 @@ html.dark .agent-card {
       radial-gradient(ellipse 50% 30% at 0% 64px, color-mix(in srgb, #AB47BC 4%, transparent), transparent);
 }
 
-html.dark .quick-start-card .card-title {
-  color: color-mix(in srgb, var(--tint) 60%, var(--vp-c-text-1));
+.quick-start-card .card-title {
+  color: var(--tint);
 }
 
 .card-figure {

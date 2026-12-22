@@ -81,7 +81,7 @@ const halves = [
 }
 
 html.dark .free {
-  --tint: #81C784;
+  --tint: #78D68B;
 
   background-image:
       radial-gradient(ellipse 90% 55% at 0% 64px, color-mix(in srgb, #67B84D 10%, transparent), transparent),
@@ -95,7 +95,7 @@ html.dark .free {
 }
 
 html.dark .paid {
-  --tint: #80C8FF;
+  --tint: #73C5FF;
 
   background-image:
       radial-gradient(ellipse 90% 55% at 0% 64px, color-mix(in srgb, #64B5F6 10%, transparent), transparent),
@@ -104,10 +104,7 @@ html.dark .paid {
 
 .half .card-title {
   font-variant-numeric: tabular-nums;
-}
-
-html.dark .half .card-title {
-  color: color-mix(in srgb, var(--tint) 60%, var(--vp-c-text-1));
+  color: var(--tint);
 }
 
 .card-title a {

@@ -155,12 +155,6 @@ const licenses = [
   border-left: 1px solid var(--vp-c-divider);
 }
 
-/* dark: the tiers keep the blue hairline that the other cards gave up (CustomPages.css) */
-html.dark .license-tiers {
-  --vp-c-divider: var(--card-line-tinted);
-  --surface-rim: var(--surface-rim-tinted);
-}
-
 .license-tier header { grid-row: 1; }
 .license-tier .details { grid-row: 2; margin-top: 32px; }
 .license-tier .action { grid-row: 3; }
@@ -184,13 +178,19 @@ html.dark .license-tiers {
   text-transform: capitalize;
 }
 
-/* light: Material's green 700, about 4.1:1 on white, enough for a bold title */
-.license-tier.community .tier-name {
-  color: light-dark(#388E3C, #A5D6A7);
+/* the free and paid tiers take the green and blue of the homepage's license cards (HomePageLicense.vue), for their
+   names and ticks */
+.license-tier.community {
+  --tier-tint: light-dark(#2E7D32, #78D68B);
 }
 
+.license-tier.professional {
+  --tier-tint: light-dark(#0277BD, #73C5FF);
+}
+
+.license-tier.community .tier-name,
 .license-tier.professional .tier-name {
-  color: light-dark(var(--action), #7CC4FF);
+  color: var(--tier-tint);
 }
 
 .license-tier.enterprise .tier-name {
@@ -264,12 +264,9 @@ html.dark .check-icon {
   text-wrap: pretty;
 }
 
-.license-tier.community .check-icon {
-  color: light-dark(#388E3C, #A5D6A7); /* the tier name's green */
-}
-
+.license-tier.community .check-icon,
 .license-tier.professional .check-icon {
-  color: light-dark(var(--action), #64B5F6);
+  color: var(--tier-tint);
 }
 
 .license-tier.enterprise .check-icon {

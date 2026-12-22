@@ -265,19 +265,16 @@ html.dark .custom-page p.sub-header {
 }
 
 html.dark {
-  /* see-through, so a card is always a step lighter than what is behind it, the glow at the top of a page included.
-     Tinted in the site's blue (hue 219°, as the canvas's glow #2258C0 / #1159DB and the menus' #8FB8FF), not white. */
-  --surface: rgba(224, 235, 255, 0.04);
+  /* see-through, so the glow at the top of a page shows through a card: a dark slate (#28303844) turned to the
+     site's blue (hue 219°, as the canvas's glow #2258C0 / #1159DB and the menus' #8FB8FF) */
+  --surface: rgba(40, 46, 56, 0.27);
   --surface-inner: rgba(0, 0, 0, 0.4);
   --surface-edge: none;
   /* the rim is a see-through, nearly neutral grey (a faint lean to the text's blue), lit a little from above: it never
      fades below the dividers inside the card (--card-line), so the lines that split a panel meet its edge at the same
-     strength. The pale blue of the navbar's hairline (--custom-page-divider) is kept for the pricing tiers only
-     (--card-line-tinted, --surface-rim-tinted): on every other card it reads as a coloured outline. */
+     strength. */
   --card-line: rgba(208, 216, 228, 0.1);
   --surface-rim: linear-gradient(180deg, rgba(208, 216, 228, 0.16), rgba(208, 216, 228, 0.1) 50%);
-  --card-line-tinted: rgba(146, 189, 251, 0.12);
-  --surface-rim-tinted: linear-gradient(180deg, rgba(146, 189, 251, 0.2), rgba(146, 189, 251, 0.12) 50%);
   --surface-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.025), rgba(255, 255, 255, 0) 160px);
 }
 
@@ -520,9 +517,20 @@ html:not(.dark) body:has(.custom-page) {
   --canvas-glow-height: calc(1000px + var(--vp-nav-height));
 }
 
+/* light: a white veil from the top edge holds the blue back behind the navbar, so the glow comes in under it */
+html:not(.dark) body:has(.custom-page), html:not(.dark) .canvas-cover {
+  --canvas-veil: linear-gradient(
+      rgba(255, 255, 255, 0.4),
+      rgba(255, 255, 255, 0.34) var(--vp-nav-height),
+      rgba(255, 255, 255, 0.16) calc(var(--vp-nav-height) + 120px),
+      rgba(255, 255, 255, 0.04) calc(var(--vp-nav-height) + 240px),
+      rgba(255, 255, 255, 0) calc(var(--vp-nav-height) + 360px));
+}
+
 @media screen and (min-width: 768px) {
   html:not(.dark) body:has(.custom-page), html:not(.dark) .canvas-cover {
     --canvas-layers:
+        var(--canvas-veil),
         radial-gradient(ellipse 46% 70% at 50% 17%,
             rgba(245, 248, 253, 0.85), rgba(245, 248, 253, 0.825) 10%, rgba(245, 248, 253, 0.75) 20%,
             rgba(245, 248, 253, 0.637) 30%, rgba(245, 248, 253, 0.501) 40%, rgba(245, 248, 253, 0.357) 50%,
@@ -661,6 +669,14 @@ html.dark body:has(.home-page) {
         linear-gradient(var(--canvas-fade));
     --canvas-sizes: auto, var(--canvas-width) var(--canvas-glow-height);
     --canvas-repeat: repeat, no-repeat;
+  }
+
+  html:not(.dark) body:has(.custom-page), html:not(.dark) .canvas-cover {
+    --canvas-layers:
+        var(--canvas-veil),
+        linear-gradient(var(--canvas-fade));
+    --canvas-sizes: var(--canvas-width) var(--canvas-glow-height);
+    --canvas-repeat: no-repeat;
   }
 
   html.dark body:has(.custom-page) {
