@@ -548,16 +548,35 @@ html:not(.dark) .custom-page:not(.home-page) .section-header h1 {
 }
 
 /* the homepage's hero is taller than the other pages' titles; it lies on a band in both themes, from the top edge
-   (behind the clear navbar) to the bottom of the window */
+   (behind the clear navbar) to the bottom of the window. The band has no lower edge: the canvas comes in over it on the
+   bell curve (--band-melt) and has taken its place 300px under the window's bottom. The melt overruns the band by 2px:
+   where the two end on the same line, a pixel ratio that is not whole leaves a hairline of the band under it. */
 body:has(.home-page) {
   --canvas-glow-height: 1000px;
   --band-height: max(100svh, var(--band-min-height));
   --band-min-height: calc(var(--vp-nav-height) + 560px); /* 40px past the statistics, so they stay on blue in a short window */
+  --band-reach: calc(var(--band-height) + 300px);
+  --band-melt: linear-gradient(
+      transparent 0%,
+      color-mix(in oklab, var(--custom-page-bg) 1%, transparent) 10%,
+      color-mix(in oklab, var(--custom-page-bg) 5.3%, transparent) 20%,
+      color-mix(in oklab, var(--custom-page-bg) 13.9%, transparent) 30%,
+      color-mix(in oklab, var(--custom-page-bg) 26.5%, transparent) 40%,
+      color-mix(in oklab, var(--custom-page-bg) 42%, transparent) 50%,
+      color-mix(in oklab, var(--custom-page-bg) 58.9%, transparent) 60%,
+      color-mix(in oklab, var(--custom-page-bg) 74.9%, transparent) 70%,
+      color-mix(in oklab, var(--custom-page-bg) 88.2%, transparent) 80%,
+      color-mix(in oklab, var(--custom-page-bg) 97%, transparent) 90%,
+      var(--custom-page-bg) 100%);
 }
 
-/* light homepage: a blue band instead of the corner glows, then a soft shadow in its deep blue. The hero and its
-   facts are white on it (HomePageHero.vue, HomePageCtaButton.vue). */
+/* light homepage: a blue band instead of the corner glows. The hero and its facts are white on it (HomePageHero.vue,
+   HomePageCtaButton.vue). The first screen is all blue: the band melts into the canvas under the window's bottom, in
+   the 300px below it. A tall window does not take the band past --band-max-height, where the melt ends 32px under the
+   quick start (its window ends 1268px down the page or lower), so the next section's dark title stays on the canvas. */
 html:not(.dark) body:has(.home-page) {
+  --band-height: clamp(var(--band-min-height), 100svh, var(--band-max-height));
+  --band-max-height: calc(var(--vp-nav-height) + 936px);
   --band-from: #1945AE;
   --band-mid: #2058BF;
   --band-to: #3278D2;
@@ -565,18 +584,19 @@ html:not(.dark) body:has(.home-page) {
   --band-text-shadow: 0 1px 2px rgba(5, 25, 80, 0.22), 0 2px 10px rgba(5, 25, 80, 0.16); /* white text sits on the band */
 
   /* depth in the band: a deep navy corner and a violet pool on the left, a cyan bloom on the right, a soft light behind
-     the title, the bottom right deepened again under the statistics, and a sheen from the top right */
+     the title, the bottom right deepened again under the statistics, and a sheen from the top right. The pools are
+     placed in the window's height (--band-height), in boxes that reach as far as the melt, so none of them is cut off. */
   background-image:
       var(--canvas-grain),
-      linear-gradient(rgba(10, 40, 130, 0.24), rgba(10, 40, 130, 0.09) 35%, rgba(10, 40, 130, 0) 100%),
-      radial-gradient(ellipse 45% 70% at 0% 0%, rgba(8, 30, 140, 0.55), transparent 70%),
-      radial-gradient(ellipse 40% 65% at 92% 4%, rgba(64, 210, 255, 0.5), transparent 70%),
-      radial-gradient(ellipse 45% 60% at 8% 100%, rgba(96, 64, 235, 0.45), transparent 70%),
-      radial-gradient(ellipse 34% 30% at 50% 26%, rgba(140, 200, 255, 0.2), transparent 70%),
-      radial-gradient(ellipse 40% 50% at 100% 100%, rgba(20, 60, 190, 0.38), transparent 70%),
-      radial-gradient(ellipse 60% 70% at 85% 0%, rgba(120, 190, 255, 0.3), transparent),
+      var(--band-melt),
+      radial-gradient(ellipse 45% calc(0.7 * var(--band-height)) at 0% 0%, rgba(8, 30, 140, 0.55), transparent 70%),
+      radial-gradient(ellipse 40% calc(0.65 * var(--band-height)) at 92% calc(0.04 * var(--band-height)), rgba(64, 210, 255, 0.5), transparent 70%),
+      radial-gradient(ellipse 45% calc(0.6 * var(--band-height)) at 8% var(--band-height), rgba(96, 64, 235, 0.45), transparent 70%),
+      radial-gradient(ellipse 34% calc(0.3 * var(--band-height)) at 50% calc(0.26 * var(--band-height)), rgba(140, 200, 255, 0.2), transparent 70%),
+      radial-gradient(ellipse 40% calc(0.5 * var(--band-height)) at 100% var(--band-height), rgba(20, 60, 190, 0.38), transparent 70%),
+      radial-gradient(ellipse 60% calc(0.7 * var(--band-height)) at 85% 0%, rgba(120, 190, 255, 0.3), transparent),
       linear-gradient(160deg, var(--band-from), var(--band-mid) 45%, var(--band-to));
-  background-size: auto, 100% 48px, 100% var(--band-height), 100% var(--band-height), 100% var(--band-height), 100% var(--band-height), 100% var(--band-height), 100% var(--band-height), 100% var(--band-height);
+  background-size: auto, 100% calc(var(--band-reach) + 2px - var(--band-height)), 100% var(--band-reach), 100% var(--band-reach), 100% var(--band-reach), 100% var(--band-reach), 100% var(--band-reach), 100% var(--band-reach), 100% var(--band-reach);
   background-position: 0 0, 0 var(--band-height), 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0;
   background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
 }
@@ -620,11 +640,10 @@ html.dark body:has(.custom-page):not(:has(.home-page)) {
       transparent);
 }
 
-/* dark homepage: the light band at night. The same band and pools in a deep navy, quiet enough for a dark theme; it
-   has no lower edge: from its upper third it melts into the canvas on the bell curve and is gone at the bottom of the
-   window. Its light is not a corner bloom: it rises from behind the quick start (HomePageHero.vue). */
+/* dark homepage: the light band at night. The same band and pools in a deep navy, quiet enough for a dark theme; from
+   its upper third it melts into the canvas and is gone at the bottom of the window. Its light is not a corner bloom: it
+   rises from behind the quick start (HomePageHero.vue). */
 html.dark body:has(.home-page) {
-  --band-height: calc(max(100svh, var(--band-min-height)) + 300px); /* the fade ends 300px under the window's bottom */
   --band-from: #0A1D50;
   --band-mid: #0B2158;
   --band-to: #0E2D6B;
@@ -633,18 +652,7 @@ html.dark body:has(.home-page) {
 
   background-image:
       var(--canvas-grain),
-      linear-gradient(
-          transparent 0%,
-          color-mix(in oklab, var(--custom-page-bg) 1%, transparent) 10%,
-          color-mix(in oklab, var(--custom-page-bg) 5.3%, transparent) 20%,
-          color-mix(in oklab, var(--custom-page-bg) 13.9%, transparent) 30%,
-          color-mix(in oklab, var(--custom-page-bg) 26.5%, transparent) 40%,
-          color-mix(in oklab, var(--custom-page-bg) 42%, transparent) 50%,
-          color-mix(in oklab, var(--custom-page-bg) 58.9%, transparent) 60%,
-          color-mix(in oklab, var(--custom-page-bg) 74.9%, transparent) 70%,
-          color-mix(in oklab, var(--custom-page-bg) 88.2%, transparent) 80%,
-          color-mix(in oklab, var(--custom-page-bg) 97%, transparent) 90%,
-          var(--custom-page-bg) 100%),
+      var(--band-melt),
       radial-gradient(ellipse 45% 70% at 0% 0%, rgba(4, 14, 56, 0.14), transparent 70%),
       radial-gradient(ellipse 40% 65% at 92% 4%, rgba(40, 170, 240, 0.08), transparent 70%),
       radial-gradient(ellipse 45% 60% at 8% 100%, rgba(96, 64, 235, 0.28), transparent 70%),
@@ -652,8 +660,8 @@ html.dark body:has(.home-page) {
       radial-gradient(ellipse 40% 50% at 100% 100%, rgba(6, 20, 100, 0.4), transparent 70%),
       radial-gradient(ellipse 60% 70% at 85% 0%, rgba(80, 150, 255, 0.14), transparent),
       linear-gradient(160deg, var(--band-from), var(--band-mid) 45%, var(--band-to));
-  background-size: auto, 100% calc(var(--band-height) * 0.69), 100% var(--band-height), 100% var(--band-height), 100% var(--band-height), 100% var(--band-height), 100% var(--band-height), 100% var(--band-height), 100% var(--band-height);
-  background-position: 0 0, 0 calc(var(--band-height) * 0.31), 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0;
+  background-size: auto, 100% calc(var(--band-reach) * 0.69 + 2px), 100% var(--band-reach), 100% var(--band-reach), 100% var(--band-reach), 100% var(--band-reach), 100% var(--band-reach), 100% var(--band-reach), 100% var(--band-reach);
+  background-position: 0 0, 0 calc(var(--band-reach) * 0.31), 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0;
   background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat;
 }
 
