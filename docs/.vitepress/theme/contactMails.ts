@@ -14,9 +14,12 @@ function mailto(subject: string, lines: string[]) {
 
 const address = "- Address: [street, city, state or region, postal code, country]";
 
-const licenseFields = [
+export type LicenseType = "Professional" | "Enterprise";
+
+/* a button that belongs to one tier fills in its license type; the others leave the hint */
+const licenseFields = (licenseType = "[Professional or Enterprise]") => [
   "License",
-  "- License type: [Professional or Enterprise]",
+  `- License type: ${licenseType}`,
   "- For a renewal: [license ID or last invoice number]"
 ];
 
@@ -39,10 +42,10 @@ const purchaseFields = [
   "- Email address used at checkout: [if different from this one]"
 ];
 
-export const quoteMail = mailto("Quote request: QuestPDF license", [
+const quoteMailWith = (license: string[]) => mailto("Quote request: QuestPDF license", [
   "We would like to request a quote for a QuestPDF license. Our company details are below. Please use them on both the quote and the invoice.",
   "",
-  ...licenseFields,
+  ...license,
   "",
   "Company",
   ...companyFields,
@@ -56,11 +59,16 @@ export const quoteMail = mailto("Quote request: QuestPDF license", [
   "If you need anything else to prepare the quote, please let me know."
 ]);
 
+export const quoteMail = quoteMailWith(licenseFields());
+
+/* the quote request of a button that belongs to one tier */
+export const quoteMailFor = (licenseType: LicenseType) => quoteMailWith(licenseFields(licenseType));
+
 /* the same details without the quote step, for buyers who are ready to pay */
 export const invoiceMail = mailto("Invoice request: QuestPDF license", [
   "We would like to purchase a QuestPDF license and pay by invoice. Our company details are below. Please use them on the invoice.",
   "",
-  ...licenseFields,
+  ...licenseFields(),
   "",
   "Company",
   ...companyFields,

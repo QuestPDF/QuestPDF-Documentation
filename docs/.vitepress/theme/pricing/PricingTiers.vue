@@ -1,7 +1,7 @@
 <template>
   <article class="content">
     <header class="section-header">
-      <h1>Perpetual Licensing</h1>
+      <h1>{{ tiersCopy.title }}</h1>
     </header>
 
     <div class="license-tiers panel narrow">
@@ -11,26 +11,31 @@
 
           <div v-if="license.price" class="price">
             <span class="price-value">${{ license.price.toLocaleString("en-US") }}</span>
-            <span class="price-tax">+ local tax</span>
+            <span class="price-note">{{ license.priceNote }}</span>
           </div>
 
-          <p v-else class="price price-value">Free forever</p>
+          <p v-else class="price price-value">{{ license.freePrice }}</p>
 
-          <div class="tier-description" v-html="license.description" />
+          <p class="price-unit">{{ license.unit }}</p>
         </header>
 
+        <div class="tier-description" v-html="license.description" />
+
         <div class="details">
+          <!-- not a feature of this tier, so it has no tick: it heads the lines that add to the tier before it -->
+          <p v-if="license.inherits" class="details-lead">{{ license.inherits }}</p>
+
           <div v-for="detail of license.details" :key="detail" class="details-item">
             <Icon class="check-icon" :icon="faCheck" />
-            <p>{{ detail }}</p>
+            <p v-html="detail" />
           </div>
         </div>
 
         <!-- a button: it opens the checkout overlay, it does not go anywhere -->
-        <button v-if="license.price" type="button" class="action" @click="paddle.startCheckout(license.paddlePriceId)">
-          Purchase License
+        <button v-if="license.paddlePriceId" type="button" class="action" @click="paddle.startCheckout(license.paddlePriceId)">
+          {{ license.action }}
         </button>
-        <a v-else class="action" href="/getting-started.html">Get Started</a>
+        <a v-else class="action" href="/getting-started.html">{{ license.action }}</a>
 
         <p class="footnote" v-html="license.footnote" />
       </section>
@@ -44,76 +49,21 @@ import Icon from "../Icon.vue";
 
 import {usePaddle} from "../paddle";
 import {licensePrices} from "./prices";
+import {tiersCopy, type TierName} from "./tiers";
 
 const paddle = usePaddle();
 
-interface License {
-  name: string;
-  description: string;
-
-  price: number | null;
-  paddlePriceId: string | null;
-
-  details: string[];
-  footnote: string;
-}
-
-const CommunityLicense: License = {
-  name: "community",
-  description: "Free for individuals, open-source projects, qualifying charities, academic institutions, and businesses under $1M annual revenue.",
-  price: null,
-  paddlePriceId: null,
-  details: [
-    "Full feature set, same core product as paid tiers",
-    "Commercial use allowed",
-    "Unlimited developers, projects, servers, and deployments",
-    "Royalty-free redistribution inside your own apps",
-    "No registration, license keys, or watermarks",
-    "Source-available, with full source code on GitHub",
-    "Community support via GitHub"
-  ],
-  footnote: "From package install to first PDF in minutes"
+/* what a tier costs and which price the checkout opens with; the free tier has neither */
+const purchase: Record<TierName, { price: number | null; paddlePriceId: string | null }> = {
+  community: { price: null, paddlePriceId: null },
+  professional: { price: licensePrices.professional, paddlePriceId: paddle.professionalLicensePriceId },
+  enterprise: { price: licensePrices.enterprise, paddlePriceId: paddle.enterpriseLicensePriceId }
 };
 
-const ProfessionalLicense: License = {
-  name: "professional",
-  description: "For businesses needing perpetual licensing, unlimited developers and deployments, and direct technical support.",
-  price: licensePrices.professional,
-  paddlePriceId: paddle.professionalLicensePriceId,
-  details: [
-    "Perpetual license for entire company",
-    "Unlimited developers, projects, servers, and deployments",
-    "One year of feature updates, fixes, and security patches included",
-    "Direct email support",
-    "Royalty-free redistribution across SaaS, desktop, and on-prem apps",
-    "Runs fully offline and air-gapped",
-    "Price Lock: your renewal price never increases while you renew continuously",
-    "30-day money-back guarantee"
-  ],
-  footnote: "Renews annually at today's price. Cancel anytime, keep your version forever"
-};
+const tierNames: TierName[] = ["community", "professional", "enterprise"];
 
-const EnterpriseLicense: License = {
-  name: "enterprise",
-  description: "For organizations that need affiliate-wide licensing, priority support, business continuity, and flexible procurement terms.",
-  price: licensePrices.enterprise,
-  paddlePriceId: paddle.enterpriseLicensePriceId,
-  details: [
-    "Everything in Professional",
-    "One license covers all your affiliates",
-    "Next-business-day dedicated, priority email support",
-    "Priority handling for business-critical issues with off-schedule releases",
-    "12-month notice before any general end-of-life, with critical fixes and migration assistance throughout",
-    "Order Forms, purchase orders, direct invoicing, supplier onboarding, and multi-year terms"
-  ],
-  footnote: `Buy online, through resellers, or <a href="mailto:contact@questpdf.com">request a quote</a>`
-};
-
-const licenses = [
-  CommunityLicense,
-  ProfessionalLicense,
-  EnterpriseLicense
-];
+/* each tier's text (tiers.ts) with its price */
+const licenses = tierNames.map(name => ({ name, ...tiersCopy.tiers[name], ...purchase[name] }));
 
 </script>
 
@@ -132,20 +82,20 @@ const licenses = [
 }
 
 
-/* One panel holds the three tiers, each a subgrid of four shared rows so their sections line up, with a divider
+/* One panel holds the three tiers, each a subgrid of five shared rows so their sections line up, with a divider
    between neighbours. */
 
 .license-tiers {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: repeat(4, auto); /* header, details, action, footnote */
+  grid-template-rows: repeat(5, auto); /* header, description, details, action, footnote */
   padding: 0;
 }
 
 .license-tier {
   display: grid;
   grid-template-rows: subgrid;
-  grid-row: span 4;
+  grid-row: span 5;
   justify-items: start;
   align-items: start;
   padding: var(--panel-padding-y) var(--panel-padding-x);
@@ -156,9 +106,10 @@ const licenses = [
 }
 
 .license-tier header { grid-row: 1; }
-.license-tier .details { grid-row: 2; margin-top: 32px; }
-.license-tier .action { grid-row: 3; }
-.license-tier .footnote { grid-row: 4; }
+.license-tier .tier-description { grid-row: 2; }
+.license-tier .details { grid-row: 3; margin-top: 32px; }
+.license-tier .action { grid-row: 4; }
+.license-tier .footnote { grid-row: 5; }
 
 
 .license-tier header {
@@ -197,7 +148,7 @@ const licenses = [
   color: light-dark(#212121, #EEEEEE);
 }
 
-/* the price and its note share a baseline, in a row of one height, so the three descriptions start on one line */
+/* the price and its note share a baseline, in a row of one height, so the three unit lines start on one line */
 .license-tier .price {
   display: flex;
   align-items: baseline;
@@ -214,10 +165,19 @@ const licenses = [
   color: var(--vp-c-text-1);
 }
 
-.license-tier .price-tax {
+.license-tier .price-note {
   font-size: 1rem;
   color: var(--vp-c-text-2);
   white-space: nowrap;
+}
+
+/* what one price covers, close under it */
+.license-tier .price-unit {
+  margin: -6px 0 0;
+  font-size: var(--text-label);
+  line-height: var(--leading-label);
+  color: var(--vp-c-text-2);
+  text-wrap: balance;
 }
 
 /* in the list's colour */
@@ -227,7 +187,7 @@ const licenses = [
   font-weight: 500;
   line-height: 1.625rem;
   text-wrap: pretty;
-  margin-top: 16px; /* 32px below the price with the header's gap */
+  margin-top: 32px; /* below the price's unit line */
 }
 
 
@@ -264,6 +224,20 @@ html.dark .check-icon {
   text-wrap: pretty;
 }
 
+/* a line that opens with a fact in <strong>: the fact stands alone, the rest follows under it, a step quieter */
+.details-item p :deep(strong) {
+  display: block;
+  font-weight: 600;
+}
+
+.details-item p :deep(strong + span) {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.9375rem;
+  line-height: 1.375rem;
+  color: var(--vp-c-text-2);
+}
+
 .license-tier.community .check-icon,
 .license-tier.professional .check-icon {
   color: var(--tier-tint);
@@ -271,6 +245,14 @@ html.dark .check-icon {
 
 .license-tier.enterprise .check-icon {
   color: light-dark(#444, white);
+}
+
+/* The line that brings in the tier before it heads the list: it starts at the ticks' edge, a little further from the
+   first feature than the features are from each other. */
+.details-lead {
+  margin-bottom: 4px;
+  color: var(--vp-c-text-1);
+  font-weight: 600;
 }
 
 
