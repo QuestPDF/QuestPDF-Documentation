@@ -37,7 +37,6 @@ html:root {
 
   @media (min-width: 60rem) {
     .Layout > aside.VPSidebar {
-      border-inline-end: 1px solid var(--doc-line);
       padding-bottom: 3rem;
       scrollbar-width: thin;
       scrollbar-color: color-mix(in srgb, var(--vp-c-text-1) 20%, transparent) transparent;
@@ -55,27 +54,22 @@ html:root {
   }
 
 
-  /* Outline: a third pane behind a full-height rule, on the content's background */
+  /* Outline: a third pane on the content's background. No full-height rule parts it from the article; the outline
+     has a line of its own down its left side, as long as its content. The pane and the fade at its foot are wider
+     than VitePress's by the space between that line and the headings. */
 
   .VPDoc:has(.VPDocAsideOutline.has-outline) .aside {
     padding-inline-start: 0.5rem;
   }
 
-  /* an inset shadow, not a border: the pane clips at its padding edge, and a marker has to lie on the rule */
-  .VPDoc:has(.VPDocAsideOutline.has-outline) .aside > .aside-container {
-    box-shadow: inset 1px 0 var(--doc-line);
-    padding-inline-start: 1.5rem;
+  .VPDoc:has(.VPDocAsideOutline.has-outline) .aside > .aside-container,
+  .VPDoc:has(.VPDocAsideOutline.has-outline) .aside > .aside-curtain {
     width: 15.5rem;
   }
 
-  /* the fade at the pane's foot starts right of the rule, so the rule reaches the bottom */
-  .VPDoc .aside > .aside-curtain {
-    margin-inline-start: 0.5rem;
-  }
-
   .VPDocAsideOutline > .content {
-    border-inline-start: none;
-    padding-inline-start: 0;
+    border-inline-start: 1px solid var(--doc-line);
+    padding-inline-start: calc(1.5rem - 1px);
   }
 
   /* the text follows the menu: the title like a section name, the headings like page links */
@@ -108,7 +102,8 @@ html:root {
     color: var(--vp-c-text-1);
   }
 
-  /* how far a marker reaches back to sit on the pane's rule: the pane's padding, plus a nested list's own */
+  /* how far a marker reaches back to sit on the outline's line: the space before the headings, plus a nested list's
+     own padding */
   .VPDocAsideOutline .outline-link {
     --doc-rule-offset: -1.5rem;
   }
@@ -125,7 +120,7 @@ html:root {
     color: var(--vp-c-brand-1);
   }
 
-  /* the current heading is a stretch of the pane's rule */
+  /* the current heading is a stretch of the outline's line */
   .VPDocAsideOutline .outline-link.active::before {
     content: "";
     position: absolute;
@@ -257,8 +252,7 @@ html:root {
   }
 
 
-  /* Footer: right of the menu. Its line runs to the window's edge, and it covers the foot of the outline pane's
-     rule. */
+  /* Footer: right of the menu. Its line runs to the window's edge, and it lies over the foot of the outline pane. */
 
   .Layout:has(> .VPSidebar) > footer {
     position: relative;
