@@ -155,6 +155,12 @@ const licenses = [
   border-left: 1px solid var(--vp-c-divider);
 }
 
+/* dark: the tiers keep the blue hairline that the other cards gave up (CustomPages.css) */
+html.dark .license-tiers {
+  --vp-c-divider: var(--card-line-tinted);
+  --surface-rim: var(--surface-rim-tinted);
+}
+
 .license-tier header { grid-row: 1; }
 .license-tier .details { grid-row: 2; margin-top: 32px; }
 .license-tier .action { grid-row: 3; }

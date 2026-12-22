@@ -258,6 +258,8 @@ html.dark .custom-page p.sub-header {
       inset 0 0 0 1px color-mix(in srgb, var(--vp-c-text-1) 7%, transparent),
       0 1px 2px rgba(16, 24, 40, 0.04),
       0 16px 40px -20px rgba(16, 24, 40, 0.16);
+  /* the lines that split a panel (--vp-c-divider on custom pages): VitePress's light divider is too faint on white */
+  --card-line: #D9DEE3;
   --surface-rim: linear-gradient(180deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.25) 50%, rgba(255, 255, 255, 0));
   --surface-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 160px);
 }
@@ -268,9 +270,14 @@ html.dark {
   --surface: rgba(224, 235, 255, 0.04);
   --surface-inner: rgba(0, 0, 0, 0.4);
   --surface-edge: none;
-  /* the rim is the page's hairline (--custom-page-divider: see-through pale blue at 12%), lit a little from above: it
-     never fades below the dividers inside the card, so the lines that split a panel meet its edge at the same strength */
-  --surface-rim: linear-gradient(180deg, rgba(146, 189, 251, 0.2), rgba(146, 189, 251, 0.12) 50%);
+  /* the rim is a see-through, nearly neutral grey (a faint lean to the text's blue), lit a little from above: it never
+     fades below the dividers inside the card (--card-line), so the lines that split a panel meet its edge at the same
+     strength. The pale blue of the navbar's hairline (--custom-page-divider) is kept for the pricing tiers only
+     (--card-line-tinted, --surface-rim-tinted): on every other card it reads as a coloured outline. */
+  --card-line: rgba(208, 216, 228, 0.1);
+  --surface-rim: linear-gradient(180deg, rgba(208, 216, 228, 0.16), rgba(208, 216, 228, 0.1) 50%);
+  --card-line-tinted: rgba(146, 189, 251, 0.12);
+  --surface-rim-tinted: linear-gradient(180deg, rgba(146, 189, 251, 0.2), rgba(146, 189, 251, 0.12) 50%);
   --surface-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.025), rgba(255, 255, 255, 0) 160px);
 }
 
@@ -280,9 +287,10 @@ html.dark {
   --panel-padding-x: clamp(24px, 4.14vw - 4.95px, 48px);
   --section-gap: 24px; /* between cards, and between sections without a title */
   --title-space: 72px; /* above a section's title */
-  /* VitePress's light divider is too faint on white; dark takes the page's see-through blue hairline, the navbar's and
-     the panels' rim, rather than an opaque grey that turns neutral over the blue glows */
-  --vp-c-divider: light-dark(#D9DEE3, rgba(146, 189, 251, 0.12));
+  /* the cards' line (--card-line): a light grey on white, in dark the see-through rim colour rather than an opaque grey
+     that would shift over the blue glows. Defined for both themes: a var() missing in one half of light-dark() would
+     void the whole value, and every divider with it. */
+  --vp-c-divider: var(--card-line);
   /* the cards are flat: no sheen down from their top edge (the navbar's dropdowns, outside the page, keep theirs) */
   --surface-sheen: none;
 }
