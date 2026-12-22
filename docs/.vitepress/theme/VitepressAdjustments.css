@@ -181,15 +181,17 @@ html:not(.dark) .menu-panel {
     --bar-icon-shadow: none;
 }
 
-/* light: a see-through white (#FFFFFF66) at the top lifts the bar off the canvas's blue; dark stays clear */
+/* at the top a see-through surface lifts the bar off the canvas's blue: white (#FFFFFF66) on light, a near-black with a
+   blue lean (#05090F1F) on dark, only a shade, the homepage's band included */
 .Layout:has(.custom-page) .VPNavBar:not(.screen-open) {
-    --bar-surface: light-dark(rgba(255, 255, 255, 0.4), transparent);
+    --bar-surface: light-dark(rgba(255, 255, 255, 0.4), rgba(5, 9, 15, 0.12));
     --bar-line: light-dark(rgba(20, 70, 160, 0.14), rgba(146, 189, 251, 0.12));
 }
 
-/* the light homepage's bar lies on the blue band (CustomPages.css), so what is on it turns white */
+/* the light homepage's bar lies on the blue band (CustomPages.css), so what is on it turns white, on a shade of the
+   band's own deep navy (#0519501F, as its text shadow) for a little more contrast */
 html:not(.dark) .Layout:has(.home-page) .VPNavBar:not(.screen-open) {
-    --bar-surface: transparent;
+    --bar-surface: rgba(5, 25, 80, 0.12);
     --bar-line: rgba(255, 255, 255, 0.18);
     --bar-ink: #FFFFFF;
     --bar-ink-2: rgba(255, 255, 255, 0.88);
