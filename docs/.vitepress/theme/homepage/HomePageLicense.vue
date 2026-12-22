@@ -54,7 +54,7 @@ const halves = [
 
     <div class="footer">
       <p>Not sure which applies to you? See the <a href="/pricing.html#faq">licensing FAQ</a>.</p>
-      <a class="action primary" href="/pricing.html">View Pricing</a>
+      <a class="action primary" href="/pricing.html">Compare licenses</a>
     </div>
   </div>
 </template>
