@@ -30,7 +30,12 @@ import HomePageCompanionVideo from "./HomePageCompanionVideo.vue";
   grid-area: text;
 }
 
+/* the app window's title bar is close to the card's colour in both themes, and its shadow falls below it: the line
+   around it is about twice as strong as the frame's own, so the window keeps its edge on every side
+   (HomePageCompanionVideo.vue takes it as --film-line) */
 .companion-media {
+  --film-line: light-dark(color-mix(in srgb, var(--vp-c-text-1) 20%, transparent), rgba(255, 255, 255, 0.18));
+
   grid-area: media;
 }
 

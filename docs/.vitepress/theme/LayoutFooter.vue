@@ -191,10 +191,12 @@ footer {
 .proof .icon {
   justify-self: center;
   width: auto;
+  height: 1.125rem;
   color: var(--ink-accent);
 }
 
 .proof strong {
+  margin-left: 4px; /* more room after the icon than between the number and its label */
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--vp-c-text-1);
