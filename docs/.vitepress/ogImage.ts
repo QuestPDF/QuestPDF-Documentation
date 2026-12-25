@@ -1,5 +1,5 @@
-/* Preview image for shared links: logo, headline and NuGet/GitHub numbers.
-   og:image adds the numbers as ?v=, so link previews fetch the image again when they change. */
+/* Preview image for shared links: logo, headline, NuGet/GitHub numbers and a page in outline.
+   og:image adds the design's number and the statistics as ?v=, so link previews fetch the image again when either changes. */
 
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -10,11 +10,15 @@ import sharp from 'sharp'
 import { getStatistics, type Statistics } from './statistics.ts'
 
 const assets = fileURLToPath(new URL('./og/', import.meta.url))
+const publicDir = fileURLToPath(new URL('../public/', import.meta.url))
 const siteUrl = 'https://www.questpdf.com'
 const fileName = 'og-image.jpg'
 
+/* raise it whenever the image's look changes */
+const design = 2;
+
 function getVersion({ downloads, stars }: Statistics): string {
-    return `${downloads}-${stars}`.toLowerCase();
+    return `${design}-${downloads}-${stars}`.toLowerCase();
 }
 
 export async function getOgImageHead(): Promise<HeadConfig[]> {
@@ -30,58 +34,142 @@ export async function getOgImageHead(): Promise<HeadConfig[]> {
     ];
 }
 
-const headline = 'font-size="86" font-weight="700" letter-spacing="-3.01"';
-const number = 'font-size="54" font-weight="700" letter-spacing="-1.62" fill="#ffffff" fill-opacity="0.86"';
-const label = 'font-size="32" font-weight="400" letter-spacing="0.16" fill="#ffffff" fill-opacity="0.66"';
+/* The homepage's hero as a card: its light band (CustomPages.css), title and facts (HomePageHero.vue), with a page
+   drawn as the homepage cards' figures are (figures/figure.css). The gradients, inks and shadows below are those files'
+   own values: change them together. */
 
-function toDataUrl(path: string): string {
-    return `data:image/png;base64,${readFileSync(path).toString('base64')}`;
+const width = 1200;
+const height = 630;
+
+const margin = 64;
+
+/* an A4 page, as far from the top and the bottom edge as from the right one */
+const page = { x: 797, y: 103, width: 300, height: 424 };
+
+const factWidth = 272;
+const factGap = 32;
+
+/* a CSS radial-gradient(ellipse rx ry at x y, color, transparent to), its lengths in fractions of the card */
+function pool(id: string, [rx, ry]: number[], [x, y]: number[], color: string, opacity: number, to = 1): string {
+    return `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(${x * width} ${y * height}) scale(${rx * width} ${ry * height})">
+        <stop offset="0" stop-color="${color}" stop-opacity="${opacity}"/>
+        <stop offset="${to}" stop-color="${color}" stop-opacity="0"/>
+    </radialGradient>`;
+}
+
+function fact(index: number, value: string, label: string): string {
+    const x = margin + index * (factWidth + factGap);
+
+    return `<rect x="${x}" y="440" width="${factWidth}" height="1.5" fill="#fff" fill-opacity="0.28"/>
+        <g filter="url(#text-shadow)">
+            <text x="${x}" y="516" font-size="60" font-weight="700" letter-spacing="-1.8" fill="#fff">${value}</text>
+            <text x="${x}" y="564" font-size="30" font-weight="500" fill="#fff" fill-opacity="0.88">${label}</text>
+        </g>`;
+}
+
+/* the figures' inks on light: a slate in the canvas's blue */
+const ink = { soft: 0.16, strong: 0.38, deep: 0.6 };
+
+function bar(x: number, y: number, width: number, height: number, tone: keyof typeof ink = 'soft', radius = 3): string {
+    return `<rect x="${x}" y="${y}" width="${width}" height="${height}" rx="${radius}" fill="#264260" fill-opacity="${ink[tone]}"/>`;
+}
+
+/* an invoice in outline: a logo and a title, two addresses, a table and, in the accent, its total */
+function getPageContent(): string {
+    const addresses = [32, 158].flatMap(x => [
+        bar(x, 104, 44, 8, 'strong'),
+        bar(x, 121, 84, 7),
+        bar(x, 135, 64, 7)
+    ]);
+
+    const rows = [96, 72, 108, 84, 64].flatMap((name, index) => {
+        const y = 206 + index * 24;
+        return [bar(32, y, name, 8), bar(168, y, 28, 8), bar(224, y, 44, 8)];
+    });
+
+    return [
+        bar(32, 32, 36, 36, 'deep', 9),
+        bar(172, 34, 96, 13, 'strong', 4),
+        bar(208, 55, 60, 7),
+        ...addresses,
+        bar(32, 170, 236, 20, 'strong', 6),
+        ...rows,
+        bar(168, 334, 36, 8, 'strong'),
+        bar(224, 334, 44, 8, 'strong'),
+        '<rect x="168" y="356" width="100" height="32" rx="8" fill="#1b8cf2"/>'
+    ].join('\n');
 }
 
 export async function writeOgImage(outDir: string): Promise<void> {
     const { downloads, stars } = await getStatistics();
 
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
+    const logo = readFileSync(join(publicDir, 'questpdf-logo-white.svg')).toString('base64');
+
+    const pools = [
+        pool('navy', [0.45, 0.7], [0, 0], '#081e8c', 0.55, 0.7),
+        pool('cyan', [0.4, 0.65], [0.92, 0.04], '#40d2ff', 0.5, 0.7),
+        pool('violet', [0.45, 0.6], [0.08, 1], '#6040eb', 0.45, 0.7),
+        pool('light', [0.34, 0.3], [0.5, 0.26], '#8cc8ff', 0.2, 0.7),
+        pool('blue', [0.4, 0.5], [1, 1], '#143cbe', 0.38, 0.7),
+        pool('sheen', [0.6, 0.7], [0.85, 0], '#78beff', 0.3)
+    ];
+
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" font-family="Inter">
         <defs>
-            <!-- the homepage hero gradient -->
-            <linearGradient id="code-first" gradientUnits="userSpaceOnUse" x1="88" y1="238" x2="500" y2="311">
-                <stop offset="0" stop-color="#4ed4ff"/>
-                <stop offset="0.5" stop-color="#2faefa"/>
-                <stop offset="1" stop-color="#5c8dff"/>
+            <!-- linear-gradient(160deg): the line through the centre that reaches the corners -->
+            <linearGradient id="band" gradientUnits="userSpaceOnUse" x1="428.6" y1="-156" x2="771.4" y2="786">
+                <stop offset="0" stop-color="#1945ae"/>
+                <stop offset="0.45" stop-color="#2058bf"/>
+                <stop offset="1" stop-color="#3278d2"/>
             </linearGradient>
-            <linearGradient id="divider">
-                <stop offset="0" stop-color="#ffffff" stop-opacity="0.165"/>
-                <stop offset="0.56" stop-color="#ffffff" stop-opacity="0.165"/>
-                <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+            ${pools.join('\n')}
+
+            <filter id="text-shadow" filterUnits="userSpaceOnUse" x="0" y="0" width="${width}" height="${height}" color-interpolation-filters="sRGB">
+                <feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#051950" flood-opacity="0.16"/>
+                <feDropShadow dx="0" dy="1" stdDeviation="1" flood-color="#051950" flood-opacity="0.22"/>
+            </filter>
+            <!-- black, not the band's navy: resvg rounds a tint this faint into visible rings -->
+            <filter id="page-shadow" filterUnits="userSpaceOnUse" x="-100" y="-100" width="500" height="624" color-interpolation-filters="sRGB">
+                <feDropShadow dx="0" dy="16" stdDeviation="24" flood-color="#000" flood-opacity="0.24"/>
+                <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000" flood-opacity="0.14"/>
+            </filter>
+            <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#fff"/>
+                <stop offset="1" stop-color="#f3f7fb"/>
             </linearGradient>
         </defs>
 
-        <image href="${toDataUrl(join(assets, 'background.png'))}" width="1200" height="630"/>
-        <!-- public/questpdf-logo-dark.png averaged down 4x, drawn 1:1: resvg's own downscaling is jagged -->
-        <image href="${toDataUrl(join(assets, 'questpdf-logo.png'))}" x="90" y="90" width="396" height="64"/>
+        ${['band', 'sheen', 'blue', 'light', 'violet', 'cyan', 'navy'].map(id => `<rect width="${width}" height="${height}" fill="url(#${id})"/>`).join('\n')}
 
-        <text x="90" y="306" ${headline} fill="url(#code-first)">Code-first</text>
-        <text x="90" y="396" ${headline} fill="#fffff5" fill-opacity="0.86">PDF library for C#</text>
+        <g transform="translate(${page.x} ${page.y})">
+            <rect width="${page.width}" height="${page.height}" rx="12" fill="url(#paper)" filter="url(#page-shadow)"/>
+            ${getPageContent()}
+        </g>
 
-        <!-- equal space above and below -->
-        <rect x="90" y="446" width="690" height="1" fill="url(#divider)"/>
+        <image href="data:image/svg+xml;base64,${logo}" x="${margin}" y="${margin}" width="335" height="56"/>
 
-        <!-- dx is the gap before each part; GitHub gets 20, not 18, because resvg kerns the K into the G -->
-        <text x="90" y="536" font-family="Inter">
-            <tspan ${number}>${downloads}</tspan><tspan dx="18" ${label}>NuGet downloads</tspan><tspan dx="70" ${number}>${stars}</tspan><tspan dx="20" ${label}>GitHub stars</tspan>
-        </text>
+        <!-- each line pulled left by its first letter's side bearing, so both start on the logo's edge -->
+        <g filter="url(#text-shadow)" font-size="75" font-weight="700" letter-spacing="-2.6" word-spacing="6" fill="#fff">
+            <text x="${margin - 2.5}" y="256">Code-first</text>
+            <text x="${margin - 4}" y="341">PDF library for C#</text>
+        </g>
+
+        ${fact(0, downloads, 'NuGet downloads')}
+        ${fact(1, stars, 'GitHub stars')}
     </svg>`;
 
     const png = new Resvg(svg, {
         fitTo: { mode: 'original' },
         font: {
-            fontFiles: [join(assets, 'Inter-Regular.ttf'), join(assets, 'Inter-Bold.ttf')],
+            /* the site's Inter at its display size (opsz 32) in the hero's two weights, 500 and 650; the 650 is
+               registered as 700, because resvg reads only whole hundreds */
+            fontFiles: [join(assets, 'Inter-500.ttf'), join(assets, 'Inter-650.ttf')],
             loadSystemFonts: false,
             defaultFontFamily: 'Inter'
         }
     }).render().asPng();
 
     await sharp(png)
-        .jpeg({ quality: 95, mozjpeg: true })
+        .jpeg({ quality: 95, chromaSubsampling: '4:4:4', mozjpeg: true })
         .toFile(join(outDir, fileName));
 }
