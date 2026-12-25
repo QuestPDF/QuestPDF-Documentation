@@ -13,7 +13,7 @@ const code = ["1110111", "1011101", "1110111", "0101011", "1110101", "1011010", 
 
 /* the fan shrinks with the card; on the narrowest cards the side pages also tuck further behind the middle one */
 const zoom = ref(0.88);
-const apart = ref(180);
+const apart = ref(170);
 
 let observer: ResizeObserver | undefined;
 
@@ -21,7 +21,7 @@ onMounted(() => {
   observer = new ResizeObserver(() => {
     const half = root.value!.offsetWidth / 2;
     zoom.value = Math.min(0.88, Math.max(0.68, half / 285));
-    apart.value = Math.min(180, half / zoom.value - 101);
+    apart.value = Math.min(170, half / zoom.value - 101);
   });
   observer.observe(root.value!);
 });
@@ -99,11 +99,12 @@ onBeforeUnmount(() => observer?.disconnect());
   --veil-inset: 24px -12px -12px; /* clear of the shadow of the button above */
 
   position: absolute;
-  inset: 0;
+  inset: 15px 0 0; /* outside the fan, whose zoom would scale it */
   overflow: clip;
 }
 
-/* the pages hang from a point on the band's middle line; the card's edge cuts them */
+/* the pages hang from a point on the band's middle line; the card's edge cuts them, the middle one
+   between two rows of its table */
 .fan {
   position: absolute;
   left: 50%;
@@ -125,8 +126,9 @@ onBeforeUnmount(() => observer?.disconnect());
 .is-middle { --x: 0px; --y: 0px; --turn: 0deg; }
 .is-right { --x: var(--apart); --y: 20px; --turn: 6deg; }
 
-/* the page in front floats higher */
+/* the page in front floats higher; it is longer, so that the card's edge still cuts it on a narrow card */
 .is-middle {
+  height: 280px;
   box-shadow:
       inset 0 1px 0 var(--rim),
       0 0 0 1px var(--paper-edge),

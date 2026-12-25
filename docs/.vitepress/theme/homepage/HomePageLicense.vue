@@ -1,51 +1,42 @@
 <script setup lang="ts">
-import {
-  faCalendarCheck, faEnvelope, faHandHoldingHeart, faInfinity, faLayerGroup, faLockOpen,
-  faTag, faUser
-} from "@fortawesome/pro-regular-svg-icons";
+import { faBriefcase, faCalendarCheck, faEnvelope, faInfinity, faLayerGroup, faLockOpen } from "@fortawesome/pro-regular-svg-icons";
 import Icon from "../Icon.vue";
 import { licensePrices } from "../pricing/prices";
 
-const usd = (amount: number) => `$${amount.toLocaleString("en-US")}`;
+/* Each license answers in the order people ask: how much, is it for us, what do we get. */
+const price = licensePrices.professional.toLocaleString("en-US");
 
-const halves = [
-  {
-    kind: "free",
-    lead: "Free license",
-    points: [
-      { icon: faUser, text: "For individuals and organisations under $1M annual revenue" },
-      { icon: faHandHoldingHeart, text: "For open-source projects, charities and academia" },
-      { icon: faLayerGroup, text: "All features, commercial use included" },
-      { icon: faLockOpen, text: "No registration, license keys or watermarks" }
-    ]
-  },
-  {
-    kind: "paid",
-    lead: "Paid license from",
-    amount: usd(licensePrices.professional),
-    per: "/ year",
-    points: [
-      { icon: faTag, text: "One flat price per company, no seat counting" },
-      { icon: faInfinity, text: "Perpetual license: keep every version received" },
-      { icon: faEnvelope, text: "Direct and priority email support" },
-      { icon: faCalendarCheck, text: "60-day evaluation period" }
-    ]
-  }
+const freePoints = [
+  { icon: faLayerGroup, text: "All document features included" },
+  { icon: faBriefcase, text: "Commercial use allowed" },
+  { icon: faLockOpen, text: "No registration, license keys or watermarks" }
+];
+
+const paidPoints = [
+  { icon: faInfinity, text: "Perpetual license: keep every version received" },
+  { icon: faEnvelope, text: "Direct and priority email support" },
+  { icon: faCalendarCheck, text: "60-day evaluation period" }
 ];
 </script>
 
 <template>
-  <div class="panel license-panel">
-    <section v-for="half of halves" :key="half.kind" class="half" :class="half.kind">
-      <h3 class="card-title">
-        <a href="/pricing.html">
-          {{ half.lead }}
-          <span v-if="half.amount" class="amount">{{ half.amount }}<span class="per">{{ half.per }}</span></span>
-        </a>
-      </h3>
-
+  <div class="panel licenses">
+    <section class="panel-cell free">
+      <h3><span class="name">Free license</span> <span class="price"><span class="dollar">$</span>0</span></h3>
+      <p class="card-description">For individuals and organisations under $1M annual revenue, open&#8209;source projects, qualifying charities and academia.</p>
       <ul class="points">
-        <li v-for="point of half.points" :key="point.text">
+        <li v-for="point of freePoints" :key="point.text">
+          <Icon :icon="point.icon" />
+          <span>{{ point.text }}</span>
+        </li>
+      </ul>
+    </section>
+
+    <section class="panel-cell paid">
+      <h3><span class="name">Paid license from</span> <span class="price"><span class="dollar">$</span>{{ price }} <span class="per">/ year</span></span></h3>
+      <p class="card-description">For larger, public-sector and publicly traded organisations. <br>One flat price per company, no seat counting.</p>
+      <ul class="points">
+        <li v-for="point of paidPoints" :key="point.text">
           <Icon :icon="point.icon" />
           <span>{{ point.text }}</span>
         </li>
@@ -61,69 +52,77 @@ const halves = [
 
 <style scoped>
 
-/* the halves carry the padding, like the Quick start cards, so the divider and the glows reach the panel's edges */
-.license-panel {
+.licenses {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   padding: 0;
   overflow: clip;
 }
 
-.half {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  padding: var(--panel-padding-y) var(--panel-padding-x);
-}
-
 .free {
-  --tint: #2E7D32;
+  --tint: light-dark(#2E7D32, #78D68B);
 }
 
-html.dark .free {
-  --tint: #78D68B;
+.paid {
+  --tint: light-dark(#0277BD, #73C5FF);
 
+  border-left: 1px solid var(--vp-c-divider);
+}
+
+/* in dark, a light of the license's colour in the corner */
+html.dark .free {
   background-image:
       radial-gradient(ellipse 90% 55% at 0% 64px, color-mix(in srgb, #67B84D 10%, transparent), transparent),
       radial-gradient(ellipse 50% 30% at 0% 64px, color-mix(in srgb, #4CAF50 4%, transparent), transparent);
 }
 
-.paid {
-  --tint: #0277BD;
-
-  border-left: 1px solid var(--vp-c-divider);
-}
-
 html.dark .paid {
-  --tint: #73C5FF;
-
   background-image:
       radial-gradient(ellipse 90% 55% at 0% 64px, color-mix(in srgb, #64B5F6 10%, transparent), transparent),
       radial-gradient(ellipse 50% 30% at 0% 64px, color-mix(in srgb, #29B6F6 4%, transparent), transparent);
 }
 
-.half .card-title {
+h3 {
+  margin: 0;
+}
+
+.name {
+  display: block;
+  font-size: 1.125rem;
+  line-height: 1.625rem;
+  font-weight: 600;
+}
+
+.price {
+  display: block;
+  margin-top: 12px;
+  font-size: clamp(2.5rem, 13vw, 3rem); /* smaller under 370px, where the period would wrap */
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.035em;
   font-variant-numeric: tabular-nums;
   color: var(--tint);
 }
 
-.card-title a {
-  color: inherit;
-  border-radius: 4px;
-}
-
-.card-title a:hover {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
-}
-
-.amount {
-  white-space: nowrap;
+/* a hair of space, which the price's tight tracking takes away */
+.dollar {
+  margin-right: 0.08em;
 }
 
 .per {
-  margin-left: 0.3em;
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--vp-c-text-2);
+}
+
+/* the gaps grow down the card: the name and its price, who it is for, and what it brings */
+.custom-page .card-description {
+  margin-top: 28px;
+}
+
+.points {
+  margin-top: 42px; /* 48px to the first line, with its padding */
 }
 
 .footer {
@@ -150,13 +149,21 @@ html.dark .paid {
 }
 
 @media screen and (max-width: 760px) {
-  .license-panel {
+  .licenses {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .paid {
     border-left: none;
     border-top: 1px solid var(--vp-c-divider);
+  }
+
+  .custom-page .card-description {
+    margin-top: 20px;
+  }
+
+  .points {
+    margin-top: 30px;
   }
 }
 

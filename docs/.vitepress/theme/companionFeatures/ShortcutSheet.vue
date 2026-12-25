@@ -50,7 +50,7 @@ const keysOf = (shortcut: Shortcut) =>
 
 <style scoped>
 .shortcuts h2 {
-  margin: 0 0 40px;
+  margin: 0 0 var(--title-below);
 }
 
 /* narrower columns with more air between them: the gap grows, and each column gets what is left */

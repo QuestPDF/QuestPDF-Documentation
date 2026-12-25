@@ -15,15 +15,17 @@
 
       <section class="titled-section">
         <h2 class="section-title">Built for Production</h2>
-        <div class="panel card-grid">
-          <HomePageTrust class="card-pair" />
-          <HomePageEngine class="card-pair" />
-        </div>
+        <HomePageProduction />
       </section>
 
       <section class="titled-section">
         <h2 class="section-title">Licensing and Pricing</h2>
         <HomePageLicense />
+      </section>
+
+      <section class="titled-section">
+        <h2 class="section-title">Getting Started</h2>
+        <HomePageTutorial />
       </section>
     </div>
   </div>
@@ -35,9 +37,9 @@ import HomePageHero from "./HomePageHero.vue";
 import HomePageQuickStart from "./HomePageQuickStart.vue";
 import HomePageQuickStartCards from "./HomePageQuickStartCards.vue";
 import HomePageCompanion from "./HomePageCompanion.vue";
-import HomePageTrust from "./HomePageTrust.vue";
-import HomePageEngine from "./HomePageEngine.vue";
+import HomePageProduction from "./HomePageProduction.vue";
 import HomePageLicense from "./HomePageLicense.vue";
+import HomePageTutorial from "./HomePageTutorial.vue";
 import "./figures/figure.css";
 
 </script>
@@ -47,6 +49,11 @@ import "./figures/figure.css";
 .home-page {
   --vp-c-text-2: light-dark(#4E5861, #A9B6C1);
   --mark: light-dark(#2B86DE, #3D96EC); /* the figures' accent (figures/figure.css), unless a card has its own */
+
+  /* a card's title is a step larger than on the other pages (CustomPages.css), and its text and buttons stand further apart */
+  --text-title: 1.625rem;
+  --title-gap: 24px;
+  --actions-gap: 36px;
 }
 
 .sections {
@@ -54,17 +61,17 @@ import "./figures/figure.css";
   flex-direction: column;
   gap: var(--section-gap);
   padding-top: 0;
-  padding-bottom: 72px;
+  padding-bottom: var(--title-space);
 }
 
 .titled-section {
   display: flex;
   flex-direction: column;
-  gap: 36px;
+  gap: var(--title-below);
   margin-top: calc(var(--title-space) - var(--section-gap)); /* on top of the column's gap */
 }
 
-/* the size, weight and tracking are the shared h2's */
+/* the type is the shared h2's */
 .section-title {
   margin: 0;
   text-align: center;
@@ -78,41 +85,6 @@ import "./figures/figure.css";
 
 .card-stack > * + * {
   border-top: 1px solid var(--vp-c-divider);
-}
-
-/* One panel holds the four production cards, two by two with dividers between them; each component's two cards
-   are a row, its own box set aside so the cards share the panel's grid. */
-.card-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  padding: 0;
-  overflow: clip;
-}
-
-.card-pair {
-  display: contents;
-}
-
-.card-grid :deep(.panel-cell:nth-child(even)) {
-  border-left: 1px solid var(--vp-c-divider);
-}
-
-.card-grid .card-pair + .card-pair :deep(.panel-cell) {
-  border-top: 1px solid var(--vp-c-divider);
-}
-
-@media screen and (max-width: 1180px) {
-  .card-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .card-grid :deep(.panel-cell:nth-child(even)) {
-    border-left: none;
-  }
-
-  .card-grid :deep(.panel-cell:not(:first-child)) {
-    border-top: 1px solid var(--vp-c-divider);
-  }
 }
 
 </style>

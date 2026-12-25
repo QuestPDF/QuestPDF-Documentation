@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import { faCheck } from "@fortawesome/pro-solid-svg-icons";
+import { useFigure } from "./figure";
 
-/* The seal: a scalloped badge with a check, drawn in a 100-unit box. Muted at rest; on hover it lights up, in step with
-   the page's move (StampedPage.vue). As in figure.css, it is drawn twice and its lit state fades in. */
+/* The seal: a scalloped badge with a check, drawn in a 100-unit box. Unlike the other figures it is always in colour:
+   alone and grey it would read as not validated. On hover it straightens. */
+const { root, live } = useFigure();
+
 const LOBES = 10;
 
 const lobe = (index: number) => {
@@ -16,10 +19,9 @@ const [checkWidth, checkHeight, , , checkPath] = faCheck.icon;
 </script>
 
 <template>
-  <span class="seal-mark" aria-hidden="true">
-    <svg v-for="state of ['rest', 'lit']" :key="state" :class="state" viewBox="0 0 100 100">
-      <circle v-if="state === 'lit'" class="glow" cx="50" cy="50" r="46" />
-
+  <div ref="root" class="sf sf-live seal-figure" :class="{ straight: live }" aria-hidden="true">
+    <svg class="badge" viewBox="0 0 100 100">
+      <circle class="glow" cx="50" cy="50" r="46" />
       <path class="edge" :d="rosette" />
       <circle class="face" cx="50" cy="50" r="34" />
 
@@ -27,29 +29,28 @@ const [checkWidth, checkHeight, , , checkPath] = faCheck.icon;
         <path class="tick" :d="checkPath as string" />
       </svg>
     </svg>
-  </span>
+  </div>
 </template>
 
 <style scoped>
 
-.rest,
-.lit {
-  position: absolute;
-  inset: 0;
+.seal-figure {
+  width: 136px;
+  height: 136px;
+}
+
+.badge {
+  display: block;
+  width: 100%;
+  height: 100%;
   overflow: visible;
+  rotate: 8deg;
+  transition: rotate 500ms var(--settle), scale 500ms var(--settle);
 }
 
-.rest {
-  filter: drop-shadow(0 3px 5px light-dark(rgba(16, 24, 40, 0.14), rgba(0, 0, 0, 0.3)));
-}
-
-.lit {
-  opacity: 0;
-  transition: opacity 500ms var(--settle);
-}
-
-.sf-live .lit {
-  opacity: 1;
+.straight .badge {
+  rotate: 0deg;
+  scale: 1.05;
 }
 
 /* dark mode only */
@@ -59,19 +60,13 @@ const [checkWidth, checkHeight, , , checkPath] = faCheck.icon;
   opacity: 0.25;
 }
 
-.rest .edge {
-  fill: var(--mark-edge-rest);
-}
-
-.lit .edge {
+/* the shadow is in the box's units */
+.edge {
   fill: light-dark(color-mix(in srgb, var(--mark) 28%, var(--paper)), color-mix(in srgb, var(--mark) 38%, var(--paper)));
+  filter: drop-shadow(0 2.2px 3.7px light-dark(rgba(16, 24, 40, 0.14), rgba(0, 0, 0, 0.3)));
 }
 
-.rest .face {
-  fill: var(--mark-rest);
-}
-
-.lit .face {
+.face {
   fill: var(--mark-lit);
 }
 

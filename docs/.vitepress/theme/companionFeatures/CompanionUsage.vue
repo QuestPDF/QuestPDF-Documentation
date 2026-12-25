@@ -72,7 +72,7 @@ async function copy(text: string) {
 
 <style scoped>
 .usage h2 {
-  margin: 0 0 40px;
+  margin: 0 0 var(--title-below);
 }
 
 /* one card, its two steps side by side with a line between them, as in the homepage's licence card */

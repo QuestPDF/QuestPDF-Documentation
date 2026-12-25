@@ -28,7 +28,9 @@
   --text-label: 0.875rem;
   --leading-label: 1.25rem;
   --text-lead: 1.125rem;
-  --leading-lead: 1.75rem;
+  --leading-lead: 1.875rem; /* running text; the icon lists keep 1.75rem */
+  --text-section: clamp(1.875rem, 27px + 0.75vw, 2.25rem); /* a section's title: 30px on a phone, 36px from 1200px */
+  --leading-section: clamp(2.25rem, 32px + 1vw, 2.75rem);
   --text-title: 1.5rem;
   --leading-title: 2rem;
   --tracking-display: -0.02em;
@@ -123,10 +125,10 @@
 }
 
 .custom-page h2 {
-  font-size: clamp(1.75rem, 22.9px + 1.3vw, 2rem);
+  font-size: var(--text-section);
   font-weight: 700;
-  line-height: clamp(2.25rem, 30.9px + 1.3vw, 2.5rem);
-  letter-spacing: var(--tracking-title);
+  line-height: var(--leading-section);
+  letter-spacing: var(--tracking-display);
   margin-bottom: 1rem;
   color: var(--ink-title);
 }
@@ -283,13 +285,22 @@ html.dark {
   --panel-padding-y: clamp(32px, 18px + 3.6vw, 64px);
   --panel-padding-x: clamp(24px, 4.14vw - 4.95px, 48px);
   --section-gap: 24px; /* between cards, and between sections without a title */
-  --title-space: 72px; /* above a section's title */
+  /* above a section's title, and from it to its panel: over twice as much above, so the title belongs to what follows */
+  --title-space: clamp(72px, 64px + 2vw, 88px);
+  --title-below: clamp(32px, 28px + 1vw, 40px);
   /* the cards' line (--card-line): a light grey on white, in dark the see-through rim colour rather than an opaque grey
      that would shift over the blue glows. Defined for both themes: a var() missing in one half of light-dark() would
      void the whole value, and every divider with it. */
   --vp-c-divider: var(--card-line);
   /* the cards are flat: no sheen down from their top edge (the navbar's dropdowns, outside the page, keep theirs) */
   --surface-sheen: none;
+  /* the icons and ticks that head a list's lines */
+  --list-icon: 20px;
+}
+
+/* light glyphs on a dark card look larger, so they are a step smaller */
+html.dark .custom-page {
+  --list-icon: 18px;
 }
 
 /* cards in two columns need their width, so the sides reach 64px only at 1280px */
@@ -424,8 +435,8 @@ html.dark .custom-page .dotted-label > .dotted-divider:last-child {
 /* in light a shade darker than --ink-accent, for 4.5:1 on the blue at the top of a page */
 .custom-page .dotted-label-title {
   margin: 0;
-  font-size: 0.9375rem;
-  line-height: 1.375rem;
+  font-size: 1rem;
+  line-height: 1.5rem;
   font-weight: 650;
   letter-spacing: var(--tracking-label);
   word-spacing: 0.1em;
@@ -788,36 +799,49 @@ html.dark :is(a, button).action.primary:hover {
   }
 }
 
-/* Icon lists: a glyph and a line of text per point. A list's card sets --tint for its glyphs. */
+/* Icon lists: a glyph and a line of text per point, set as a card's description is. A list's card sets --tint for its
+   glyphs. */
 
 .custom-page :where(.notes, .points) {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 12px; /* 24px between the lines, with their padding */
   margin: var(--title-gap) 0 0;
 }
 
 .custom-page :where(.notes > .note, .points > li) {
+  --line: 1.75rem;
+
   display: flex;
   align-items: flex-start;
-  gap: 16px;
+  gap: 20px;
   padding: 6px 0;
-  /* a weight between regular and medium and a colour nearer text-2, so the card's title leads */
-  font-weight: 450;
-  color: color-mix(in srgb, var(--vp-c-text-1) 80%, var(--vp-c-text-2));
+  font-size: var(--text-lead);
+  line-height: var(--line);
+  text-wrap: pretty;
+  color: var(--vp-c-text-2);
 }
 
 .custom-page :where(.notes > .note, .points > li) > .icon {
   flex-shrink: 0;
-  width: 18px;
-  margin-top: 0.25rem;
-  font-size: 1rem;
+  width: 22px; /* room for the glyphs that are wider than tall */
+  height: var(--list-icon);
+  margin-top: calc((var(--line) - var(--list-icon)) / 2 - 1px); /* 1px above the first line's centre, where it looks level, as the ticks */
   color: var(--tint);
 }
 
-/* light theme: the icons are a step larger, thin dark glyphs on white read smaller */
-html:not(.dark) .custom-page :is(.notes > .note, .points > li) > .icon {
-  width: 1.25rem;
-  margin-top: 0.1875rem;
-  font-size: 1.125rem;
+/* a step smaller where the cards' descriptions are */
+@media screen and (max-width: 768px) {
+  .custom-page :where(.notes > .note, .points > li) {
+    --line: 1.5rem;
+
+    font-size: 1rem;
+  }
+}
+
+/* a tick beside a line of the page's 1rem text (Pricing, the homepage's standards), 1px above the first line's centre too */
+.custom-page .list-tick {
+  width: var(--list-icon);
+  height: var(--list-icon);
+  margin-top: calc((1.5rem - var(--list-icon)) / 2 - 1px);
 }

@@ -1,7 +1,7 @@
 /* The kit of the homepage cards' figures. A figure is drawn in ink, and one part of it, the part its card is about,
    carries the card's accent, --mark, as a solid piece with a white glyph. More colour than that fights the text beside
-   it; only the two lines of a diff have colours of their own (ChangeFigure.vue). SpreadFigure has three pages and no
-   part its card is about more than the others, so each page has a small one, which is ink until the card's gesture.
+   it. SpreadFigure has three pages and no part its card is about more than the others, so each page has a small one,
+   which is ink until the card's gesture.
    In dark mode the paper is a dark surface with light ink: a white sheet on a dark card looks like a hole in it. On
    light, ink and shadows are a slate in the canvas's blue: a neutral grey reads as dirt on the blue-tinted page. */
 
@@ -27,22 +27,14 @@
 /* what follows from --mark, on the accent too: a part may have a colour of its own */
 .sf,
 .sf-accent {
-  /* the accent of a part that lights up on hover, while it waits, and the ring round it (the seal's, the approval's) */
+  /* the accent of a part that lights up on hover, while it waits */
   --mark-rest: light-dark(color-mix(in srgb, var(--mark) 45%, var(--paper)), color-mix(in srgb, var(--mark) 62%, var(--paper)));
-  --mark-edge-rest: color-mix(in srgb, var(--mark) 18%, var(--paper));
 
   /* and once it is lit: on white the full accent is too loud */
   --mark-lit: light-dark(color-mix(in srgb, var(--mark) 72%, var(--paper)), var(--mark));
 
   /* under the accent: its own colour glows on a dark card and stains a white one */
   --accent-shadow: light-dark(rgba(20, 50, 90, 0.2), color-mix(in srgb, var(--mark) 70%, transparent));
-}
-
-.sf-glow {
-  position: absolute;
-  inset: -16px;
-  background-image: radial-gradient(closest-side, light-dark(transparent, color-mix(in srgb, var(--tint) 9%, transparent)), transparent);
-  pointer-events: none;
 }
 
 
@@ -88,30 +80,20 @@
   isolation: isolate;
 }
 
-.sf-waits::before,
-.sf-swaps::after {
+.sf-waits::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
   border-radius: inherit;
+  background-color: var(--mark-lit);
+  opacity: 0;
   transition: opacity 300ms ease;
 }
 
-.sf-waits::before {
-  background-color: var(--mark-lit);
-  opacity: 0;
-}
-
-.sf-live .sf-waits::before,
-.sf-live .sf-swaps::after {
+.sf-live .sf-waits::before {
   opacity: 1;
-  transition: opacity var(--lit-time, 250ms) var(--lit-ease, var(--settle)) var(--lit-delay, var(--turn-delay, 0ms));
-}
-
-/* where the lit state is see-through, the one at rest is drawn on ::after, over it, and fades out as it fades in */
-.sf-live .sf-swaps::after {
-  opacity: 0;
+  transition: opacity var(--lit-time, 250ms) var(--lit-ease, var(--settle)) var(--turn-delay, 0ms);
 }
 
 .sf-accent:where(.sf-waits) {
@@ -126,50 +108,13 @@
 }
 
 
-/* Dotted leaders */
-
-.sf-wires {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  fill: none;
-  pointer-events: none;
-}
-
-.sf-wire {
-  stroke: var(--ink-strong);
-  stroke-width: 2.5;
-  stroke-dasharray: 0 8;
-  stroke-linecap: round;
-}
-
-
 /* On the homepage a figure rests faded and without colour, and comes up whole, in its colours, with its card's
    gesture. Where nothing hovers (touch, reduced motion) it never goes live, so it stays whole and coloured. The fade is
    a veil of the card's colour over the figure, which looks as the figure's own opacity would: a figure that fades as
    one group while its parts move stutters in Chrome. */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .home-page .sf {
-    --sf-rest: 0.85;
     --card-colour: light-dark(#FFFFFF, #141A21); /* a homepage card's, as it shows on the canvas (--surface) */
-  }
-
-  /* at rest an accent is ink: a solid slate on light, as the bars are, and a light grey on dark */
-  .home-page :is(.sf, .sf-accent) {
-    --mark-rest: light-dark(color-mix(in srgb, rgb(38, 66, 96) 40%, var(--paper)), color-mix(in srgb, #FFFFFF 30%, var(--paper)));
-    --mark-edge-rest: light-dark(color-mix(in srgb, rgb(38, 66, 96) 12%, var(--paper)), color-mix(in srgb, #FFFFFF 12%, var(--paper)));
-  }
-
-  /* the tinted light behind a figure comes with the gesture */
-  .home-page .sf-glow {
-    opacity: 0;
-    transition: opacity 500ms var(--settle);
-  }
-
-  .home-page .sf-live .sf-glow {
-    opacity: 1;
   }
 
   .home-page .sf::after {
@@ -178,7 +123,7 @@
     inset: var(--veil-inset, -12px);
     background-color: var(--card-colour);
     box-shadow: 0 0 8px 8px var(--card-colour); /* a soft edge, so that it does not cut a sheet's shadow in a line */
-    opacity: calc(1 - var(--sf-rest));
+    opacity: 0.15;
     pointer-events: none;
     transition: opacity 500ms var(--settle);
   }

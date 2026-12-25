@@ -2,8 +2,6 @@
 import type { IconDefinition } from "@fortawesome/fontawesome-common-types";
 import { faArrowRightArrowLeft, faBolt, faCode, faCodeBranch, faComments, faLightbulbOn, faPuzzlePiece, faShieldCheck } from "@fortawesome/pro-regular-svg-icons";
 import Icon from "../Icon.vue";
-import ChangeFigure from "./figures/ChangeFigure.vue";
-import ThreadFigure from "./figures/ThreadFigure.vue";
 
 interface Card {
   kind: "code-card" | "agent-card";
@@ -52,11 +50,6 @@ const cards: Card[] = [
           <span>{{ note.text }}</span>
         </li>
       </ul>
-
-      <div class="card-figure">
-        <ChangeFigure v-if="card.kind === 'code-card'" />
-        <ThreadFigure v-else />
-      </div>
     </article>
   </div>
 </template>
@@ -84,7 +77,6 @@ const cards: Card[] = [
 
 .agent-card {
   --tint: light-dark(#5E35B1, #BD94FF);
-  --mark: light-dark(#7E57C2, #8F6CE0);
 }
 
 /* the cards' own glows, over the shared panel's sheen */
@@ -102,36 +94,6 @@ html.dark .agent-card {
 
 .quick-start-card .card-title {
   color: var(--tint);
-}
-
-.card-figure {
-  container-type: inline-size;
-  margin-top: auto; /* the two figures stay level when one list wraps further */
-  padding-top: 48px;
-}
-
-/* narrow cards: the figures are up to 356px wide, and their glyphs shrink less, as far as
-   their tiles have room */
-@container (max-width: 355px) {
-  .card-figure > .sf {
-    zoom: 0.8;
-  }
-
-  .card-figure :deep(.icon) {
-    font-size: 1.25em;
-  }
-}
-
-@container (max-width: 284px) {
-  .card-figure > .sf {
-    zoom: 0.74;
-  }
-}
-
-@container (max-width: 262px) {
-  .card-figure > .sf {
-    zoom: 0.62;
-  }
 }
 
 @media screen and (max-width: 760px) {

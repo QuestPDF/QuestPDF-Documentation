@@ -75,7 +75,7 @@ const box = (x: number, y: number, width: number, height: number) =>
 
 /* the size, weight and tracking are the shared h2's, as the homepage's section titles */
 .section-title {
-  margin: 0 0 36px;
+  margin: 0 0 var(--title-below);
   text-align: center;
 }
 

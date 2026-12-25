@@ -26,7 +26,7 @@
           <p v-if="license.inherits" class="details-lead">{{ license.inherits }}</p>
 
           <div v-for="detail of license.details" :key="detail" class="details-item">
-            <Icon class="check-icon" :icon="faCheck" />
+            <Icon class="list-tick" :icon="faCheck" />
             <p v-html="detail" />
           </div>
         </div>
@@ -75,12 +75,6 @@ const licenses = tierNames.map(name => ({ name, ...tiersCopy.tiers[name], ...pur
   }
 }
 
-@media screen and (max-width: 400px) {
-  h1 {
-    font-size: 1.75rem;
-  }
-}
-
 
 /* One panel holds the three tiers, each a subgrid of five shared rows so their sections line up, with a divider
    between neighbours. */
@@ -107,7 +101,7 @@ const licenses = tierNames.map(name => ({ name, ...tiersCopy.tiers[name], ...pur
 
 .license-tier header { grid-row: 1; }
 .license-tier .tier-description { grid-row: 2; }
-.license-tier .details { grid-row: 3; margin-top: 32px; }
+.license-tier .details { grid-row: 3; margin-top: 48px; }
 .license-tier .action { grid-row: 4; }
 .license-tier .footnote { grid-row: 5; }
 
@@ -194,28 +188,13 @@ const licenses = tierNames.map(name => ({ name, ...tiersCopy.tiers[name], ...pur
 .details {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 24px;
 }
 
 .details-item {
   display: grid;
-  grid-template-columns: 18px 1fr;
+  grid-template-columns: 20px 1fr;
   gap: 12px;
-}
-
-/* the tick starts at the column's left edge and sits 1px above the first line's centre, where it looks level with the text. The column is 18px in both
-   themes, so the text starts at the same place whatever the tick's size. */
-.check-icon {
-  width: 18px;
-  height: 18px;
-  margin-block: 2px 4px;
-}
-
-/* dark: a light tick on a dark card looks larger, so it is a step smaller */
-html.dark .check-icon {
-  width: 16px;
-  height: 16px;
-  margin-block: 3px 5px;
 }
 
 /* no single word left on a line of its own */
@@ -238,12 +217,12 @@ html.dark .check-icon {
   color: var(--vp-c-text-2);
 }
 
-.license-tier.community .check-icon,
-.license-tier.professional .check-icon {
+.license-tier.community .list-tick,
+.license-tier.professional .list-tick {
   color: var(--tier-tint);
 }
 
-.license-tier.enterprise .check-icon {
+.license-tier.enterprise .list-tick {
   color: light-dark(#444, white);
 }
 
