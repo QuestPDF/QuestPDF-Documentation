@@ -61,7 +61,7 @@ useStepKeys(steps, active, track, band, () => closing.value!.$el);
 <template>
   <div class="custom-page getting-started">
     <div class="content">
-      <header class="section-header with-lead">
+      <header class="section-header">
         <h1>Getting started</h1>
         <p class="sub-header">QuestPDF is a .NET library for creating PDF documents in C#. Learn it by building a professional, multi-page invoice, one small step at a time.</p>
       </header>
@@ -102,11 +102,16 @@ useStepKeys(steps, active, track, band, () => closing.value!.$el);
 </template>
 
 <style scoped>
+/* --steps-top spaces the header from the steps */
+.getting-started p.sub-header {
+  margin-bottom: 0;
+}
+
 /* the page's column is as wide as the page itself: A4 at the preview's height (.paper), at most 45% of the row, so the
    code takes the rest */
 .columns {
   --page-width: calc((100vh - var(--vp-nav-height) - 48px) * 210 / 297);
-  --steps-top: 128px; /* from the hero to step 1 and to the page beside it */
+  --steps-top: var(--title-space); /* from the header to step 1 and to the page beside it: as above a section's title */
   display: grid;
   grid-template-columns: minmax(0, 1fr) min(45%, var(--page-width));
   gap: 72px;
@@ -166,7 +171,7 @@ useStepKeys(steps, active, track, band, () => closing.value!.$el);
 .intro {
   max-width: 62ch;
   font-size: 1rem;
-  line-height: 1.7;
+  line-height: var(--leading-prose);
   color: var(--vp-c-text-2);
 }
 
@@ -220,7 +225,7 @@ useStepKeys(steps, active, track, band, () => closing.value!.$el);
   border-radius: 50%;
   font-weight: 700;
   color: #FFF;
-  background-color: #1976D2;
+  background-color: var(--action);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 1px 2px rgba(16, 24, 40, 0.12);
 }
 
@@ -233,9 +238,7 @@ useStepKeys(steps, active, track, band, () => closing.value!.$el);
 }
 
 @media (max-width: 959px) {
-  /* 128px would be a sixth of a phone's screen */
   .columns {
-    --steps-top: 96px;
     grid-template-columns: minmax(0, 1fr);
   }
 

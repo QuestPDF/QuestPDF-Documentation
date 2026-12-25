@@ -13,7 +13,7 @@ import { VERSION } from "../companionDownloads";
 <template>
   <div class="custom-page companion-page">
     <div class="content">
-      <header class="section-header with-lead">
+      <header class="section-header">
         <h1>Companion App</h1>
         <p class="sub-header">Make a change, see the result. Hot-reload keeps the preview in sync, so every tweak to your layout is quick and effortless.</p>
       </header>
@@ -39,7 +39,6 @@ import { VERSION } from "../companionDownloads";
    while the size follows the window */
 .companion-page p.sub-header {
   max-width: 32em;
-  margin-bottom: 3rem;
 }
 
 @media (min-width: 768px) {

@@ -31,7 +31,7 @@ const columns: FooterColumn[] = [
     links: [
       { label: "Getting started tutorial", href: "/getting-started.html" },
       { label: "Features overview", href: "/features-overview.html" },
-      { label: "Companion app", href: "/companion.html" },
+      { label: "Companion App", href: "/companion.html" },
       { label: "Acknowledgements", href: "/acknowledgements.html" },
     ]
   },
@@ -48,7 +48,7 @@ const columns: FooterColumn[] = [
     title: "Licensing & Pricing",
     links: [
       { label: "Pricing", href: "/pricing.html" },
-      { label: "License Configuration", href: "/license/configuration.html" },
+      { label: "License configuration", href: "/license/configuration.html" },
       { label: "License Selection Guide", href: "/license/guide.html" },
       { label: "Community License", href: "/license/community.html" },
       { label: "Professional & Enterprise", href: "/license/professional-enterprise.html" },
@@ -58,7 +58,7 @@ const columns: FooterColumn[] = [
     title: "Company & Legal",
     links: [
       { label: "Contact us", href: "/contact.html" },
-      { label: "Customer portal", href: "https://account.questpdf.com", external: true },
+      { label: "Customer Portal", href: "https://account.questpdf.com", external: true },
       { label: "Terms of Service", href: "/terms-of-service.html" },
       { label: "Security Policy", href: "/security-policy.html" },
       { label: "Privacy Policy", href: "/privacy-policy.html" },
@@ -191,7 +191,7 @@ footer {
 .proof .icon {
   justify-self: center;
   width: auto;
-  color: var(--vp-c-brand-1);
+  color: var(--ink-accent);
 }
 
 .proof strong {

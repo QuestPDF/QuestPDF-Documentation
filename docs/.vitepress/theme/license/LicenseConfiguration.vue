@@ -81,13 +81,9 @@ const facts = [
   gap: 48px;
 }
 
-.section-header {
-  max-width: 700px;
-}
-
+/* the column's gap spaces the header from the panel */
 .section-header p.sub-header {
   margin-bottom: 0;
-  text-wrap: balance;
 }
 
 /* one panel: a cell per license and the facts, with lines between them */
@@ -145,12 +141,10 @@ const facts = [
 }
 
 .footer p a {
-  font-weight: 600;
-  color: light-dark(#1565C0, #64B5F6);
+  font-weight: 600; /* its colour is the pages' link ink (CustomPages.css) */
 }
 
 .footer p a:hover {
-  color: light-dark(#0D47A1, #90CAF9);
   text-decoration: underline;
   text-underline-offset: 3px;
 }

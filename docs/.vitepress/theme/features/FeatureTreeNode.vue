@@ -100,7 +100,7 @@ const { node, depth } = defineProps<{ node: FeatureNode; depth: number }>();
 }
 
 a.name:hover {
-  color: var(--vp-c-brand-1);
+  color: var(--ink-link);
 }
 
 /* the name's link covers its whole row */

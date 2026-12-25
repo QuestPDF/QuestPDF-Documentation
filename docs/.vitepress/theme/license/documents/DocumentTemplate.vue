@@ -65,7 +65,7 @@ const doc = data[props.id];
   margin-bottom: 24px;
   font-weight: 500;
   white-space: nowrap;
-  color: light-dark(#0A63B5, var(--vp-c-brand-1)); /* as the dotted labels: 4.5:1 on the blue */
+  color: light-dark(#0A63B5, var(--ink-link)); /* as the dotted labels: 4.5:1 on the blue */
   transition: color 0.2s ease;
 }
 
@@ -74,7 +74,7 @@ const doc = data[props.id];
 }
 
 .document-page .document-back:hover {
-  color: var(--vp-c-brand-2);
+  color: var(--ink-link-hover);
 }
 
 .document-page .document-meta {
@@ -121,9 +121,9 @@ const doc = data[props.id];
   padding-top: 40px;
   border-top: 1px solid var(--vp-c-divider);
   color: var(--vp-c-text-1);
-  font-size: 1.4rem;
+  font-size: 1.375rem; /* as an area's name on the Features overview: a heading inside a column of text */
   line-height: 2rem;
-  letter-spacing: 0;
+  letter-spacing: var(--tracking-title);
   scroll-margin-top: calc(var(--vp-nav-height) + 16px);
 }
 
@@ -142,6 +142,12 @@ const doc = data[props.id];
   margin-top: 64px;
 }
 
+
+/* one line height for the paragraphs and the lists of a document, the pages' prose (the documentation sets them
+   apart); the card in the selector outranks DocPages.css */
+.document-page .document-card .document-body :is(p, li) {
+  line-height: var(--leading-prose);
+}
 
 /* inside the text, which also takes VitePress's .vp-doc styles: unprefixed, so they do not outrank them */
 

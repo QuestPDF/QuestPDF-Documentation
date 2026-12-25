@@ -39,13 +39,13 @@ const items: Item[] = [
   },
   {
     icon: faCreditCard,
-    title: "Customer portal",
+    title: "Customer Portal",
     description: "View payment history, update account and payment details, or cancel the renewal in the Paddle Customer Portal."
   }
 ];
 
 const actions: Action[] = [
-  { label: "Open Setup Guide", href: "/license/configuration.html", primary: true },
+  { label: "Open the setup guide", href: "/license/configuration.html", primary: true },
   { label: "Open Customer Portal", href: "https://customer-portal.paddle.com/cpl_01gmdq0qdr8madhdchknpb52we", target: "_blank" }
 ];
 </script>
@@ -59,7 +59,8 @@ const actions: Action[] = [
           Order completed
         </div>
 
-        <h1 class="purchase-title">Thank you! Please check your email inbox for license confirmation and setup instructions.</h1>
+        <h1>Thank you!</h1>
+        <p class="sub-header">Please check your email inbox for license confirmation and setup instructions.</p>
       </header>
 
       <div class="panel narrow purchase-cards">
@@ -89,7 +90,7 @@ const actions: Action[] = [
             </p>
           </div>
 
-          <a class="action" href="mailto:contact@questpdf.com">Contact Support</a>
+          <a class="action" href="mailto:contact@questpdf.com">Contact support</a>
         </section>
       </div>
     </div>
@@ -102,46 +103,34 @@ const actions: Action[] = [
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 32px;
+  gap: 48px;
 }
 
-
-.purchase-header {
-  padding-bottom: 32px;
+/* the column's gap spaces the header from the panel */
+.purchase-header p.sub-header {
+  margin-bottom: 0;
 }
 
-.purchase-title {
-  margin: 0 0 8px;
-  font-size: 1.875rem;
-  line-height: 2.75rem;
-  font-weight: 500;
-  color: var(--vp-c-text-1);
-}
-
-@media screen and (max-width: 700px) {
-  .purchase-title {
-    font-size: 1.5rem;
-    line-height: 2.25rem;
-  }
-}
-
+/* The order's state over the title: the pages' uppercase label in the green of what is done, on a tint of it. */
 .status-tag {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 24px;
-  padding: 9px 24px;
-  border-radius: 14px;
-  font-size: 1rem;
+  gap: 8px;
+  margin-bottom: 20px;
+  padding: 6px 14px 6px 12px;
+  border-radius: 999px;
+  font-size: var(--text-label);
+  line-height: var(--leading-label);
   font-weight: 600;
+  letter-spacing: var(--tracking-label);
   text-transform: uppercase;
-  word-spacing: 2px;
-  background-color: #2E7D32;
-  color: #FFFFFF;
+  color: light-dark(#256B2A, var(--positive)); /* a shade under --positive, for 5:1 on the tint */
+  background-color: color-mix(in srgb, var(--positive) 14%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--positive) 24%, transparent);
 }
 
 .status-tag .icon {
-  font-size: 18px;
+  font-size: 0.875rem;
 }
 
 /* one panel: the purchase's next steps, then the support note under a line */

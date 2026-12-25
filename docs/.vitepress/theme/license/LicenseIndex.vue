@@ -24,7 +24,7 @@ const groups = [
   <div class="custom-page legal-page">
     <article class="content">
       <header class="section-header">
-        <h1>QuestPDF Legal Terms</h1>
+        <h1>QuestPDF legal terms</h1>
       </header>
 
       <section class="panel narrow ringed plain-language">
@@ -72,17 +72,7 @@ const groups = [
 }
 
 
-/* Plain-language card */
-
-.plain-language .card-title {
-  font-size: 1.25rem;
-  line-height: 1.75rem;
-  font-weight: 600;
-}
-
-.plain-language .card-description {
-  margin-top: 16px;
-}
+/* Plain-language card: the shared card title and text, as the Contact page's cards */
 
 .actions {
   display: flex;

@@ -124,13 +124,13 @@ const licenses = tierNames.map(name => ({ name, ...tiersCopy.tiers[name], ...pur
 }
 
 /* the free and paid tiers take the green and blue of the homepage's license cards (HomePageLicense.vue), for their
-   names and ticks */
+   names and ticks: the blue is the Buy button's own */
 .license-tier.community {
-  --tier-tint: light-dark(#2E7D32, #78D68B);
+  --tier-tint: var(--positive);
 }
 
 .license-tier.professional {
-  --tier-tint: light-dark(#0277BD, #73C5FF);
+  --tier-tint: var(--ink-accent);
 }
 
 .license-tier.community .tier-name,
@@ -174,12 +174,12 @@ const licenses = tierNames.map(name => ({ name, ...tiersCopy.tiers[name], ...pur
   text-wrap: balance;
 }
 
-/* in the list's colour */
+/* in the list's colour, at the weight of text: the tier's name, its price and the facts below carry the weight */
 .license-tier .tier-description {
   color: var(--vp-c-text-1);
   font-size: 1rem;
-  font-weight: 500;
-  line-height: 1.625rem;
+  font-weight: 400;
+  line-height: var(--leading-prose);
   text-wrap: pretty;
   margin-top: 32px; /* below the price's unit line */
 }
@@ -212,8 +212,8 @@ const licenses = tierNames.map(name => ({ name, ...tiersCopy.tiers[name], ...pur
 .details-item p :deep(strong + span) {
   display: block;
   margin-top: 2px;
-  font-size: 0.9375rem;
-  line-height: 1.375rem;
+  font-size: var(--text-label); /* the size of the price's unit line and the footnotes */
+  line-height: var(--leading-label);
   color: var(--vp-c-text-2);
 }
 

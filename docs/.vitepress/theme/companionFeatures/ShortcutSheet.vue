@@ -77,7 +77,7 @@ const keysOf = (shortcut: Shortcut) =>
 
 .sheet-feature .icon {
   font-size: 1.25rem;
-  color: light-dark(#1976D2, var(--vp-c-brand-1));
+  color: var(--ink-accent);
 }
 
 /* thin dark glyphs on white read smaller, so the light theme draws them a step larger */

@@ -8,7 +8,7 @@ import { faqCategories as categories } from "./faq";
 
 <template>
   <article id="faq" class="content">
-    <h2 class="section-title">Frequently Asked Questions</h2>
+    <h2 class="section-title">Frequently asked questions</h2>
 
     <div class="faq-categories">
       <section v-for="category of categories" :key="category.title" class="faq-category">
@@ -41,7 +41,7 @@ import { faqCategories as categories } from "./faq";
 
 /* the size, weight and tracking are the shared h2's, as the homepage's section titles */
 .section-title {
-  margin: 0 0 48px;
+  margin: 0 0 var(--title-below);
   text-align: center;
 }
 
@@ -82,14 +82,10 @@ import { faqCategories as categories } from "./faq";
   list-style: none;
   font-size: var(--text-lead);
   line-height: var(--leading-lead);
-  font-weight: 400;
-  /* dark: halfway to the open question's white, as the answers are; plain text-2 reads too dim on the dark card */
-  color: light-dark(var(--vp-c-text-2), color-mix(in srgb, var(--vp-c-text-1), var(--vp-c-text-2)));
-}
-
-/* dark text on white reads lighter than light on dark */
-html:not(.dark) .faq-question {
-  font-weight: 450;
+  /* a row one can press, as the Contact page's topics: medium in the title colour, so the list scans as questions
+     and the answers under them as text */
+  font-weight: 500;
+  color: var(--vp-c-text-1);
 }
 
 /* older Safari draws its disclosure triangle through this pseudo-element, whatever the display */
@@ -110,11 +106,9 @@ html:not(.dark) .faq-question {
   color: var(--vp-c-text-3);
 }
 
-/* an open question keeps the hover colour */
 .faq-item[open] .faq-question {
   padding-bottom: 22px;
   font-weight: 600;
-  color: var(--vp-c-text-1);
 }
 
 .faq-item[open] .faq-chevron {
@@ -128,7 +122,6 @@ html:not(.dark) .faq-question {
     background-color: light-dark(color-mix(in srgb, var(--vp-c-text-1) 2.5%, transparent), rgba(255, 255, 255, 0.025));
   }
 
-  .faq-question:hover,
   .faq-question:hover .faq-chevron {
     color: var(--vp-c-text-1);
   }
@@ -150,8 +143,8 @@ html:not(.dark) .faq-question {
   max-width: calc(68ch + 2 * var(--pad-x));
   padding: 0 var(--pad-x) 32px;
   font-size: 1rem;
-  line-height: 1.875rem;
-  color: color-mix(in srgb, var(--vp-c-text-1), var(--vp-c-text-2));
+  line-height: var(--leading-prose);
+  color: var(--vp-c-text-2);
   white-space: pre-line;
 }
 
@@ -161,12 +154,7 @@ html:not(.dark) .faq-question {
   color: var(--vp-c-text-1);
 }
 
-/* the brand colour is under 4.5:1 in the light theme, and the pages' hover colour is lighter still;
-   :any-link outranks that hover rule */
-.faq-answer :deep(a:any-link) {
-  color: color-mix(in srgb, var(--vp-c-brand-1), var(--vp-c-text-1) 20%);
-}
-
+/* the colour is the pages' link ink (CustomPages.css) */
 .faq-answer :deep(a:hover) {
   text-decoration: underline;
 }

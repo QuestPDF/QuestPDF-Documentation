@@ -39,7 +39,7 @@ import "../homepage/figures/figure.css";
 }
 
 .pricing-page > .container + .container > .content {
-  padding-top: calc(var(--title-space) + 24px); /* more than the homepage's: the Professional card's glow reaches into it */
+  padding-top: var(--title-space); /* above a section's title, as on the homepage */
 }
 
 </style>

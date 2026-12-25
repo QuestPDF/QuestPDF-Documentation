@@ -111,7 +111,7 @@ export default defineConfig<ThemeConfig>({
         docFooter: { prev: false, next: false },
         sidebar: [
             { text: 'Getting started', icon: faRocketLaunch, link: '/getting-started' },
-            { text: 'Companion app', icon: faWindowRestore, link: '/companion' },
+            { text: 'Companion App', icon: faWindowRestore, link: '/companion' },
             {
                 text: 'PDF operations',
                 icon: faLayerGroup,

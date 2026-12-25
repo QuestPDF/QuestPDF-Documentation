@@ -15,27 +15,40 @@
 
 /* Tokens of the custom pages. Sizes and gaps are multiples of 4px: 4 8 12 16 20 24 28 32 40 48 56 64 80. */
 :root {
-  /* Colour: the brand blue draws lines and glows; --action is the darker step that carries white text (4.6:1) */
+  /* Colour: one blue, the buttons' own (hue 210). --action carries white text (4.6:1); --ink-accent is the same blue
+     as ink, for the titles, prices, figures and icons that carry a card's colour; --ink-link is a step darker, for a
+     link in running text (5.7:1). No other blue stands beside them: VitePress's brand ink leans to cyan (hue 201),
+     which reads as a second, unrelated blue next to a button. */
   --action: #1976D2;
   --action-hover: light-dark(#1565C0, #1E88E5);
   --ring: light-dark(#2196F3, #3D8BD4);
   --ink-title: light-dark(#142630, #F3F6FB); /* dark: the logo's "Quest", a step above the body text */
-  --ink-accent: light-dark(#1976D2, oklch(0.78 0.10 245));
-  --positive: light-dark(#2E7D32, #81C784);
+  --ink-accent: light-dark(#1976D2, #73C5FF);
+  --ink-link: light-dark(#1565C0, #64B5F6);
+  --ink-link-hover: light-dark(#0D47A1, #90CAF9);
+  --ink-violet: light-dark(#5E35B1, #BD94FF); /* what an AI agent does */
+  --positive: light-dark(#2E7D32, #78D68B); /* free, included, validated: the one green of prices, ticks and marks */
   --code-gutter: light-dark(#6B6B70, #85858C); /* line numbers and fold markers, at 4.5:1 or more */
 
-  /* Type: the size and line height of each role */
+  /* Type. Sizes: 14 label, 16 text, 18 a card's text, 24 a card's title, 30 to 36 a section's title, 36 to 48 a
+     page's title. A size has one line height, except the page's 16px: 24px for a line of interface, 26px for prose.
+     Weights: 400 text, 500 a row or a label one can press, 600 buttons, names and what is stressed in a sentence,
+     700 titles and prices. Two optical steps stand outside them: the homepage's display title is 650, as 700 clogs
+     at 72px, and the sentence under a title is 450 in light, where regular reads thin under the bold above it. */
   --text-label: 0.875rem;
   --leading-label: 1.25rem;
+  --leading-prose: 1.625rem; /* running text at 1rem: answers, and what stands under a row's title */
   --text-lead: 1.125rem;
-  --leading-lead: 1.875rem; /* running text; the icon lists keep 1.75rem */
+  --leading-lead: 1.75rem; /* a card's text and its lists */
   --text-section: clamp(1.875rem, 27px + 0.75vw, 2.25rem); /* a section's title: 30px on a phone, 36px from 1200px */
   --leading-section: clamp(2.25rem, 32px + 1vw, 2.75rem);
+  --text-page: clamp(2.25rem, 1.5rem + 2.4vw, 3rem); /* a page's title: 36px on a phone, 48px from 1000px */
   --text-title: 1.5rem;
   --leading-title: 2rem;
+  --tracking-page: -0.025em;
   --tracking-display: -0.02em;
   --tracking-title: -0.015em;
-  --tracking-label: 0.05em; /* uppercase labels */
+  --tracking-label: 0.06em; /* uppercase labels */
 
   /* Space */
   --title-gap: 20px; /* a card's title to its text */
@@ -50,7 +63,7 @@
   --radius-tile: 12px;
 
   /* Keyboard focus */
-  --focus-ring: 2px solid var(--vp-c-brand-1);
+  --focus-ring: 2px solid var(--ink-link);
   --focus-offset: 2px;
 }
 
@@ -83,10 +96,12 @@
   --divider-soft: color-mix(in srgb, var(--custom-page-divider) 50%, transparent);
 }
 
-/* text in the canvas's blue (OKLCH hue 245) at VitePress's lightness: its own greys lean violet on the blue canvas */
+/* text in the canvas's blue (OKLCH hue 245) at VitePress's lightness: its own greys lean violet on the blue canvas.
+   The same on every custom page. In dark the body text is lighter than VitePress's (8:1 on a card): at its 6:1 a
+   paragraph read as dimmed, and each page had begun to lift its own. */
 .custom-page {
   --vp-c-text-1: light-dark(#333E49, #DCE3EA);
-  --vp-c-text-2: light-dark(#47505A, #8F9BA7);
+  --vp-c-text-2: light-dark(#47505A, #A9B6C1);
   --vp-c-text-3: light-dark(#89949E, #616D77);
 }
 
@@ -115,11 +130,12 @@
   }
 }
 
+/* a page's title stands a clear step above its sections' (4:3 from a tablet up), as theirs stand above a card's */
 .custom-page h1 {
-  font-size: clamp(2.25rem, 25.8px + 2.6vw, 2.5rem);
+  font-size: var(--text-page);
   font-weight: 700;
-  line-height: clamp(2.5rem, 24.7px + 3.9vw, 3rem);
-  letter-spacing: var(--tracking-display);
+  line-height: 1.125;
+  letter-spacing: var(--tracking-page);
   margin-bottom: 2rem;
   color: var(--ink-title);
 }
@@ -151,22 +167,27 @@
   font-size: 1rem;
 }
 
+/* The sentence under a page's title, the same on every page that has one: larger than a card's text, in text-1 under
+   the darker title. Its size and the header's width hold the Features overview's sentence in two lines, even where a
+   browser sets the text a little wider. */
 .custom-page p.sub-header {
-  font-size: 1.25rem;
-  line-height: 2rem;
-  margin-bottom: 1.25rem;
+  font-size: clamp(1.125rem, 1rem + 0.5vw, 1.3125rem);
+  line-height: 1.55;
+  font-weight: 450;
+  letter-spacing: -0.01em; /* as the homepage's lead: at this size the letters stand a little apart */
+  text-wrap: balance;
+  margin-bottom: 3rem; /* to the page's first block */
   color: var(--vp-c-text-1);
 }
 
-@media screen and (max-width: 700px) {
-  .custom-page p.sub-header {
-    font-size: 1rem;
-    line-height: 1.5rem;
-  }
+/* light text on dark already reads heavier: a lighter weight, and a colour between the two text colours */
+html.dark .custom-page p.sub-header {
+  font-weight: 400;
+  color: color-mix(in srgb, var(--vp-c-text-1) 60%, var(--vp-c-text-2));
 }
 
 .custom-page :where(.section-header) {
-  max-width: 650px;
+  max-width: 45rem;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -174,35 +195,13 @@
   text-align: center;
 }
 
-/* Features Overview and the Companion page open with a sentence under the title: larger, in text-1 under the
-   darker title. Its size and the header's width hold the Features Overview's sentence in two lines, even where a browser sets the text a little wider. */
-/* a title on its own is nearer the page's first card than one with a sub-header under it */
+/* a title on its own is nearer the page's first card than one with a sentence under it, which it keeps close */
 .custom-page .section-header > h1:only-child {
   margin-bottom: var(--header-gap);
 }
 
-.custom-page :where(.section-header.with-lead) {
-  max-width: 45rem;
-}
-
-.custom-page :where(.with-lead) h1 {
+.custom-page .section-header > h1:not(:only-child) {
   margin-bottom: 1.5rem;
-}
-
-.custom-page :where(.with-lead) p.sub-header {
-  font-size: clamp(1.125rem, 1rem + 0.5vw, 1.3125rem);
-  line-height: 1.55;
-  font-weight: 450;
-  text-wrap: balance;
-}
-
-/* light text on dark already reads heavier: a lighter weight, and a colour between the two text colours */
-html.dark .custom-page :where(.with-lead) p.sub-header {
-  font-weight: 400;
-}
-
-html.dark .custom-page p.sub-header {
-  color: color-mix(in srgb, var(--vp-c-text-1) 60%, var(--vp-c-text-2));
 }
 
 /* Text in a panel */
@@ -225,6 +224,7 @@ html.dark .custom-page p.sub-header {
   color: var(--vp-c-text-2);
 }
 
+/* a row's title and the text under it: a step below a card's (the purchase page's list) */
 .custom-page .row-title {
   margin: 0;
   font-size: 1.125rem;
@@ -236,7 +236,7 @@ html.dark .custom-page p.sub-header {
 .custom-page .row-description {
   margin: 4px 0 0;
   font-size: 1rem;
-  line-height: 1.625rem;
+  line-height: var(--leading-prose);
   color: var(--vp-c-text-2);
 }
 
@@ -432,12 +432,14 @@ html.dark .custom-page .dotted-label > .dotted-divider:last-child {
   mask-image: linear-gradient(270deg, transparent, #000 40%);
 }
 
-/* in light a shade darker than --ink-accent, for 4.5:1 on the blue at the top of a page */
+/* The page's uppercase label, as the footer's column titles: small, semibold and spaced out, so it names a group
+   without competing with the rows under it. In light a shade darker than --ink-accent, for 4.5:1 on the blue at the
+   top of a page. */
 .custom-page .dotted-label-title {
   margin: 0;
-  font-size: 1rem;
-  line-height: 1.5rem;
-  font-weight: 650;
+  font-size: var(--text-label);
+  line-height: var(--leading-label);
+  font-weight: 600;
   letter-spacing: var(--tracking-label);
   word-spacing: 0.1em;
   text-transform: uppercase;
@@ -707,12 +709,13 @@ html.dark body:has(.home-page) {
   }
 }
 
+/* a link in running text: the buttons' blue a step darker, not VitePress's brand ink */
 .custom-page p a {
-  color: var(--vp-c-brand-1);
+  color: var(--ink-link);
 }
 
 .custom-page p a:hover {
-  color: var(--vp-c-brand-2);
+  color: var(--ink-link-hover);
 }
 
 /* Keyboard focus: one ring for every control of a custom page, drawn outside the control so it also shows on a filled
@@ -810,7 +813,7 @@ html.dark :is(a, button).action.primary:hover {
 }
 
 .custom-page :where(.notes > .note, .points > li) {
-  --line: 1.75rem;
+  --line: var(--leading-lead);
 
   display: flex;
   align-items: flex-start;

@@ -100,7 +100,7 @@ const tutorial: Entry[] = [
       "QuestPDF is free for individuals, non-profits, open-source projects and companies with less than $1M in annual gross revenue. Larger companies need a paid license.",
       "Setting the license takes one line of code: there is no key to enter and no account to create. The Evaluation license is enough for this tutorial; before you go to production, change it to the one that applies to you."
     ],
-    links: [{ label: "Compare Tiers", href: "/pricing" }, { label: "License FAQ", href: "/pricing#faq" }],
+    links: [{ label: "Compare licenses", href: "/pricing" }, { label: "License FAQ", href: "/pricing#faq" }],
     licenseNote: "// Community, Professional or Enterprise"
   },
   {

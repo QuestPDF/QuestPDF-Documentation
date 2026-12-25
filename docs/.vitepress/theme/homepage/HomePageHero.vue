@@ -118,6 +118,7 @@ h1 {
   font-size: clamp(1.125rem, 0.15rem + 2vw, 1.75rem);
   line-height: 1.45;
   font-weight: 400;
+  letter-spacing: -0.01em; /* under the title's tight letters, untracked text at this size looks loose */
   text-wrap: balance;
   color: var(--band-ink-2);
   text-shadow: var(--band-text-shadow);

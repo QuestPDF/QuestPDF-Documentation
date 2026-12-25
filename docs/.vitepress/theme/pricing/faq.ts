@@ -12,27 +12,27 @@ export interface FaqCategory {
 
 export const faqCategories: FaqCategory[] = [
   {
-    title: "Eligibility for the Free Community License",
+    title: "Eligibility for the free Community License",
     items: [
       {
         question: "Who qualifies for the free Community License?",
-        answer: "The Community License is free for <strong>individuals and organisations with annual gross revenue under USD 1,000,000</strong> — with no registration, watermarks, license keys, or time limits. It is also free, regardless of revenue, for qualifying charitable organisations, public or non-profit academic institutions, and open-source projects distributed under an OSI-approved license.\n\nTwo categories are not eligible for the Community License and require a paid license: government and public-sector organisations, except qualifying public academic institutions, and publicly traded companies. The exact eligibility rules are described in the <a href='/license/guide.html'>License Selection Guide</a>."
+        answer: "The Community License is free for <strong>individuals and organizations with annual gross revenue under USD 1,000,000</strong> — with no registration, watermarks, license keys, or time limits. It is also free, regardless of revenue, for qualifying charitable organizations, public or non-profit academic institutions, and open-source projects distributed under an OSI-approved license.\n\nTwo categories are not eligible for the Community License and require a paid license: government and public-sector organizations, except qualifying public academic institutions, and publicly traded companies. The exact eligibility rules are described in the <a href='/license/guide.html'>License Selection Guide</a>."
       },
       {
         question: "What happens if our revenue crosses USD 1,000,000?",
         answer: "<strong>You receive a 90-day transition period</strong>, starting at the end of the fiscal year in which your revenue exceeded USD 1,000,000. During that period, you either purchase the appropriate paid license or stop using QuestPDF.\n\nNothing applies retroactively: there are no back-payments, penalties, or fees for the period when you qualified for the Community License."
       },
       {
-        question: "Are government and public-sector organisations eligible for the Community License?",
-        answer: "<strong>No.</strong> Government agencies and public-sector organisations require a paid license, regardless of revenue or non-profit status.\n\nThe main exception is education: public schools, universities, and similar academic institutions may qualify under the academic category when they use QuestPDF for teaching, research, or their own administration.\n\nPublic-sector purchasing is fully supported, including purchase orders, resellers, direct invoicing, and formal procurement workflows. Contact us at contact@questpdf.com and we will help make the process straightforward."
+        question: "Are government and public-sector organizations eligible for the Community License?",
+        answer: "<strong>No.</strong> Government agencies and public-sector organizations require a paid license, regardless of revenue or non-profit status.\n\nThe main exception is education: public schools, universities, and similar academic institutions may qualify under the academic category when they use QuestPDF for teaching, research, or their own administration.\n\nPublic-sector purchasing is fully supported, including purchase orders, resellers, direct invoicing, and formal procurement workflows. Contact us at contact@questpdf.com and we will help make the process straightforward."
       },
       {
         question: "Can we evaluate QuestPDF before buying?",
-        answer: "<strong>Yes.</strong> If you qualify for the Community License, you can use QuestPDF for free without an evaluation time limit.\n\nOrganisations that do not qualify may evaluate QuestPDF for up to 60 days for internal testing, technical review, and proof-of-concept work. Production deployment requires either Community eligibility or a paid license."
+        answer: "<strong>Yes.</strong> If you qualify for the Community License, you can use QuestPDF for free without an evaluation time limit.\n\nOrganizations that do not qualify may evaluate QuestPDF for up to 60 days for internal testing, technical review, and proof-of-concept work. Production deployment requires either Community eligibility or a paid license."
       },
       {
         question: "We use another library that depends on QuestPDF. Do we need a license?",
-        answer: "<strong>Usually not.</strong> If your own code does not directly reference or call QuestPDF APIs, and QuestPDF is only used internally by another library or product, you are generally covered as a transitive user.\n\nThis assumes the other library provides substantial functionality of its own and is not merely a thin wrapper around QuestPDF. Government, public-sector, and publicly traded organisations are outside the Community License as categories, so they should contact us at contact@questpdf.com to confirm the correct license."
+        answer: "<strong>Usually not.</strong> If your own code does not directly reference or call QuestPDF APIs, and QuestPDF is only used internally by another library or product, you are generally covered as a transitive user.\n\nThis assumes the other library provides substantial functionality of its own and is not merely a thin wrapper around QuestPDF. Government, public-sector, and publicly traded organizations are outside the Community License as categories, so they should contact us at contact@questpdf.com to confirm the correct license."
       },
       {
         question: "Will the Community License stay free?",
@@ -41,7 +41,7 @@ export const faqCategories: FaqCategory[] = [
     ]
   },
   {
-    title: "Choosing Between Professional & Enterprise",
+    title: "Choosing between Professional & Enterprise",
     items: [
       {
         question: "How many developers does a paid license cover?",
@@ -53,7 +53,7 @@ export const faqCategories: FaqCategory[] = [
       },
       {
         question: "When should we choose Enterprise?",
-        answer: "Choose Enterprise when you need <strong>one license to cover multiple affiliated legal entities</strong>, or when your organisation requires enterprise purchasing and continuity terms.\n\nEnterprise covers affiliates connected by more than 50% ownership or control. It also adds a next-business-day first-response target for support, priority handling of business-critical issues, stronger continuity commitments, and procurement options such as Order Forms, purchase orders, direct invoicing, supplier onboarding, and multi-year terms."
+        answer: "Choose Enterprise when you need <strong>one license to cover multiple affiliated legal entities</strong>, or when your organization requires enterprise purchasing and continuity terms.\n\nEnterprise covers affiliates connected by more than 50% ownership or control. It also adds a next-business-day first-response target for support, priority handling of business-critical issues, stronger continuity commitments, and procurement options such as Order Forms, purchase orders, direct invoicing, supplier onboarding, and multi-year terms."
       },
       {
         question: "Does one Professional License cover subsidiaries or sister companies?",
@@ -62,7 +62,7 @@ export const faqCategories: FaqCategory[] = [
     ]
   },
   {
-    title: "Perpetual Licenses, Renewals & Refunds",
+    title: "Perpetual licenses, renewals & refunds",
     items: [
       {
         question: "Is this a subscription or a perpetual license?",
@@ -91,7 +91,7 @@ export const faqCategories: FaqCategory[] = [
     ]
   },
   {
-    title: "Deployment, Distribution & Security",
+    title: "Deployment, distribution & security",
     items: [
       {
         question: "Can we use QuestPDF in a SaaS, cloud, or web application?",
@@ -111,12 +111,12 @@ export const faqCategories: FaqCategory[] = [
       },
       {
         question: "Will we be audited?",
-        answer: "<strong>No routine audits.</strong> QuestPDF licensing is based on good-faith self-certification.\n\nThe library contains no technical enforcement mechanism. If we ever have a concrete reason to believe a license is being used outside its scope, we may ask an authorised representative for written confirmation of compliance, with reasonable notice. We do not want developers to fear license enforcement while evaluating or using the product."
+        answer: "<strong>No routine audits.</strong> QuestPDF licensing is based on good-faith self-certification.\n\nThe library contains no technical enforcement mechanism. If we ever have a concrete reason to believe a license is being used outside its scope, we may ask an authorized representative for written confirmation of compliance, with reasonable notice. We do not want developers to fear license enforcement while evaluating or using the product."
       }
     ]
   },
   {
-    title: "Agencies, Freelancers & Client Projects",
+    title: "Agencies, freelancers & client projects",
     items: [
       {
         question: "We are building software for a client. Whose license covers the project?",
@@ -129,7 +129,7 @@ export const faqCategories: FaqCategory[] = [
     ]
   },
   {
-    title: "Purchasing, Invoicing & Legal Terms",
+    title: "Purchasing, invoicing & legal terms",
     items: [
       {
         question: "Can we pay by invoice or purchase order?",
@@ -141,7 +141,7 @@ export const faqCategories: FaqCategory[] = [
       },
       {
         question: "How do we purchase under a company name or add a VAT/Tax number?",
-        answer: "During checkout, please enter your email address, <strong>click the \"Add tax number\" button</strong>, and then fill in the fields for your company name, VAT or other tax identification number, and billing address.\n\nPaddle, our payment provider and Merchant of Record, then issues a tax-compliant corporate invoice. For eligible B2B transactions, such as EU cross-border purchases with a valid VAT number, a reverse charge may apply and VAT will not be added. Where reverse charge does not apply, Paddle adds the tax required for your jurisdiction.\n\nIf you already completed the purchase: You can still add your company details and generate a corporate invoice using the \"View Invoice\" link provided in your receipt email. If you need further assistance, contact us at contact@questpdf.com and we will help coordinate it.\n\nIf your organisation requires a purchase order, direct invoice, supplier onboarding, signed Order Form, or another formal procurement process, contact us at contact@questpdf.com and we will help arrange the purchase."
+        answer: "During checkout, please enter your email address, <strong>click the \"Add tax number\" button</strong>, and then fill in the fields for your company name, VAT or other tax identification number, and billing address.\n\nPaddle, our payment provider and Merchant of Record, then issues a tax-compliant corporate invoice. For eligible B2B transactions, such as EU cross-border purchases with a valid VAT number, a reverse charge may apply and VAT will not be added. Where reverse charge does not apply, Paddle adds the tax required for your jurisdiction.\n\nIf you already completed the purchase: You can still add your company details and generate a corporate invoice using the \"View Invoice\" link provided in your receipt email. If you need further assistance, contact us at contact@questpdf.com and we will help coordinate it.\n\nIf your organization requires a purchase order, direct invoice, supplier onboarding, signed Order Form, or another formal procurement process, contact us at contact@questpdf.com and we will help arrange the purchase."
       },
       {
         question: "We are a reseller buying for a client. Who becomes the licensee?",

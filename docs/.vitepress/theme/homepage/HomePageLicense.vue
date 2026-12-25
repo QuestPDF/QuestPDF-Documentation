@@ -23,7 +23,7 @@ const paidPoints = [
   <div class="panel licenses">
     <section class="panel-cell free">
       <h3><span class="name">Free license</span> <span class="price"><span class="dollar">$</span>0</span></h3>
-      <p class="card-description">For individuals and organisations under $1M annual revenue, open&#8209;source projects, qualifying charities and academia.</p>
+      <p class="card-description">For individuals and organizations under $1M annual revenue, open&#8209;source projects, qualifying charities and academia.</p>
       <ul class="points">
         <li v-for="point of freePoints" :key="point.text">
           <Icon :icon="point.icon" />
@@ -34,7 +34,7 @@ const paidPoints = [
 
     <section class="panel-cell paid">
       <h3><span class="name">Paid license from</span> <span class="price"><span class="dollar">$</span>{{ price }} <span class="per">/ year</span></span></h3>
-      <p class="card-description">For larger, public-sector and publicly traded organisations. <br>One flat price per company, no seat counting.</p>
+      <p class="card-description">For larger, public-sector and publicly traded organizations. <br>One flat price per company, no seat counting.</p>
       <ul class="points">
         <li v-for="point of paidPoints" :key="point.text">
           <Icon :icon="point.icon" />
@@ -60,11 +60,11 @@ const paidPoints = [
 }
 
 .free {
-  --tint: light-dark(#2E7D32, #78D68B);
+  --tint: var(--positive);
 }
 
 .paid {
-  --tint: light-dark(#0277BD, #73C5FF);
+  --tint: var(--ink-accent);
 
   border-left: 1px solid var(--vp-c-divider);
 }
@@ -138,12 +138,10 @@ h3 {
 }
 
 .footer p a {
-  font-weight: 600;
-  color: light-dark(#1565C0, #64B5F6); /* the button's blue, a step darker on the light surface and lifted on the dark one, not the cyan brand ink */
+  font-weight: 600; /* its colour is the pages' link ink (CustomPages.css) */
 }
 
 .footer p a:hover {
-  color: light-dark(#0D47A1, #90CAF9);
   text-decoration: underline;
   text-underline-offset: 3px;
 }

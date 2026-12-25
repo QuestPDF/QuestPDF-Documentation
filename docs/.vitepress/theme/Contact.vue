@@ -50,7 +50,7 @@ const topicGroups: { title: string; topics: Topic[] }[] = [
         paragraphs: [
           "We will prepare a formal quote for a new license or a renewal within one business day, ready for your approval process."
         ],
-        action: { label: "Request a Quote", href: quoteMail }
+        action: { label: "Request a quote", href: quoteMail }
       },
       {
         icon: faFileInvoiceDollar,
@@ -58,7 +58,7 @@ const topicGroups: { title: string; topics: Topic[] }[] = [
         paragraphs: [
           "We will send the invoice by email within one business day, and no quote is needed first. If your company requires a purchase order, please have its number ready so that we can add it to the invoice."
         ],
-        action: { label: "Request an Invoice", href: invoiceMail }
+        action: { label: "Request an invoice", href: invoiceMail }
       },
       {
         icon: faHandshake,
@@ -66,7 +66,7 @@ const topicGroups: { title: string; topics: Topic[] }[] = [
         paragraphs: [
           `We work with ${resellerNames}, as well as any other reseller you prefer. Please ask your reseller to request a quote from us in your company's name, so that the license is issued to you.`
         ],
-        action: { label: "Request a Quote", href: quoteMail }
+        action: { label: "Request a quote", href: quoteMail }
       },
       {
         icon: faBriefcase,
@@ -74,16 +74,16 @@ const topicGroups: { title: string; topics: Topic[] }[] = [
         paragraphs: [
           "We will prepare a formal quote within one business day. The license is issued to your client as the license end user, and no partner agreement or registration is required."
         ],
-        action: { label: "Request a Quote", href: quoteMail }
+        action: { label: "Request a quote", href: quoteMail }
       },
       {
         icon: faBadgeCheck,
         label: "Check which license you need",
         paragraphs: [
-          "QuestPDF is free for most organisations with annual gross revenue under USD 1,000,000. Larger organisations need the Professional license for a single company, or the Enterprise license for a group of affiliated companies.",
+          "QuestPDF is free for most organizations with annual gross revenue under USD 1,000,000. Larger organizations need the Professional license for a single company, or the Enterprise license for a group of affiliated companies.",
           "The FAQ covers special cases such as client projects, freelancers and the public sector."
         ],
-        action: { label: "Compare Tiers", href: "/pricing.html" },
+        action: { label: "Compare licenses", href: "/pricing.html" },
         secondAction: { label: "Read the FAQ", href: "/pricing.html#faq" }
       },
       {
@@ -92,12 +92,12 @@ const topicGroups: { title: string; topics: Topic[] }[] = [
         paragraphs: [
           "Paddle is the seller named on your invoice, so the W-9, bank details and vendor forms come from Paddle. QuestPDF's own company details are at the bottom of this page."
         ],
-        action: { label: "Paddle Vendor Details", href: paddleProcurement }
+        action: { label: "Paddle vendor details", href: paddleProcurement }
       }
     ]
   },
   {
-    title: "Billing and renewals",
+    title: "Billing & renewals",
     topics: [
       {
         icon: faFileArrowDown,
@@ -126,7 +126,7 @@ const topicGroups: { title: string; topics: Topic[] }[] = [
         paragraphs: [
           "The View Invoice link in your receipt email lets you add your company name, address and VAT number, and download the updated invoice. If the link does not work, please write to us."
         ],
-        action: { label: "Write to Us", href: invoiceUpdateMail }
+        action: { label: "Write to us", href: invoiceUpdateMail }
       },
       {
         icon: faReply,
@@ -134,7 +134,7 @@ const topicGroups: { title: string; topics: Topic[] }[] = [
         paragraphs: [
           "Paid licenses come with a 30-day money-back guarantee. Please write to us within 30 days of your purchase for a full refund, which also ends the license."
         ],
-        action: { label: "Write to Us", href: refundMail }
+        action: { label: "Write to us", href: refundMail }
       }
     ]
   },
@@ -148,7 +148,7 @@ const topicGroups: { title: string; topics: Topic[] }[] = [
           "Email support is included with every active paid license, and we respond Monday to Friday, Central European Time.",
           "If you use the Community License, please ask on GitHub Issues, where earlier answers are also searchable."
         ],
-        action: { label: "Email Support", href: supportMail },
+        action: { label: "Email support", href: supportMail },
         secondAction: { label: "Open GitHub Issues", href: issues }
       },
       {
@@ -157,8 +157,8 @@ const topicGroups: { title: string; topics: Topic[] }[] = [
         paragraphs: [
           "We track bugs publicly on GitHub Issues, where you can follow the progress of each fix. Please search the existing issues first, as the problem may already be reported."
         ],
-        action: { label: "Report a Bug", href: newBug },
-        secondAction: { label: "Search Issues", href: issues }
+        action: { label: "Report a bug", href: newBug },
+        secondAction: { label: "Search issues", href: issues }
       },
       {
         icon: faLightbulb,
@@ -166,8 +166,8 @@ const topicGroups: { title: string; topics: Topic[] }[] = [
         paragraphs: [
           "We welcome feature ideas on GitHub Issues, where others can add their own use cases. Please check the Roadmap first, as the feature may already be planned."
         ],
-        action: { label: "Suggest a Feature", href: newFeature },
-        secondAction: { label: "View the Roadmap", href: "/roadmap.html" }
+        action: { label: "Suggest a feature", href: newFeature },
+        secondAction: { label: "View the roadmap", href: "/roadmap.html" }
       },
       {
         icon: faShieldExclamation,
@@ -248,11 +248,11 @@ onBeforeUnmount(() => clearTimeout(copiedTimer));
         </div>
 
         <div>
-          <h2 class="card-title">Something Else?</h2>
+          <h2 class="card-title">Something else?</h2>
           <p class="card-description">Have a question about licensing, or just want to share feedback? Send us an email. We value your input and are always happy to help with non-technical inquiries or dedicated support.</p>
 
           <div class="actions">
-            <a class="action primary" :href="plainMail">Email Us</a>
+            <a class="action primary" :href="plainMail">Email us</a>
             <button type="button" class="action address" :class="{ copied }" :aria-label="`Copy ${contactEmail}`" title="Copy address" @click="copyAddress">
               {{ contactEmail }}
               <Icon :icon="copied ? faCheck : faClipboard" />
@@ -270,7 +270,7 @@ onBeforeUnmount(() => clearTimeout(copiedTimer));
           </div>
 
           <div>
-            <h2 class="card-title">Proudly Developed By</h2>
+            <h2 class="card-title">Proudly developed by</h2>
             <div class="company-details">
               <p class="card-description">{{ business.name }}</p>
               <p class="card-description"><span v-for="line of business.address" :key="line">{{ line }}</span></p>
@@ -285,10 +285,10 @@ onBeforeUnmount(() => clearTimeout(copiedTimer));
           </div>
 
           <div>
-            <h2 class="card-title">Payments Are Handled by Paddle</h2>
-            <p class="card-description">We collaborate with Paddle, our authorised reseller and Merchant of Record, to process payments securely and ensure worldwide tax compliance. Paddle issues your invoice, while the license comes from QuestPDF.</p>
+            <h2 class="card-title">Payments are handled by Paddle</h2>
+            <p class="card-description">We collaborate with Paddle, our authorized reseller and Merchant of Record, to process payments securely and ensure worldwide tax compliance. Paddle issues your invoice, while the license comes from QuestPDF.</p>
             <div class="actions">
-              <a class="action" :href="paddleProcurement" target="_blank">Paddle Vendor Details and W-9</a>
+              <a class="action" :href="paddleProcurement" target="_blank">Paddle vendor details and W-9</a>
               <a class="action" :href="paddleSupport" target="_blank">Contact Paddle</a>
             </div>
           </div>
@@ -446,10 +446,10 @@ onBeforeUnmount(() => clearTimeout(copiedTimer));
   padding: 0 58px 24px;
 }
 
-/* the body grey is dim on the open topic's fill; the Pricing FAQ answers use the same mix */
+/* as the Pricing FAQ's answers */
 .answer p {
-  line-height: 1.75rem;
-  color: color-mix(in srgb, var(--vp-c-text-1), var(--vp-c-text-2));
+  line-height: var(--leading-prose);
+  color: var(--vp-c-text-2);
   text-wrap: pretty;
 }
 

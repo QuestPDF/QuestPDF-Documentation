@@ -20,8 +20,8 @@ const path = useFeaturePath(useTemplateRef("root"), visible);
 <template>
   <div class="custom-page features-page">
     <div class="content">
-      <header class="section-header with-lead">
-        <h1>Features Overview</h1>
+      <header class="section-header">
+        <h1>Features overview</h1>
         <p class="sub-header">Precise typography, flexible layouts, rich visual content and fine control over every page. Everything you need to build professional documents.</p>
       </header>
 
@@ -59,10 +59,6 @@ const path = useFeaturePath(useTemplateRef("root"), visible);
 </template>
 
 <style scoped>
-.features-page p.sub-header {
-  margin-bottom: 2.5rem;
-}
-
 /* the column of a documentation article */
 .features-overview {
   margin: 0 auto;
@@ -80,7 +76,7 @@ const path = useFeaturePath(useTemplateRef("root"), visible);
   --branch: var(--doc-line-strong);
 
   /* the areas' icons and names: the blue of the homepage's "Create and review in C#" card */
-  --area-tint: light-dark(#0288D1, #73C5FF);
+  --area-tint: var(--ink-accent);
 }
 
 @media (min-width: 60rem) {
@@ -108,7 +104,7 @@ const path = useFeaturePath(useTemplateRef("root"), visible);
   inset-inline-start: 0;
   margin-inline-start: -0.87em;
   font-weight: 500;
-  color: var(--vp-c-brand-1);
+  color: var(--ink-link);
   opacity: 0;
   user-select: none;
 }

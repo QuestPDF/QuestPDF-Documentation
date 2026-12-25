@@ -7,12 +7,12 @@ import PricingInbox from "./PricingInbox.vue";
     <section class="panel ringed closing">
       <div class="layout">
         <div>
-          <h3 class="card-title">Still Have Questions?</h3>
+          <h3 class="card-title">Still have questions?</h3>
           <p class="card-description">Ask about licensing, purchasing, or anything this page left open, and get a reply within one business day. You can also read the exact legal terms before you buy.</p>
 
           <div class="actions">
             <a class="action primary" href="mailto:contact@questpdf.com">Contact us</a>
-            <a class="action" href="/license/">Read the Legal Terms</a>
+            <a class="action" href="/license/">Read the legal terms</a>
           </div>
         </div>
 

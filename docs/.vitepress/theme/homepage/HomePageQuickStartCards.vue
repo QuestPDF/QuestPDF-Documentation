@@ -72,11 +72,11 @@ const cards: Card[] = [
 }
 
 .code-card {
-  --tint: light-dark(#0288D1, #73C5FF);
+  --tint: var(--ink-accent);
 }
 
 .agent-card {
-  --tint: light-dark(#5E35B1, #BD94FF);
+  --tint: var(--ink-violet);
 }
 
 /* the cards' own glows, over the shared panel's sheen */

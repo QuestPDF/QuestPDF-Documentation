@@ -84,7 +84,7 @@ const platforms = [
 }
 
 .production-card {
-  --tint: light-dark(#0288D1, #80C8FF); /* the C# card's (HomePageQuickStartCards.vue) */
+  --tint: var(--ink-accent); /* the C# card's (HomePageQuickStartCards.vue) */
 }
 
 .production-card:nth-child(even) {
@@ -139,12 +139,13 @@ const platforms = [
   gap: 12px;
 }
 
+/* the green of the seal beside them, and of every other tick on the site */
 .standard .list-tick {
-  color: light-dark(#67B84D, #81C784);
+  color: var(--positive);
 }
 
 .standard strong {
-  font-weight: 700;
+  font-weight: 600;
   color: var(--vp-c-text-1);
 }
 
@@ -160,7 +161,8 @@ const platforms = [
   text-decoration-color: var(--vp-c-text-1);
 }
 
-/* the two quiet cards: one sentence set large, and the rest at the card's foot */
+/* the two quiet cards: one sentence set large, and the rest at the card's foot. The sentence is a step under the
+   section's title (36px) and at the weight of text, so the card's own title stays its heading. */
 .engine,
 .platform {
   display: flex;
@@ -169,10 +171,10 @@ const platforms = [
 
 .custom-page .statement {
   margin: 28px 0 32px;
-  font-size: clamp(1.625rem, 1rem + 1.6vw, 2.25rem);
+  font-size: clamp(1.5rem, 1rem + 1.4vw, 2rem);
   line-height: 1.25;
   font-weight: 400;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.022em;
   text-wrap: balance;
   color: var(--tint);
 }

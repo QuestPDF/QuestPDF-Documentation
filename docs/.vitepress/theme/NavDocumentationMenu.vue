@@ -21,7 +21,7 @@ const groups = [
   [
     { icon: faRocketLaunch, title: "Getting started tutorial", link: "/getting-started" },
     { icon: faObjectsColumn, title: "Features overview", link: "/features-overview" },
-    { icon: faWindowRestore, title: "Companion app", link: "/companion" }
+    { icon: faWindowRestore, title: "Companion App", link: "/companion" }
   ],
   [
     { icon: faGift, title: "Releases", link: "https://github.com/QuestPDF/QuestPDF/releases" },

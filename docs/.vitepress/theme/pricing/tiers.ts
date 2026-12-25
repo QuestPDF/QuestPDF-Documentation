@@ -39,7 +39,7 @@ const quoteLink = (text: string, licenseType: LicenseType) =>
     `<a href="${quoteMailFor(licenseType).replace(/&/g, "&amp;")}">${text}</a>`;
 
 export const tiersCopy: TiersCopy = {
-  title: "Perpetual Licensing",
+  title: "Perpetual licensing",
   tiers: {
     community: {
       freePrice: "Free",
@@ -53,7 +53,7 @@ export const tiersCopy: TiersCopy = {
         fact("Source code on GitHub", "The full source, with community support."),
         fact("90 days to upgrade", "Once you pass $1M, with nothing owed for the past.")
       ],
-      action: "Get Started",
+      action: "Get started",
       footnote: `Not sure you qualify? <a href="/license/guide.html">Check the eligibility rules</a>`
     },
     professional: {

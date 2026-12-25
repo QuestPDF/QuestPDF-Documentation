@@ -16,15 +16,15 @@ const box = (x: number, y: number, width: number, height: number) =>
 
 <template>
   <article class="content">
-    <h2 class="section-title">Buying Through Procurement</h2>
+    <h2 class="section-title">Buying through procurement</h2>
 
     <div class="panel routes">
       <section class="panel-cell quote-card">
         <div class="layout">
           <div class="text">
-            <h3 class="card-title">Need a Formal Quote?</h3>
+            <h3 class="card-title">Need a formal quote?</h3>
             <p class="card-description">Get a formal quote your procurement team can approve, then pay by invoice with your purchase order number on it.</p>
-            <a class="action" :href="quoteMail">Request a Quote</a>
+            <a class="action" :href="quoteMail">Request a quote</a>
           </div>
 
           <div ref="figure" class="sf figure" :class="{ 'sf-live': live }" aria-hidden="true">
@@ -57,7 +57,7 @@ const box = (x: number, y: number, width: number, height: number) =>
       </section>
 
       <section class="panel-cell reseller-card">
-        <h3 class="card-title">Purchasing via a Software Reseller?</h3>
+        <h3 class="card-title">Purchasing via a software reseller?</h3>
         <p class="card-description">Licenses can be ordered through any software reseller. No partner agreement is required, and the license is issued to your company.</p>
 
         <div class="resellers">
