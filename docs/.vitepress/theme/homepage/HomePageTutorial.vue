@@ -50,7 +50,11 @@ const page = (index: number) => `/getting-started/steps/step-21-${index}.webp`;
       radial-gradient(ellipse 50% 90% at 4% 110%, var(--violet), transparent 70%),
       radial-gradient(ellipse 45% 90% at var(--bloom, 78% 0%), var(--cyan), transparent 70%),
       linear-gradient(var(--angle, 115deg), var(--from), var(--mid) 45%, var(--to));
-  box-shadow: 0 24px 48px -24px rgba(16, 60, 160, 0.5);
+  /* the shadow, and a faint glow in the panel's own colours: cyan off the bloom's corner, violet off the pool's */
+  box-shadow:
+      0 24px 48px -24px rgba(16, 60, 160, 0.5),
+      24px -12px 88px -20px rgba(64, 170, 255, 0.1),
+      -24px 20px 88px -20px rgba(96, 84, 235, 0.08);
 }
 
 /* dark: the band's blues at night, a deep navy as saturated as the hero's dark band (87%, HSV) and no more, but still
@@ -65,7 +69,10 @@ html.dark .tutorial {
   --band-ink-2: rgba(255, 255, 255, 0.86);
   --band-text-shadow: 0 1px 2px rgba(2, 10, 40, 0.45), 0 2px 14px rgba(2, 10, 40, 0.38);
 
-  box-shadow: none;
+  /* no shadow shows on the dark page, so the glow alone: the band lights the night round it */
+  box-shadow:
+      24px -12px 120px -16px rgba(40, 150, 240, 0.09),
+      -24px 16px 120px -16px rgba(96, 74, 235, 0.09);
 }
 
 .text {
