@@ -12,10 +12,10 @@ import { faqCategories as categories } from "./faq";
 
     <div class="faq-categories">
       <section v-for="category of categories" :key="category.title" class="faq-category">
-        <div class="dotted-label">
-          <div class="dotted-divider"></div>
-          <h3 class="dotted-label-title">{{ category.title }}</h3>
-          <div class="dotted-divider"></div>
+        <div class="hairline-label">
+          <div class="hairline"></div>
+          <h3 class="hairline-label-title">{{ category.title }}</h3>
+          <div class="hairline"></div>
         </div>
 
         <div class="panel faq-list">

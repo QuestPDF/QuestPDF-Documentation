@@ -51,7 +51,7 @@ const actions: Action[] = [
 </script>
 
 <template>
-  <div class="custom-page purchase-page">
+  <main class="custom-page purchase-page">
     <div class="content">
       <header class="section-header purchase-header">
         <div class="status-tag">
@@ -94,7 +94,7 @@ const actions: Action[] = [
         </section>
       </div>
     </div>
-  </div>
+  </main>
 </template>
 
 <style scoped>

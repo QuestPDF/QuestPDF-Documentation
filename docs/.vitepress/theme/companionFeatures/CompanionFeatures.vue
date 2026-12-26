@@ -11,7 +11,7 @@ import { VERSION } from "../companionDownloads";
 </script>
 
 <template>
-  <div class="custom-page companion-page">
+  <main class="custom-page companion-page">
     <div class="content">
       <header class="section-header">
         <h1>Companion App</h1>
@@ -31,7 +31,7 @@ import { VERSION } from "../companionDownloads";
 
       <ShortcutSheet />
     </div>
-  </div>
+  </main>
 </template>
 
 <style scoped>

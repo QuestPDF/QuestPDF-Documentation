@@ -1,5 +1,5 @@
 <template>
-  <div class="custom-page pricing-page">
+  <main class="custom-page pricing-page">
     <div class="container">
       <pricing-tiers />
     </div>
@@ -15,7 +15,7 @@
     <div class="container">
       <pricing-contact />
     </div>
-  </div>
+  </main>
 </template>
 
 <script setup lang="ts">

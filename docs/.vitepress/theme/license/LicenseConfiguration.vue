@@ -34,7 +34,7 @@ const facts = [
 </script>
 
 <template>
-  <div class="custom-page configuration-page">
+  <main class="custom-page configuration-page">
     <article class="content">
       <header class="section-header">
         <h1>License configuration</h1>
@@ -70,7 +70,7 @@ const facts = [
         </div>
       </div>
     </article>
-  </div>
+  </main>
 </template>
 
 <style scoped>

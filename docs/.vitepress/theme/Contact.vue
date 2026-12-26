@@ -207,7 +207,7 @@ onBeforeUnmount(() => clearTimeout(copiedTimer));
 </script>
 
 <template>
-  <div class="custom-page contact-page">
+  <main class="custom-page contact-page">
     <article class="content">
       <header class="section-header">
         <h1>How can we help?</h1>
@@ -216,10 +216,10 @@ onBeforeUnmount(() => clearTimeout(copiedTimer));
       <!-- one shared name: opening a topic closes the open one, in any group -->
       <div class="topic-groups">
         <section v-for="group of topicGroups" :key="group.title" class="topic-group">
-          <div class="dotted-label">
-            <div class="dotted-divider"></div>
-            <h2 class="dotted-label-title">{{ group.title }}</h2>
-            <div class="dotted-divider"></div>
+          <div class="hairline-label">
+            <div class="hairline"></div>
+            <h2 class="hairline-label-title">{{ group.title }}</h2>
+            <div class="hairline"></div>
           </div>
 
           <div class="panel topics">
@@ -261,7 +261,7 @@ onBeforeUnmount(() => clearTimeout(copiedTimer));
         </div>
       </section>
 
-      <div class="dotted-divider"></div>
+      <div class="hairline"></div>
 
       <div class="panel narrow side-cards">
         <section class="panel-cell side-card company">
@@ -297,7 +297,7 @@ onBeforeUnmount(() => clearTimeout(copiedTimer));
 
       <span class="visually-hidden" aria-live="polite">{{ copied ? "Copied" : "" }}</span>
     </article>
-  </div>
+  </main>
 </template>
 
 <style scoped>
@@ -314,7 +314,7 @@ onBeforeUnmount(() => clearTimeout(copiedTimer));
 .topic-groups,
 .side-card,
 .side-cards,
-.content > .dotted-divider {
+.content > .hairline {
   width: 100%;
   max-width: 720px;
 }

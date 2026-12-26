@@ -18,7 +18,7 @@ const path = useFeaturePath(useTemplateRef("root"), visible);
 </script>
 
 <template>
-  <div class="custom-page features-page">
+  <main class="custom-page features-page">
     <div class="content">
       <header class="section-header">
         <h1>Features overview</h1>
@@ -55,7 +55,7 @@ const path = useFeaturePath(useTemplateRef("root"), visible);
         <p v-if="!visible.length" class="no-match">Nothing matches “{{ query }}”. Try a shorter word.</p>
       </div>
     </div>
-  </div>
+  </main>
 </template>
 
 <style scoped>

@@ -59,6 +59,15 @@ const paidPoints = [
   overflow: clip;
 }
 
+/* the two share their rows (price, who it is for, what it brings), so the lists start level whatever the text above them
+   wraps to */
+.free,
+.paid {
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+}
+
 .free {
   --tint: var(--positive);
 }
@@ -144,6 +153,13 @@ h3 {
 .footer p a:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+/* where the first sentence does not fit on one line, the two run on instead of each leaving a short line */
+@media screen and (max-width: 559px), screen and (min-width: 761px) and (max-width: 1239px) {
+  .card-description br {
+    display: none;
+  }
 }
 
 @media screen and (max-width: 760px) {

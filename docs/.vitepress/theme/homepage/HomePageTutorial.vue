@@ -3,7 +3,8 @@ import HomePageCtaButton from "./HomePageCtaButton.vue";
 
 /* The page's last word: the getting started tutorial, on a piece of the hero's blue band. Its picture is the invoice the
    tutorial ends with (the pages of its last step), the first page in front of the last. While the button is hovered or
-   focused, the pages open a little further. */
+   focused, the pages open a little further. The tutorial ends on the same band (gettingStarted/FinishBand.vue): change
+   the colours in both. */
 const page = (index: number) => `/getting-started/steps/step-21-${index}.webp`;
 </script>
 
@@ -29,7 +30,7 @@ const page = (index: number) => `/getting-started/steps/step-21-${index}.webp`;
    than the band's. */
 .tutorial {
   --from: #3464D0;
-  --mid: #3D77E1;
+  --mid: #3A71DC; /* the lightest that carries the lead's white at 4.5:1 */
   --to: #5DAFFF;
   --violet: rgba(96, 64, 235, 0.5);
   --cyan: rgba(64, 210, 255, 0.55);

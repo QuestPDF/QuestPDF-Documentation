@@ -29,6 +29,8 @@
         preload="auto"
         aria-label="The QuestPDF Companion App: exploring the document structure, inspecting elements and measuring the preview"
         @loadeddata="sync" />
+
+      <PlaybackButton v-if="source" v-model="playing" subject="video" />
     </div>
   </div>
 </template>
@@ -36,6 +38,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useData } from "vitepress";
+import PlaybackButton from "./PlaybackButton.vue";
 import { observeOnScreen, reducedMotion } from "./motion";
 
 /* the frame's width on the page, as an img `sizes` value: the browser picks the screenshot to download from it */
@@ -65,6 +68,8 @@ const { isDark } = useData();
 const root = ref<HTMLElement>();
 const video = ref<HTMLVideoElement>();
 const size = ref<Size>();
+/* the reader wants it to play: from the start, unless they ask for reduced motion, and then as the button says */
+const playing = ref(true);
 
 /* the video downloads only once the frame is within a screen of the viewport; until then the screenshot stands in */
 const near = ref(false);
@@ -98,23 +103,30 @@ let observer: IntersectionObserver | undefined;
 let nearObserver: IntersectionObserver | undefined;
 let resizeObserver: ResizeObserver | undefined;
 
-/* plays only while on screen in a visible tab; with reduced motion it stays on the first frame */
+/* plays only while on screen in a visible tab, until it is paused; with reduced motion it stays on the first frame
+   until it is played */
 function sync() {
   const element = video.value;
 
   if (!element)
     return;
 
-  if (near.value && visible && !document.hidden && !reducedMotion())
-    element.play().catch(() => { /* autoplay refused, e.g. in low-power mode: the first frame stays */ });
+  if (near.value && visible && !document.hidden && playing.value)
+    element.play().catch(error => {
+      /* autoplay refused, e.g. in low-power mode: the first frame stays, and the button offers to play */
+      if (error.name === "NotAllowedError")
+        playing.value = false;
+    });
   else
     element.pause();
 }
 
 /* a theme switch or a sharper size mounts a new video element */
 watch(source, () => nextTick(sync));
+watch(playing, sync);
 
 onMounted(() => {
+  playing.value = !reducedMotion();
   updateSize();
 
   resizeObserver = new ResizeObserver(updateSize);

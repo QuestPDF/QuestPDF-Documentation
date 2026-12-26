@@ -65,7 +65,7 @@ async function getEntries(): Promise<StatisticEntry[]> {
         },
         {
             label: "commercial customers",
-            link: "/pricing",
+            link: "/pricing.html",
             value: "800+"
         },
         {

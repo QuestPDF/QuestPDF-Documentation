@@ -114,6 +114,10 @@ export function useAgentSession(root: Ref<HTMLElement | null>, session: QuickSta
   const shifted = ref(0);
   /* the window is not mostly on screen, so the session and the composer's motion stand still */
   const paused = ref(true);
+  /* the reader lets the session play; the pause button turns it off, and the session stands still, undimmed, where it is */
+  const playing = ref(true);
+  /* there is a session to play: not in the built page, and not with reduced motion */
+  const playable = ref(false);
   /* the page is scrolled away from the top; until then the composer is hidden and the session waits */
   const scrolledDown = ref(false);
   /* the session fades out before it starts over */
@@ -265,12 +269,13 @@ export function useAgentSession(root: Ref<HTMLElement | null>, session: QuickSta
       void loop();
   }
 
-  /* waits ms of time with the window in view: a pause cut by scrolling away goes on where it stopped */
+  /* waits ms of time with the window in view and the session playing: a pause cut by scrolling away, or by the pause
+     button, goes on where it stopped */
   async function pause(ms: number) {
     let left = ms;
 
     while (left > 0) {
-      if (paused.value) {
+      if (paused.value || !playing.value) {
         await sleep(100);
       }
       else {
@@ -435,6 +440,8 @@ export function useAgentSession(root: Ref<HTMLElement | null>, session: QuickSta
       return;
     }
 
+    playable.value = true;
+
     /* mostly on screen: 60% of the window, or of the screen when the window is taller than it */
     observer = new IntersectionObserver(([entry]) => {
       const screen = entry.rootBounds?.height ?? window.innerHeight;
@@ -464,5 +471,5 @@ export function useAgentSession(root: Ref<HTMLElement | null>, session: QuickSta
     document.removeEventListener("visibilitychange", updatePaused);
   });
 
-  return { files, active, lines, promptIndex, promptText, typing, sent, working, finished, applied, zoom, marked, scrolled, shifted, asking, countdown, paused, scrolledDown, resetting, unfold };
+  return { files, active, lines, promptIndex, promptText, typing, sent, working, finished, applied, zoom, marked, scrolled, shifted, asking, countdown, paused, playing, playable, scrolledDown, resetting, unfold };
 }

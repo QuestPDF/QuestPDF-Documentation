@@ -2,6 +2,7 @@
 import { faArrowUp, faCheck } from "@fortawesome/pro-regular-svg-icons";
 import { faSparkles } from "@fortawesome/pro-solid-svg-icons";
 import Icon from "../Icon.vue";
+import PlaybackButton from "./PlaybackButton.vue";
 import {computed, onMounted, onUnmounted, ref, watch} from "vue";
 import {type Line, useAgentSession} from "./agentSession";
 import {data as session} from "./quickStart.data";
@@ -15,7 +16,7 @@ const probe = ref<HTMLElement | null>(null);
 /* how many lines and characters the code shows, measured once mounted (narrow layouts show fewer) */
 const shownLines = ref(session.lines);
 const columns = ref(Infinity);
-const { files, active, lines, promptIndex, promptText, typing, sent, working, finished, applied, zoom, marked, scrolled, shifted, asking, countdown, paused, scrolledDown, resetting, unfold } = useAgentSession(windowElement, session, { lines: shownLines, columns });
+const { files, active, lines, promptIndex, promptText, typing, sent, working, finished, applied, zoom, marked, scrolled, shifted, asking, countdown, paused, playing, playable, scrolledDown, resetting, unfold } = useAgentSession(windowElement, session, { lines: shownLines, columns });
 
 const placeholder = "Ask the agent to change the invoice…";
 
@@ -210,7 +211,7 @@ function lineHtml(line: Line, folded: boolean, number?: number) {
 
 <template>
   <div class="panel quick-start">
-    <div ref="windowElement" class="window" :class="{ paused }">
+    <div ref="windowElement" class="window" :class="{ paused, held: !playing }">
       <div class="window-header">
         <span class="dot red" />
         <span class="dot yellow" />
@@ -223,7 +224,7 @@ function lineHtml(line: Line, folded: boolean, number?: number) {
         <!-- the composer sticks within this part, so it never rides up over the code's title bar -->
         <div class="window-main">
           <div class="code-source" :style="{ '--session-lines': session.lines, '--gutter-digits': session.digits, '--scroll': scrolled, '--shift': shifted }">
-            <pre ref="code" class="shiki" tabindex="0"><code v-html="codeHtml"></code><span ref="probe" class="probe" aria-hidden="true">0</span></pre>
+            <pre ref="code" class="shiki" tabindex="0" role="region" :aria-label="`${active}, source code`"><code v-html="codeHtml"></code><span ref="probe" class="probe" aria-hidden="true">0</span></pre>
           </div>
 
           <div class="composer" :class="{ asking, sent, working, waiting: !scrolledDown }">
@@ -270,6 +271,8 @@ function lineHtml(line: Line, folded: boolean, number?: number) {
               <span v-for="([x, y, width, height], index) of marks" :key="index" class="mark" :class="{ shown: marked }" :style="{ left: `${x}px`, top: `${y}px`, width: `${width}px`, height: `${height}px` }" aria-hidden="true" />
             </div>
           </div>
+
+          <PlaybackButton v-if="playable" v-model="playing" subject="demo" />
         </div>
       </div>
     </div>
@@ -281,13 +284,13 @@ function lineHtml(line: Line, folded: boolean, number?: number) {
 .quick-start {
   --agent-accent: #7E57C2;
 
-  --composer-from: #8466B7;
+  --composer-from: #7A5BB0;
   --composer-to: #6D49AB;
   --composer-border: transparent;
   --composer-text: #FFFFFF;
   --composer-icon: rgba(255, 255, 255, 0.9);
   --composer-step: rgba(255, 255, 255, 0.85);
-  --composer-placeholder: rgba(255, 255, 255, 0.72);
+  --composer-placeholder: rgba(255, 255, 255, 0.9);
   --composer-ink: #FFFFFF;
   --composer-button-ink: #6D49AB;
   --composer-sheen: rgba(255, 255, 255, 0.14);
@@ -359,9 +362,9 @@ html.dark .window-header {
   opacity: 0;
 }
 
-.window.paused .composer,
-.window.paused .composer *,
-.window.paused .composer::before {
+.window:is(.paused, .held) .composer,
+.window:is(.paused, .held) .composer *,
+.window:is(.paused, .held) .composer::before {
   animation-play-state: paused;
 }
 
@@ -421,6 +424,12 @@ html.dark .window-header {
   height: calc(var(--code-lines) * 1lh);
   overflow-x: auto;
   overflow-y: hidden;
+}
+
+/* inside its edge, where the panel does not clip it */
+.code-source pre:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -2px;
 }
 
 .probe {
@@ -504,6 +513,11 @@ html.dark .window-header {
 
 /* the desk is the viewer's, not the result's, so it stays while the session fades out and starts over */
 .viewer {
+  /* the pause button: on the paper, clear of its edge, and level with the composer */
+  --playback-right: 40px;
+  --playback-bottom: 33px;
+
+  position: relative;
   grid-area: viewer;
   display: flex;
   flex-direction: column;
@@ -929,6 +943,8 @@ html.dark .window.paused .composer {
   }
 
   .viewer {
+    --playback-bottom: 16px;
+
     border-left: none;
     border-top: 1px solid var(--vp-c-divider);
   }
@@ -998,6 +1014,12 @@ html.dark .window.paused .composer {
   .composer-icon,
   .composer-step {
     display: none;
+  }
+
+  /* in the paper's right margin, so it covers none of the prices */
+  .viewer {
+    --playback-right: 17px;
+    --playback-bottom: 10px;
   }
 
   .composer-text {

@@ -21,7 +21,7 @@ const groups = [
 </script>
 
 <template>
-  <div class="custom-page legal-page">
+  <main class="custom-page legal-page">
     <article class="content">
       <header class="section-header">
         <h1>QuestPDF legal terms</h1>
@@ -37,7 +37,7 @@ const groups = [
         </div>
       </section>
 
-      <div class="dotted-divider"></div>
+      <div class="hairline"></div>
 
       <nav class="panel documents" aria-label="Legal documents">
         <div v-for="(documents, index) in groups" :key="index" class="document-group">
@@ -54,7 +54,7 @@ const groups = [
         Download all documents (PDF)
       </a>
     </article>
-  </div>
+  </main>
 </template>
 
 <style scoped>
@@ -66,7 +66,7 @@ const groups = [
 
 .plain-language,
 .documents,
-.dotted-divider {
+.hairline {
   width: 100%;
   max-width: 600px;
 }

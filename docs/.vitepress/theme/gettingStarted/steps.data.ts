@@ -10,7 +10,7 @@ import { invoiceJsonHtml, outlineHtml, shellHtml, wholeHtml, type Annotations } 
 export interface Point {
   title: string;
   text?: string[];        // prose under the title, one paragraph each
-  links?: { label: string; href: string }[];
+  links?: { label: string; href: string; download?: string }[]; // download: the name to save the file under
   code: string;           // what Copy takes
   html: string;           // the code as the point shows it
   wholeHtml?: string;     // the whole program, for Expand
@@ -34,7 +34,7 @@ declare const data: Point[];
 export { data };
 
 /* What a point shows, one of:
-   - `commands`: the setup's shell commands;
+   - `commands`: shell commands (the setup, the Companion App), with # lines for what to do by hand;
    - `program`: a step of the program, ./steps/<program>.cs. The steps lead to the finished project the page links
      to, github.com/QuestPDF/QuestPDF-ExampleInvoice: the last one is its Program.cs but for the call that produces
      the PDF (`toPdf`), and invoice.json is its invoice.json, so change both together. Up to 11 a step is also the
@@ -83,7 +83,7 @@ const tutorial: Entry[] = [
     comments: [
       { at: "Document", above: ["Page(…) describes properties of many pages:", "size, margins, background, watermark, header, footer and more.", "page content can continue on as many pages as it needs"] },
       { at: "page.Margin(", above: ["use points to describe lengths (1 inch = 72 points),", "or other human-readable units (like centimetres)"] },
-      { at: ".GeneratePdfAndShow(", above: ["GeneratePdfAndShow() opens the PDF in your default viewer;", 'use GeneratePdf("invoice.pdf") to save it to a file instead'] }
+      { at: ".GeneratePdfAndShow(", above: ['start the project with "dotnet run":', "GeneratePdfAndShow() opens the PDF in your default viewer;", 'use GeneratePdf("invoice.pdf") to save it to a file instead'] }
     ]
   },
   {
@@ -97,11 +97,23 @@ const tutorial: Entry[] = [
   {
     title: "Choose a license",
     text: [
-      "QuestPDF is free for individuals, non-profits, open-source projects and companies with less than $1M in annual gross revenue. Larger companies need a paid license.",
+      "QuestPDF is free for individuals, companies with less than $1M in annual gross revenue, open-source projects, qualifying charities and academic institutions. Larger companies, the public sector and publicly traded companies need a paid license.",
       "Setting the license takes one line of code: there is no key to enter and no account to create. The Evaluation license is enough for this tutorial; before you go to production, change it to the one that applies to you."
     ],
-    links: [{ label: "Compare licenses", href: "/pricing" }, { label: "License FAQ", href: "/pricing#faq" }],
+    links: [{ label: "Compare licenses", href: "/pricing.html" }, { label: "License FAQ", href: "/pricing.html#faq" }],
     licenseNote: "// Community, Professional or Enterprise"
+  },
+  {
+    title: "Preview changes live (optional)",
+    text: ["The Companion App shows your document next to the code and refreshes it each time you save, so you do not have to run the project and open a new PDF after every step. You can also skip it and keep using dotnet run."],
+    links: [{ label: "Get the Companion App", href: "/companion.html" }],
+    commands: [
+      "# in Program.cs, add: using QuestPDF.Companion;",
+      "# and replace GeneratePdfAndShow() with ShowInCompanion()",
+      "",
+      "# then start the project with hot reload",
+      "dotnet watch"
+    ]
   },
   {
     title: "Divide the page into header, content and footer",
@@ -132,6 +144,8 @@ const tutorial: Entry[] = [
   },
   {
     title: "Add the logo",
+    text: ["Save the sample logo, or an image of your own, as logo.webp next to Program.cs."],
+    links: [{ label: "Download logo.webp", href: "/logo.webp", download: "logo.webp" }],
     program: "06",
     comments: [
       { at: "row.AutoItem()", above: ["an AutoItem is as wide as its content", "", "by default, an Image keeps its proportions", "", "use any JPEG, PNG, BMP or WebP file;", "the path is relative to the working directory"] }

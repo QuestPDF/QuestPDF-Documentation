@@ -21,8 +21,8 @@ const cards: Card[] = [
     notes: [
       { icon: faCode, text: "Write loops and conditions in C#, not templates" },
       { icon: faPuzzlePiece, text: "Build reusable components with classes and methods" },
-      { icon: faLightbulbOn, text: "Use IntelliSense, type checking and refactoring in IDE" },
-      { icon: faCodeBranch, text: "Track changes and easily review in version-control" }
+      { icon: faLightbulbOn, text: "Use IntelliSense, type checking and refactoring in your IDE" },
+      { icon: faCodeBranch, text: "Track changes and easily review in version control" }
     ]
   },
   {

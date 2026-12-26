@@ -239,6 +239,11 @@ const platforms = [
   .platform-group {
     --names-gap: 24px;
   }
+
+  /* no card beside it to fill the height of */
+  .validated {
+    margin-top: 40px;
+  }
 }
 
 @media screen and (max-width: 600px) {
@@ -254,6 +259,11 @@ const platforms = [
   /* no room beside the list, and its checks already say it */
   .validated {
     grid-template-columns: minmax(0, 1fr);
+    margin-top: 28px;
+  }
+
+  .standards {
+    gap: 24px;
   }
 
   .seal {

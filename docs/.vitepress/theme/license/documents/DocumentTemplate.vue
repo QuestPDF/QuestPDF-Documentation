@@ -1,5 +1,5 @@
 <template>
-  <section class="custom-page document-page legal-page">
+  <main class="custom-page document-page legal-page">
     <div class="content">
       <header class="section-header document-header">
         <a class="document-back" href="/license">
@@ -31,7 +31,7 @@
         </footer>
       </div>
     </div>
-  </section>
+  </main>
 </template>
 
 <script setup lang="ts">
@@ -65,7 +65,7 @@ const doc = data[props.id];
   margin-bottom: 24px;
   font-weight: 500;
   white-space: nowrap;
-  color: light-dark(#0A63B5, var(--ink-link)); /* as the dotted labels: 4.5:1 on the blue */
+  color: light-dark(#0A63B5, var(--ink-link)); /* as the hairline labels: 4.5:1 on the blue */
   transition: color 0.2s ease;
 }
 

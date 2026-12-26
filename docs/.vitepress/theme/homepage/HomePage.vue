@@ -1,5 +1,5 @@
 <template>
-  <div class="custom-page home-page">
+  <main class="custom-page home-page">
     <HomePageHero />
 
     <div class="content sections">
@@ -28,7 +28,7 @@
         <HomePageTutorial />
       </section>
     </div>
-  </div>
+  </main>
 </template>
 
 <script setup lang="ts">
@@ -53,6 +53,13 @@ import "./figures/figure.css";
   --text-title: 1.625rem;
   --title-gap: 24px;
   --actions-gap: 36px;
+}
+
+/* the narrowest phones, and a page zoomed in to 400%: a title's words do not end up alone on a line */
+@media screen and (max-width: 359px) {
+  .home-page {
+    --text-title: 1.5rem;
+  }
 }
 
 .sections {

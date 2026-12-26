@@ -1,35 +1,29 @@
 <script setup lang="ts">
-import type { IconDefinition } from "@fortawesome/fontawesome-common-types";
-import { faCode, faFilePdf, faMagnifyingGlass, faWindowRestore } from "@fortawesome/pro-light-svg-icons";
+import { faMagnifyingGlass, faScaleBalanced, faWindowRestore } from "@fortawesome/pro-light-svg-icons";
 import { faArrowRight } from "@fortawesome/pro-solid-svg-icons";
 import Icon from "../Icon.vue";
 import { data as featureCount } from "../features/featureCount.data";
+import FinishBand from "./FinishBand.vue";
 
-/* the card that closes the tutorial, its links in the /license/ documents-list style */
-type Destination = { icon: IconDefinition; title: string; href: string; external?: boolean; download?: string };
+/* The end of the tutorial: the finished invoice, and a low strip with the three ways on from it. A title each and no
+   more, so the invoice stays the main thing. */
+defineProps<{ pages: string[] }>();
 
-/* this tutorial's file and project, then where to go next */
-const destinations: Destination[] = [
-  { icon: faFilePdf, title: "Download final PDF", href: "/getting-started/invoice.pdf", download: "invoice.pdf" },
-  { icon: faCode, title: "Show project on GitHub", href: "https://github.com/QuestPDF/QuestPDF-ExampleInvoice", external: true },
-  { icon: faMagnifyingGlass, title: `Explore ${featureCount}+ features of QuestPDF`, href: "/features-overview" },
-  { icon: faWindowRestore, title: "Try hot-reload in the Companion App", href: "/companion" }
+const destinations = [
+  { icon: faMagnifyingGlass, title: `Explore ${featureCount}+ features of QuestPDF`, href: "/features-overview.html" },
+  { icon: faWindowRestore, title: "Try hot-reload in the Companion App", href: "/companion.html" },
+  { icon: faScaleBalanced, title: "Compare license tiers", href: "/pricing.html" }
 ];
 </script>
 
 <template>
-  <section class="panel ringed next-steps" aria-labelledby="finish-title">
-    <div class="intro">
-      <h2 id="finish-title" class="card-title">Congratulations, your invoice is ready</h2>
-      <p class="card-description">You built a real invoice from scratch: the page layout, a products table, data from JSON, and the finishing touches.</p>
-    </div>
+  <section class="next-steps" aria-labelledby="finish-title">
+    <FinishBand :pages="pages" />
 
-    <nav class="destinations" aria-label="Next steps">
-      <a v-for="destination of destinations" :key="destination.href" class="destination" :href="destination.href"
-         :target="destination.external ? '_blank' : undefined" :rel="destination.external ? 'noopener' : undefined"
-         :download="destination.download">
+    <nav class="panel strip" aria-label="Next steps">
+      <a v-for="destination of destinations" :key="destination.href" class="destination" :href="destination.href">
         <Icon class="glyph" :icon="destination.icon" />
-        <span>{{ destination.title }}</span>
+        <span class="title">{{ destination.title }}</span>
         <Icon class="arrow" :icon="faArrowRight" />
       </a>
     </nav>
@@ -37,84 +31,85 @@ const destinations: Destination[] = [
 </template>
 
 <style scoped>
-/* one centred card under the full-width divider; the page spaces it from the steps. No padding of its own: the card's
-   text and its list share one left edge, the rows' glyphs sit 8 + 20px inside the border */
 .next-steps {
-  width: 100%;
-  max-width: 600px; /* the /license/ cards' width */
-  margin-inline: auto;
-  padding: 0;
-}
-
-/* with the first row's 16px padding the description keeps --actions-gap (28px) to the first title */
-.intro {
-  padding: 28px 28px 12px;
-}
-
-
-/* Destinations: the /license/ documents list without its dividers, rows 8px inside the card */
-
-.destinations {
   display: grid;
-  gap: 2px;
-  padding: 8px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--section-gap);
+}
+
+.strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 0;
+  overflow: clip;
 }
 
 .destination {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 16px 20px;
-  border-radius: var(--radius-row);
+  padding: 24px clamp(20px, 2.4vw, 32px);
   font-weight: 500;
   color: var(--vp-c-text-1);
 }
 
-.destination:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: -2px;
+.destination + .destination {
+  border-left: 1px solid var(--vp-c-divider);
 }
 
-/* a 24px slot at the glyphs' 20px height: in a square box the wide glyphs shrank to fit its width */
+/* a 24px slot at the glyphs' 20px height: in a square box the wide glyphs would shrink to fit its width */
 .glyph {
   flex-shrink: 0;
   width: 1.5rem;
   height: 1.25rem;
 }
 
+.title {
+  text-wrap: balance;
+}
+
 .arrow {
   flex-shrink: 0;
   margin-left: auto;
-  margin-right: 4px;
-  color: var(--vp-c-text-3);
+  color: var(--ink-accent);
+  transition: transform 0.2s ease;
 }
 
-/* a tap leaves :hover stuck on touch screens, which would keep the row filled */
+.destination:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -4px;
+  border-radius: var(--radius-panel);
+}
+
 @media (hover: hover) {
+  /* the FAQ rows' highlight (PricingFaq.vue), fainter than --surface-hover: these cells too are wide and edge to edge */
   .destination:hover {
-    background-color: var(--surface-hover);
+    background-color: light-dark(color-mix(in srgb, var(--vp-c-text-1) 2.5%, transparent), rgba(255, 255, 255, 0.025));
   }
 
   .destination:hover .arrow {
-    color: var(--vp-c-text-1);
     transform: translateX(4px);
   }
 }
 
-@media screen and (max-width: 700px) {
-  .intro {
-    padding: 24px 20px 8px;
-  }
-
-  .destination {
-    padding-inline: 12px;
+@media (prefers-reduced-motion: reduce) {
+  .arrow {
+    transition: none;
   }
 }
 
-/* narrow phones: without the arrow the longest title fits on one line */
-@media screen and (max-width: 420px) {
-  .arrow {
-    display: none;
+@media screen and (max-width: 960px) {
+  .strip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .destination {
+    padding: 20px var(--panel-padding-x);
+  }
+
+  .destination + .destination {
+    border-left: none;
+    border-top: 1px solid var(--vp-c-divider);
   }
 }
 </style>

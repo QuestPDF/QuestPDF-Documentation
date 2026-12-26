@@ -35,8 +35,8 @@ import HomePageCtaButton from "./HomePageCtaButton.vue";
       <ul class="facts">
         <li v-for="statistic in statistics" :key="statistic.label">
           <a :href="statistic.link" :target="statistic.link.startsWith('http') ? '_blank' : undefined" class="fact">
-            <span class="value">{{ statistic.value }}</span>
-            <span class="label">{{ statistic.label }}</span>
+            <!-- the space parts the two where the text is read without the styles -->
+            <span class="value">{{ statistic.value }}</span>{{ " " }}<span class="label">{{ statistic.label }}</span>
           </a>
         </li>
       </ul>
@@ -51,6 +51,7 @@ import HomePageCtaButton from "./HomePageCtaButton.vue";
 
 .hero {
   --hero-title-size: clamp(2.75rem, 1.5rem + 4.2vw, 4.5rem);
+  --focus-ring: 2px solid #FFF; /* the pages' blue ring does not show on the band */
 }
 
 /* dark: the band's light rises from behind the quick start, which begins at the hero's bottom edge: a pale core and
@@ -241,6 +242,28 @@ html:not(.dark) .label {
 }
 
 
+/* the narrowest two columns: a step smaller, the buttons still stand side by side and each label keeps to one line */
+@media screen and (min-width: 1024px) and (max-width: 1111px) {
+  .actions {
+    gap: 12px;
+  }
+
+  .actions :deep(.cta-button) {
+    gap: 8px;
+    padding-inline: 16px 20px;
+    font-size: 1rem;
+  }
+
+  .facts {
+    column-gap: 24px;
+  }
+
+  .label {
+    font-size: 0.9375rem;
+  }
+}
+
+
 /* One column from 1024px down: the facts go under the buttons, four across while they fit */
 
 @media screen and (max-width: 1023px) {
@@ -258,6 +281,18 @@ html:not(.dark) .label {
 
   .value {
     font-size: 1.75rem;
+  }
+}
+
+/* four across in less room: a smaller label keeps to one line */
+@media screen and (max-width: 860px) {
+  .facts {
+    column-gap: 16px;
+  }
+
+  .label {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
   }
 }
 
@@ -285,11 +320,7 @@ html:not(.dark) .label {
 
   .facts {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .label {
-    font-size: 0.875rem;
-    line-height: 1.25rem;
+    column-gap: 24px;
   }
 }
 

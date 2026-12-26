@@ -197,13 +197,13 @@ html.dark .sheet:not(.behind) {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
-  margin-top: -18px;
+  width: 48px;
+  height: 48px;
+  margin-top: -24px;
   border: 1px solid rgba(16, 24, 40, 0.35);
-  border-radius: 50%;
+  border-radius: var(--radius-button);
   padding: 0;
-  font-size: 1.125rem;
+  font-size: 1.5rem;
   line-height: 1;
   color: rgba(16, 24, 40, 0.75);
   background-color: #FFF;
@@ -213,11 +213,11 @@ html.dark .sheet:not(.behind) {
 }
 
 .edge.prev {
-  left: -18px;
+  left: -24px;
 }
 
 .edge.next {
-  right: -18px;
+  right: -24px;
 }
 
 .edge:hover,

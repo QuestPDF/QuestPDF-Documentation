@@ -16,8 +16,8 @@ const band = 0.45;
 const active = ref(0);
 const preview = computed(() => points[active.value]);
 
-/* Below 960px there is no room for the page beside the steps: each step that changed the pages shows its result above
-   its code (StepResult.vue), and the finished invoice closes the tutorial */
+/* the finished invoice, which closes the tutorial. (Below 960px there is no room for the page beside the steps: each step
+   that changed the pages shows its result above its code, StepResult.vue.) */
 const finished = points[points.length - 1].pages;
 
 /* the step whose heading is pinned under the navbar: only that heading covers the code passing under it */
@@ -59,7 +59,7 @@ useStepKeys(steps, active, track, band, () => closing.value!.$el);
 </script>
 
 <template>
-  <div class="custom-page getting-started">
+  <main class="custom-page getting-started">
     <div class="content">
       <header class="section-header">
         <h1>Getting started</h1>
@@ -69,7 +69,7 @@ useStepKeys(steps, active, track, band, () => closing.value!.$el);
       <div ref="track" class="columns">
         <div class="steps">
           <template v-for="(point, n) of points" :key="n">
-            <div v-if="n > 0" class="dotted-divider" aria-hidden="true"></div>
+            <div v-if="n > 0" class="hairline" aria-hidden="true"></div>
             <article :id="`step-${n + 1}`" :ref="element => steps[n] = element as HTMLElement" class="step" :class="{ current: n === active }">
               <div class="step-heading canvas-cover" :class="{ stuck: n === stuck }">
                 <span class="number" aria-hidden="true">{{ n + 1 }}</span>
@@ -79,7 +79,7 @@ useStepKeys(steps, active, track, band, () => closing.value!.$el);
                 <p v-for="paragraph of point.text" :key="paragraph">{{ paragraph }}</p>
               </div>
               <div v-if="point.links" class="links">
-                <a v-for="link of point.links" :key="link.href" class="action" :href="link.href">{{ link.label }}</a>
+                <a v-for="link of point.links" :key="link.href" class="action" :href="link.href" :download="link.download">{{ link.label }}</a>
               </div>
               <StepResult v-if="point.focusPage >= 0" class="result" :pages="point.pages" :focus="point.focusPage" :marks="point.marks" />
               <CodePane class="code" :html="point.html" :code="point.code" :whole-html="point.wholeHtml" />
@@ -92,13 +92,10 @@ useStepKeys(steps, active, track, band, () => closing.value!.$el);
         </div>
       </div>
 
-      <div class="dotted-divider closing-divider" aria-hidden="true"></div>
-      <div class="finished">
-        <PagePreview :pages="finished" :focus="0" :marks="[]" />
-      </div>
-      <NextSteps ref="closing" />
+      <div class="hairline closing-divider" aria-hidden="true"></div>
+      <NextSteps ref="closing" :pages="finished" />
     </div>
-  </div>
+  </main>
 </template>
 
 <style scoped>
@@ -125,7 +122,7 @@ useStepKeys(steps, active, track, band, () => closing.value!.$el);
   padding: var(--steps-top) 0 0;
 }
 
-.steps > .dotted-divider {
+.steps > .hairline {
   margin: 0; /* the column's gap spaces it */
 }
 
@@ -148,12 +145,11 @@ useStepKeys(steps, active, track, band, () => closing.value!.$el);
   margin-top: calc(32px - var(--title-gap));
 }
 
-.result,
-.finished {
+.result {
   display: none;
 }
 
-/* the licence point's links, between its text and its code */
+/* a point's links, between its text and its code */
 .links {
   display: flex;
   flex-wrap: wrap;
@@ -167,7 +163,7 @@ useStepKeys(steps, active, track, band, () => closing.value!.$el);
   margin-block: 72px;
 }
 
-/* the only prose in the steps: what invoice.json is for (JSON takes no comments) and what the licences are */
+/* the only prose in the steps: what the licences are, what the Companion App does, and the files a step needs */
 .intro {
   max-width: 62ch;
   font-size: 1rem;
@@ -252,16 +248,6 @@ useStepKeys(steps, active, track, band, () => closing.value!.$el);
 
   .result + .code {
     margin-top: calc(8px - var(--title-gap));
-  }
-
-  /* a page's shape for the preview to fill, with room on the left for its two pages behind */
-  .finished {
-    box-sizing: content-box;
-    display: grid;
-    aspect-ratio: 210 / 297;
-    width: min(100% - 28px, 520px);
-    margin: 0 auto 48px;
-    padding-left: 28px;
   }
 
   /* here the navbar scrolls away and VitePress pins its 48px "Return to top" bar to the top instead */
