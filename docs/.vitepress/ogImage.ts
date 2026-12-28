@@ -15,7 +15,7 @@ const siteUrl = 'https://www.questpdf.com'
 const fileName = 'og-image.jpg'
 
 /* raise it whenever the image's look changes */
-const design = 2;
+const design = 3;
 
 function getVersion({ downloads, stars }: Statistics): string {
     return `${design}-${downloads}-${stars}`.toLowerCase();
@@ -34,9 +34,10 @@ export async function getOgImageHead(): Promise<HeadConfig[]> {
     ];
 }
 
-/* The homepage's hero as a card: its light band (CustomPages.css), title and facts (HomePageHero.vue), with a page
-   drawn as the homepage cards' figures are (figures/figure.css). The gradients, inks and shadows below are those files'
-   own values: change them together. */
+/* The homepage's hero as a card: its band (CustomPages.css), title and facts (HomePageHero.vue), with a page drawn as
+   the homepage cards' figures are (figures/figure.css). A link preview has one image for both themes, so the band's
+   shades lie between its light and its dark ones. The gradients, inks and shadows below are those files' own values,
+   the band's as [light, dark]: change them together. */
 
 const width = 1200;
 const height = 630;
@@ -49,10 +50,25 @@ const page = { x: 797, y: 103, width: 300, height: 424 };
 const factWidth = 272;
 const factGap = 32;
 
+/* where the band stands between the light theme (0) and the dark one (1) */
+const night = 0.5;
+
+function mix([light, dark]: number[]): number {
+    return light + (dark - light) * night;
+}
+
+/* two #rrggbb colors, mixed channel by channel */
+function mixColor(colors: string[]): string {
+    const channels = [1, 3, 5].map(start => mix(colors.map(color => parseInt(color.slice(start, start + 2), 16))));
+    return `rgb(${channels.map(Math.round).join(', ')})`;
+}
+
 /* a CSS radial-gradient(ellipse rx ry at x y, color, transparent to), its lengths in fractions of the card */
-function pool(id: string, [rx, ry]: number[], [x, y]: number[], color: string, opacity: number, to = 1): string {
+function pool(id: string, [rx, ry]: number[], [x, y]: number[], colors: string[], opacities: number[], to = 1): string {
+    const color = mixColor(colors);
+
     return `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1" gradientTransform="translate(${x * width} ${y * height}) scale(${rx * width} ${ry * height})">
-        <stop offset="0" stop-color="${color}" stop-opacity="${opacity}"/>
+        <stop offset="0" stop-color="${color}" stop-opacity="${mix(opacities)}"/>
         <stop offset="${to}" stop-color="${color}" stop-opacity="0"/>
     </radialGradient>`;
 }
@@ -106,27 +122,27 @@ export async function writeOgImage(outDir: string): Promise<void> {
     const logo = readFileSync(join(publicDir, 'questpdf-logo-white.svg')).toString('base64');
 
     const pools = [
-        pool('navy', [0.45, 0.7], [0, 0], '#081e8c', 0.55, 0.7),
-        pool('cyan', [0.4, 0.65], [0.92, 0.04], '#40d2ff', 0.5, 0.7),
-        pool('violet', [0.45, 0.6], [0.08, 1], '#6040eb', 0.45, 0.7),
-        pool('light', [0.34, 0.3], [0.5, 0.26], '#8cc8ff', 0.2, 0.7),
-        pool('blue', [0.4, 0.5], [1, 1], '#143cbe', 0.38, 0.7),
-        pool('sheen', [0.6, 0.7], [0.85, 0], '#78beff', 0.3)
+        pool('navy', [0.45, 0.7], [0, 0], ['#081e8c', '#040e38'], [0.55, 0.14], 0.7),
+        pool('cyan', [0.4, 0.65], [0.92, 0.04], ['#40d2ff', '#28aaf0'], [0.5, 0.08], 0.7),
+        pool('violet', [0.45, 0.6], [0.08, 1], ['#6040eb', '#6040eb'], [0.45, 0.28], 0.7),
+        pool('light', [0.34, 0.3], [0.5, 0.26], ['#8cc8ff', '#6eaaff'], [0.2, 0.1], 0.7),
+        pool('blue', [0.4, 0.5], [1, 1], ['#143cbe', '#061464'], [0.38, 0.4], 0.7),
+        pool('sheen', [0.6, 0.7], [0.85, 0], ['#78beff', '#5096ff'], [0.3, 0.14])
     ];
 
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" font-family="Inter">
         <defs>
             <!-- linear-gradient(160deg): the line through the centre that reaches the corners -->
             <linearGradient id="band" gradientUnits="userSpaceOnUse" x1="428.6" y1="-156" x2="771.4" y2="786">
-                <stop offset="0" stop-color="#1945ae"/>
-                <stop offset="0.45" stop-color="#2058bf"/>
-                <stop offset="1" stop-color="#3278d2"/>
+                <stop offset="0" stop-color="${mixColor(['#1945ae', '#0a1d50'])}"/>
+                <stop offset="0.45" stop-color="${mixColor(['#2058bf', '#0b2158'])}"/>
+                <stop offset="1" stop-color="${mixColor(['#3278d2', '#0e2d6b'])}"/>
             </linearGradient>
             ${pools.join('\n')}
 
             <filter id="text-shadow" filterUnits="userSpaceOnUse" x="0" y="0" width="${width}" height="${height}" color-interpolation-filters="sRGB">
-                <feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#051950" flood-opacity="0.16"/>
-                <feDropShadow dx="0" dy="1" stdDeviation="1" flood-color="#051950" flood-opacity="0.22"/>
+                <feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="${mixColor(['#051950', '#020a28'])}" flood-opacity="${mix([0.16, 0.22])}"/>
+                <feDropShadow dx="0" dy="1" stdDeviation="1" flood-color="${mixColor(['#051950', '#020a28'])}" flood-opacity="${mix([0.22, 0.3])}"/>
             </filter>
             <!-- black, not the band's navy: resvg rounds a tint this faint into visible rings -->
             <filter id="page-shadow" filterUnits="userSpaceOnUse" x="-100" y="-100" width="500" height="624" color-interpolation-filters="sRGB">

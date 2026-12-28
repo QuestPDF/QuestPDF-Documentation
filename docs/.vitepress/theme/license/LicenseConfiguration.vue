@@ -121,8 +121,25 @@ const facts = [
   gap: 24px;
 }
 
+/* a step smaller than the pages' other lists: 1rem text at every width, the icons to match */
 .points {
+  --list-icon: 18px;
+
   margin-top: 0;
+}
+
+html.dark .points {
+  --list-icon: 1rem;
+}
+
+.points > li {
+  --line: 1.5rem;
+
+  font-size: 1rem;
+}
+
+.points > li > .icon {
+  width: calc(var(--list-icon) + 2px); /* room for the glyphs that are wider than tall */
 }
 
 /* the homepage licensing panel's footer: a line of help, the button at the far end */
