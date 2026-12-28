@@ -1,51 +1,30 @@
-import { codeToHtml, stringifyTokenStyle, type ThemedToken } from "shiki";
-import { type FoldableLine, foldLines } from "./codeFolding.ts";
+import { codeToTokens, stringifyTokenStyle } from "shiki";
 
-/* Turns the quick start session (quickStart.data.ts) into what the window needs, highlighting every line it will
-   show at build time, so no highlighter ships to the browser. */
-
-/* a part of the page as [x, y, width, height], in the pixels of the page's box */
-export type Box = [number, number, number, number];
+/* Turns the quick start's requests (quickStartRounds.ts) into the lines the window shows, folded and highlighted at build
+   time, so neither the edits nor a highlighter ship to the browser. */
 
 export interface Edit {
-  file: string;
-  /* the line the edit starts at, matched by text; omitted for a new file */
-  after?: string;
-  /* how many lines from `after` on are replaced (marked red, kept above the new lines); 0 inserts below it */
+  /* the line the edit starts at, matched by text; where that line is not the only one like it, the lines above it come
+     first */
+  after: string;
+  /* how many lines from that one on are replaced (marked red, kept above the new lines); 0 inserts below it */
   remove?: number;
   add: string[];
 }
 
 export interface Round {
   prompt: string;
-  edits: Edit[];
   /* the method the request works on: the window shows it and folds every other one */
-  unfold?: string;
-  /* the part of the page the viewer flies to, its sides in the gaps between columns so the viewer's edges cut no
-     words (none: the page's overview) */
-  zoom?: Box;
-  /* the parts of the page the request changed, outlined from the page changing until the diff is taken in */
-  marks?: Box[];
+  unfold: string;
+  /* from the top of the file down */
+  edits: Edit[];
 }
 
-export interface SessionDefinition {
-  /* the viewer window's title, the document's file name */
-  title: string;
-  /* the URL the renders are served at, less the round's number and ".webp" (round n: `${renders}${n}.webp`) */
-  renders: string;
-  /* the page's box in the viewer's units, which zoom is measured in: 595 wide, as tall as the page's proportions
-     make it */
-  page: { width: number; height: number };
-  /* the part of the page, from its top-left corner, that the viewer shows at rest: the head and the first content */
-  overview: { width: number; height: number };
-  /* the part of the page the viewer flies out to after the last request: the finished document whole (none: the
-     overview) */
-  ending?: Box;
-  /* the files open as the session starts */
-  files: { name: string; lines: string[] }[];
-  /* the method the window shows unfolded as the session starts (none: nothing folds until a request names one) */
-  unfold?: string;
-  rounds: Round[];
+interface DiffLine {
+  text: string;
+  kind: "normal" | "removed" | "added";
+  /* which of the request's edits removes or adds the line */
+  edit?: number;
 }
 
 export interface Token {
@@ -54,106 +33,154 @@ export interface Token {
   style: string;
 }
 
-export interface QuickStartSession extends SessionDefinition {
-  /* the tokens of every line that appears, by its text */
-  tokens: Record<string, Token[]>;
-  /* the most lines the window shows at once, which it keeps room for */
+export interface SessionLine extends Omit<DiffLine, "text"> {
+  tokens: Token[];
+  /* how many characters it has */
+  length: number;
+  /* how many lines are folded under it; 0 when it is not a folded method */
+  folded: number;
+}
+
+export interface SessionRound {
+  prompt: string;
+  /* the unfolded method and the other methods' first lines, with the lines the request replaces above the new ones */
+  lines: SessionLine[];
+  /* the row of the unfolded method's first line, and of the last line of each edit */
+  methodRow: number;
+  editRows: number[];
+  /* where the window is narrower than the first edit's new lines, the code moves sideways: how many characters those
+     lines need, and the most it may move, so that the start of the change stays in view */
+  width: number;
+  maxShift: number;
+}
+
+export interface QuickStartSession {
+  rounds: SessionRound[];
+  /* the most lines there are to show at once: the window needs no room for more */
   lines: number;
-  /* how many digits the window's line numbers take: those of the longest file */
+  /* how many digits the longest file's line numbers take */
   digits: number;
 }
 
-/* the most lines the window shows at once: 26 keep it, title bar included, within a laptop screen; a longer file
-   scrolls to the lines being edited */
-const maxLines = 26;
-
-/* a file after an edit: the diff (the replaced lines still in place above the new ones) and the accepted lines */
-function applyEdit(lines: string[], { after, remove = 0, add }: Edit) {
-  if (after === undefined) {
-    const added = add.map(text => ({ text, kind: "normal" as const }));
-    return { diff: [...added, ...lines.map(text => ({ text, kind: "normal" as const }))], accepted: [...add, ...lines] };
-  }
-
-  const at = lines.indexOf(after);
-
-  if (at < 0)
-    throw new Error(`[session] no line "${after.trim()}" in the code for a request to edit`);
-
-  if (lines.lastIndexOf(after) !== at)
-    throw new Error(`[session] more than one line "${after.trim()}" in the code for a request to edit`);
-
-  const end = at + Math.max(remove, 1);
-  const kept = (text: string, index: number): FoldableLine => ({ text, kind: index >= at && index < at + remove ? "removed" : "normal" });
-
-  const diff = [
-    ...lines.slice(0, end).map(kept),
-    ...add.map(text => ({ text, kind: "added" as const })),
-    ...lines.slice(end).map((text, index) => kept(text, end + index))
-  ];
-
-  return { diff, accepted: [...lines.slice(0, remove ? at : end), ...add, ...lines.slice(end)] };
+function fail(problem: string): never {
+  throw new Error(`[session] ${problem}`);
 }
 
-export async function buildSession(definition: SessionDefinition): Promise<QuickStartSession> {
-  const { files, rounds } = definition;
+/* the code with a request's edits marked in it */
+export function diffOf(code: string[], edits: Edit[]) {
+  const diff: DiffLine[] = code.map(text => ({ text, kind: "normal" }));
+  let done = 0;
 
-  /* every state a file passes through: as the session starts, then per edit the diff and the accepted lines the
-     next edit starts from; and the most lines the window shows of any of them, with the method each request
-     works on unfolded */
-  const accepted: Record<string, string[]> = Object.fromEntries(files.map(file => [file.name, file.lines]));
-  const states = files.map(({ name, lines }) => ({ file: name, lines, diff: false }));
-  const asNormal = (lines: string[]) => lines.map(text => ({ text, kind: "normal" as const }));
-  let unfold = definition.unfold;
-  let lines = Math.max(0, ...files.map(file => foldLines(asNormal(file.lines), unfold).length));
+  for (const [edit, { after, remove = 0, add }] of edits.entries()) {
+    const wanted = after.split("\n");
+    const matches = [...diff.keys()].filter(row => wanted.every((text, i) => diff[row + i]?.kind === "normal" && diff[row + i].text === text));
+    const at = matches[0] + wanted.length - 1;
 
-  for (const round of rounds) {
-    unfold = round.unfold ?? unfold;
+    if (matches.length !== 1)
+      fail(`${matches.length} places with "${after.trim()}" in the code for a request to edit, not one`);
 
-    for (const file of Object.values(accepted))
-      lines = Math.max(lines, foldLines(asNormal(file), unfold).length);
+    if (at < done)
+      fail(`the edit at "${after.trim()}" is above the one before it`);
 
-    for (const edit of round.edits) {
-      const { diff, accepted: next } = applyEdit(accepted[edit.file] ?? [], edit);
-      accepted[edit.file] = next;
-      states.push({ file: edit.file, lines: diff.map(line => line.text), diff: true }, { file: edit.file, lines: next, diff: false });
-      lines = Math.max(lines, foldLines(diff, unfold).length, foldLines(asNormal(next), unfold).length);
-    }
+    for (const line of diff.slice(at, at + remove))
+      Object.assign(line, { kind: "removed", edit });
+
+    const under = at + Math.max(remove, 1);
+    diff.splice(under, 0, ...add.map(text => ({ text, kind: "added" as const, edit })));
+    done = under + add.length;
   }
 
-  const tokens: QuickStartSession["tokens"] = {};
-
-  /* a diff holds the replaced lines above their replacement, which is not valid code (two lambdas opened where
-     one closes), so a line keeps the tokens of a file as accepted and a diff only highlights the lines it alone has */
-  for (const { lines, diff } of [...states.filter(state => !state.diff), ...states.filter(state => state.diff)]) {
-    for (const [index, line] of (await highlight(lines)).entries()) {
-      const text = lines[index];
-      const lineTokens = line.map(token => ({ content: token.content, style: stringifyTokenStyle(token.htmlStyle ?? {}) }));
-
-      if (diff && text in tokens)
-        continue;
-
-      if (text in tokens && JSON.stringify(tokens[text]) !== JSON.stringify(lineTokens))
-        throw new Error(`[session] "${text.trim()}" is highlighted differently in two places`);
-
-      tokens[text] = lineTokens;
-    }
-  }
-
-  const digits = String(Math.max(...states.map(state => state.lines.length))).length;
-
-  return { ...definition, tokens, lines: Math.min(lines, maxLines), digits };
+  return diff;
 }
 
-/* the tokens exactly as codeToHtml renders them (whitespace merged into the token that follows it) */
-async function highlight(lines: string[]): Promise<ThemedToken[][]> {
-  let result: ThemedToken[][] = [];
+/* the code once the edits are taken in */
+export const accept = (diff: DiffLine[]) => diff.filter(line => line.kind !== "removed").map(line => line.text);
 
-  await codeToHtml(lines.join("\n"), {
+/* folds every method but one, as an IDE does: a folded method is its first line alone */
+function fold(diff: DiffLine[], unfold: string) {
+  const shown: { line: DiffLine; folded: number }[] = [];
+  let folding = false;
+
+  for (const line of diff) {
+    if (!folding) {
+      shown.push({ line, folded: 0 });
+      folding = line.text.startsWith("void ") && line.text !== unfold;
+      continue;
+    }
+
+    if (line.kind !== "normal")
+      fail(`a request edits "${line.text.trim()}", outside "${unfold}"`);
+
+    shown.at(-1)!.folded++;
+    folding = line.text !== "}";
+  }
+
+  return shown;
+}
+
+/* how far sideways the code may move for an edit: up to its new lines' indent, or to the first character that one line
+   replacing another changes */
+function maxShiftOf({ after, remove, add }: Edit) {
+  const replaced = after.split("\n").at(-1)!;
+  const written = add.filter(text => text.trim());
+  let start = Math.min(...written.map(text => text.length - text.trimStart().length));
+
+  if (remove === 1 && written.length === 1)
+    while (start < replaced.length && replaced[start] === written[0][start])
+      start++;
+
+  return start;
+}
+
+async function highlight(code: string[]) {
+  const { tokens } = await codeToTokens(code.join("\n"), {
     lang: "csharp",
     themes: { light: "light-plus", dark: "dark-plus" },
-    defaultColor: false,
-    transformers: [{ tokens: tokens => { result = tokens; } }]
+    defaultColor: false
   });
 
-  return result;
+  return tokens.map(line => line.map(({ content, htmlStyle }) => ({ content, style: stringifyTokenStyle(htmlStyle ?? {}) })));
+}
+
+async function buildRound({ prompt, unfold, edits }: Round, diff: DiffLine[]): Promise<SessionRound> {
+  /* a diff is not valid code (two lambdas opened where one closes), so the replaced lines are highlighted in the code
+     before the request and all others in the code after it */
+  const [before, after] = [diff.filter(line => line.kind !== "added"), diff.filter(line => line.kind !== "removed")];
+  const [old, current] = await Promise.all([before, after].map(lines => highlight(lines.map(line => line.text))));
+
+  const shown = fold(diff, unfold);
+  const lines = shown.map(({ line, folded }) => ({
+    kind: line.kind,
+    edit: line.edit,
+    tokens: line.kind === "removed" ? old[before.indexOf(line)] : current[after.indexOf(line)],
+    length: line.text.length,
+    folded
+  }));
+
+  return {
+    prompt,
+    lines,
+    methodRow: shown.findIndex(({ line }) => line.text === unfold),
+    editRows: edits.map((_, edit) => lines.findLastIndex(line => line.edit === edit)),
+    width: Math.max(...edits[0].add.map(text => text.length)) + 1,
+    maxShift: maxShiftOf(edits[0])
+  };
+}
+
+export async function buildSession(code: string[], requests: Round[]): Promise<QuickStartSession> {
+  const rounds: SessionRound[] = [];
+  let longest = code.length;
+
+  for (const request of requests) {
+    const diff = diffOf(code, request.edits);
+    rounds.push(await buildRound(request, diff));
+    code = accept(diff);
+    longest = Math.max(longest, code.length);
+  }
+
+  return {
+    rounds,
+    lines: Math.max(...rounds.map(round => round.lines.length)),
+    digits: String(longest).length
+  };
 }

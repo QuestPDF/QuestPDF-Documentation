@@ -2,9 +2,8 @@
 import { faPause, faPlay } from "@fortawesome/pro-solid-svg-icons";
 import Icon from "../Icon.vue";
 
-/* Stops and starts a visual that plays by itself (the quick start, the Companion App's film): anything that moves for
-   more than five seconds needs a way to stop it (WCAG 2.2.2). It lies in the visual's bottom right corner, or as far
-   from it as --playback-right and --playback-bottom say. */
+/* Stops and starts a visual that plays by itself (the Companion App's film): anything that moves for more than five
+   seconds needs a way to stop it (WCAG 2.2.2). It lies in the visual's bottom right corner. */
 const playing = defineModel<boolean>({ required: true });
 
 defineProps<{ subject: string }>();
@@ -21,8 +20,8 @@ defineProps<{ subject: string }>();
 /* one dark glass in both themes, as what plays under it is white in one place and near black in another */
 .playback {
   position: absolute;
-  right: var(--playback-right, 16px);
-  bottom: var(--playback-bottom, 16px);
+  right: 16px;
+  bottom: 16px;
   z-index: 1;
   display: flex;
   align-items: center;
@@ -60,8 +59,8 @@ defineProps<{ subject: string }>();
 
 @media screen and (max-width: 600px) {
   .playback {
-    right: var(--playback-right, 8px);
-    bottom: var(--playback-bottom, 8px);
+    right: 8px;
+    bottom: 8px;
     width: 28px;
     height: 28px;
     font-size: 0.6875rem;

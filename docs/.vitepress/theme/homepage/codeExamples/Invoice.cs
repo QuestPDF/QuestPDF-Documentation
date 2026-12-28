@@ -1,87 +1,82 @@
-static readonly Color Accent = Colors.Grey.Darken4;
-
-void ComposePage(PageDescriptor page)
+void ComposeDocument(IDocumentContainer document)
 {
-    page.Size(PageSizes.A4);
-    page.Margin(50);
-    page.DefaultTextStyle(x => x.FontSize(10));
+    document.Page(page =>
+    {
+        page.Size(PageSizes.A4);
+        page.Margin(24);
 
-    page.Header().Element(ComposeHeader);
-    page.Content().Element(ComposeContent);
-    page.Footer().Element(ComposeFooter);
+        page.DefaultTextStyle(x => x
+            .FontFamily("Inter").FontSize(13).FontColor(Ink)
+            .LineHeight(1.4f).LetterSpacing(-0.01f));
+
+        page.Header().Element(ComposeHeader);
+
+        page.Content()
+            .PaddingHorizontal(28).PaddingVertical(32)
+            .Column(column =>
+            {
+                column.Spacing(28);
+
+                column.Item().Element(ComposeDetails);
+                column.Item().Element(ComposeItems);
+                column.Item().Element(ComposeSummary);
+            });
+
+        page.Footer().Element(ComposeTotal);
+    });
 }
 
 void ComposeHeader(IContainer container)
 {
-    container.Row(row =>
-    {
-        row.ConstantItem(40).Svg("logo.svg");
+    container
+        .Padding(28)
+        .Row(row =>
+        {
+            row.Spacing(16);
 
-        row.RelativeItem()
-            .PaddingLeft(12)
-            .AlignMiddle()
-            .Column(column =>
+            row.RelativeItem().AlignMiddle().Text(text =>
             {
-                column.Item()
-                    .Text("Alderwick")
-                    .FontSize(16)
-                    .Bold();
-
-                column.Item()
-                    .Text("Design Studio")
-                    .FontColor(Colors.Grey.Darken1);
+                text.Line(Model.Seller).FontSize(19).SemiBold();
+                text.Span(Model.SellerAddress);
             });
 
-        row.AutoItem().Column(column =>
-        {
-            column.Item()
-                .Text($"Invoice {Model.Number}")
-                .FontSize(20)
-                .Bold()
-                .FontColor(Accent);
-
-            column.Item().Text($"Issued {Model.Issued:d MMM yyyy}");
-            column.Item().Text($"Due {Model.Due:d MMM yyyy}");
+            row.AutoItem().AlignMiddle().Text(text =>
+            {
+                text.AlignRight();
+                text.Line("Invoice").FontSize(19).SemiBold();
+                text.Span(Model.Number);
+            });
         });
-    });
 }
 
-void ComposeContent(IContainer container)
-{
-    container.PaddingVertical(36).Column(column =>
-    {
-        column.Spacing(28);
-
-        column.Item().Element(ComposeAddresses);
-        column.Item().Element(ComposeItems);
-        column.Item().Element(ComposeTotals);
-    });
-}
-
-void ComposeAddresses(IContainer container)
+void ComposeDetails(IContainer container)
 {
     container.Row(row =>
     {
-        row.Spacing(24);
-
-        AddAddressBlock("From", Model.Seller);
-        AddAddressBlock("Bill to", Model.Customer);
-
-        void AddAddressBlock(string label, Address address)
+        row.RelativeItem().Text(text =>
         {
-            row.RelativeItem().Column(column =>
-            {
-                column.Item()
-                    .PaddingBottom(4)
-                    .Text(label)
-                    .Bold()
-                    .FontColor(Accent);
+            text.Line("Billed to").FontColor(Muted);
+            text.Line(Model.Customer).SemiBold();
+            text.Span(Model.CustomerAddress);
+        });
 
-                column.Item().Text(address.Name);
-                column.Item().Text(address.Street);
-                column.Item().Text(address.City);
-            });
-        }
+        row.ConstantItem(104).Text(text =>
+        {
+            text.DefaultTextStyle(x => x.FontColor(Muted));
+            text.Line("Issued");
+            text.Line("Due");
+            text.Line("Terms");
+            text.Span("PO number");
+        });
+
+        row.ConstantItem(96).Text(text =>
+        {
+            text.AlignRight();
+            text.Line($"{Model.Issued:MMM d, yyyy}");
+            text.Line($"{Model.Due:MMM d, yyyy}");
+            text.Line(Model.PaymentTerms);
+            text.Span(Model.PurchaseOrder);
+        });
     });
 }
 
@@ -93,86 +88,73 @@ void ComposeItems(IContainer container)
         {
             columns.RelativeColumn();
             columns.ConstantColumn(40);
-            columns.ConstantColumn(80);
-            columns.ConstantColumn(80);
+            columns.ConstantColumn(92);
+            columns.ConstantColumn(96);
         });
 
         table.Header(header =>
         {
-            header.Cell().Element(Label).Text("Item");
-            header.Cell().Element(Label).AlignRight().Text("Qty");
-            header.Cell().Element(Label).AlignRight().Text("Price");
-            header.Cell().Element(Label).AlignRight().Text("Total");
+            header.Cell().Element(Cell).Text("Description");
+            header.Cell().Element(Number).Text("Qty");
+            header.Cell().Element(Number).Text("Unit price");
+            header.Cell().Element(Number).Text("Amount");
         });
 
         foreach (var item in Model.Items)
         {
-            table.Cell().Element(Cell).Text(item.Name);
+            table.Cell().Element(Cell)
+                .Text(item.Name).FontColor(Ink).SemiBold();
             table.Cell().Element(Number).Text($"{item.Quantity}");
             table.Cell().Element(Number).Text($"{item.Price:C}");
-            table.Cell().Element(Number).Text($"{item.Amount:C}");
+            table.Cell().Element(Number)
+                .Text($"{item.Amount:C}").FontColor(Ink);
         }
     });
-
-    IContainer Label(IContainer cell) => cell
-        .BorderBottom(1)
-        .BorderColor(Accent)
-        .PaddingBottom(6)
-        .DefaultTextStyle(x => x.Bold().FontColor(Accent));
 
     IContainer Cell(IContainer cell) => cell
-        .BorderBottom(0.5f)
-        .BorderColor(Colors.Grey.Lighten2)
-        .PaddingVertical(8);
+        .BorderBottom(1).BorderColor(Line)
+        .PaddingVertical(11).AlignMiddle()
+        .DefaultTextStyle(x => x.FontColor(Muted));
 
-    IContainer Number(IContainer cell) => Cell(cell).AlignRight();
+    IContainer Number(IContainer cell) => Cell(cell).AlignRight()
+        .DefaultTextStyle(x => x.EnableFontFeature("tnum"));
 }
 
-void ComposeTotals(IContainer container)
-{
-    container.AlignRight().Width(220).Column(column =>
-    {
-        column.Spacing(4);
-
-        AddLine("Subtotal", Model.Subtotal);
-        AddLine("VAT", Model.Vat);
-
-        column.Item()
-            .BorderTop(1)
-            .BorderColor(Accent)
-            .PaddingTop(8)
-            .AlignRight()
-            .Text($"Total due {Model.Total:C}")
-            .FontSize(14)
-            .Bold()
-            .FontColor(Accent);
-
-        void AddLine(string label, decimal amount)
-        {
-            column.Item().Row(row =>
-            {
-                row.RelativeItem().Text(label);
-                row.AutoItem().Text($"{amount:C}");
-            });
-        }
-    });
-}
-
-void ComposeFooter(IContainer container)
+void ComposeSummary(IContainer container)
 {
     container.Row(row =>
     {
-        row.RelativeItem()
-            .Text($"IBAN {Model.Iban} · Payment within 14 days")
-            .FontSize(8)
-            .FontColor(Colors.Grey.Darken1);
-
-        row.AutoItem().Text(text =>
+        row.RelativeItem().Text(text =>
         {
-            text.DefaultTextStyle(x => x.FontSize(8));
-            text.CurrentPageNumber();
-            text.Span(" / ");
-            text.TotalPages();
+            text.Line("Payment").FontColor(Muted);
+            text.Line("ACH or wire transfer");
+            text.Span($"Reference {Model.Number}");
+        });
+
+        row.ConstantItem(104).Text(text =>
+        {
+            text.DefaultTextStyle(x => x.FontColor(Muted));
+            text.Line("Subtotal");
+            text.Span($"Sales tax ({Model.TaxRate:P2})");
+        });
+
+        row.ConstantItem(96).Text(text =>
+        {
+            text.AlignRight();
+            text.DefaultTextStyle(x => x.EnableFontFeature("tnum"));
+            text.Line($"{Model.Subtotal:C}");
+            text.Span($"{Model.Tax:C}");
         });
     });
+}
+
+void ComposeTotal(IContainer container)
+{
+    container
+        .Padding(28)
+        .Text(text =>
+        {
+            text.Line($"Total due {Model.Due:MMMM d, yyyy}");
+            text.Span(Model.Total).FontSize(34).SemiBold();
+        });
 }
