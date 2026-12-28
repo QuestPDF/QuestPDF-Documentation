@@ -9,7 +9,7 @@ import {
 import Icon from "./Icon.vue";
 import { onBeforeUnmount, ref } from "vue";
 import { resellers } from "./pricing/resellers";
-import { contactEmail, invoiceMail, invoiceUpdateMail, plainMail, quoteMail, refundMail, supportMail } from "./contactMails";
+import { contactEmail, invoiceMail, invoiceUpdateMail, plainMail, quoteMail, refundMail, resellerQuoteMail, supportMail } from "./contactMails";
 
 interface Action {
   label: string;
@@ -74,7 +74,7 @@ const topicGroups: { title: string; topics: Topic[] }[] = [
         paragraphs: [
           "We will prepare a formal quote within one business day. The license is issued to your client as the license end user, and no partner agreement or registration is required."
         ],
-        action: { label: "Request a quote", href: quoteMail }
+        action: { label: "Request a quote", href: resellerQuoteMail }
       },
       {
         icon: faBadgeCheck,

@@ -29,9 +29,10 @@ const companyFields = [
   "- VAT or tax ID: [if applicable]"
 ];
 
-/* printed as "License end user" on the quote and the Paddle invoice; covers reseller and affiliate purchases */
-const endUserFields = [
-  "License end user (if not the company above)",
+/* printed as "License end user" on the quote and the Paddle invoice; in a customer's request it covers affiliate
+   purchases, in a reseller's it is their client */
+const endUserFields = (title = "License end user (if not the company above)") => [
+  title,
   "- Legal name: [company that will hold the license]",
   address
 ];
@@ -54,7 +55,7 @@ const quoteMailWith = (license: string[]) => mailto("Quote request: QuestPDF lic
   "- Invoice contact: [name and email]",
   "- PO number: [if required on the invoice; can be sent later]",
   "",
-  ...endUserFields,
+  ...endUserFields(),
   "",
   "If you need anything else to prepare the quote, please let me know."
 ]);
@@ -63,6 +64,22 @@ export const quoteMail = quoteMailWith(licenseFields());
 
 /* the quote request of a button that belongs to one tier */
 export const quoteMailFor = (licenseType: LicenseType) => quoteMailWith(licenseFields(licenseType));
+
+/* a reseller's quote request: the end user is always another company, so its details are asked for first. The subject
+   opens as the customers' one does, so both sort together. */
+export const resellerQuoteMail = mailto("Quote request: QuestPDF license (reseller)", [
+  "We are a reseller and would like to request a quote for a QuestPDF license for our client. The details are below.",
+  "",
+  ...licenseFields(),
+  "",
+  ...endUserFields("License end user (our client)"),
+  "",
+  "Reseller",
+  ...companyFields,
+  "- Invoice contact: [name and email]",
+  "",
+  "If you need anything else to prepare the quote, please let me know."
+]);
 
 /* the same details without the quote step, for buyers who are ready to pay */
 export const invoiceMail = mailto("Invoice request: QuestPDF license", [
@@ -77,7 +94,7 @@ export const invoiceMail = mailto("Invoice request: QuestPDF license", [
   "- Invoice contact: [name and email]",
   "- PO number: [if required on the invoice]",
   "",
-  ...endUserFields,
+  ...endUserFields(),
   "",
   "If you need anything else to prepare the invoice, please let me know."
 ]);
