@@ -355,3 +355,4 @@ MigrationBackup/
 .yarn/
 .idea/
 .DS_Store
+.claude/
