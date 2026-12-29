@@ -245,6 +245,11 @@ html:root {
     background-color: var(--doc-pane);
   }
 
+  /* a value in a table stays whole: an identifier such as linux-musl-x64 does not break at its hyphens */
+  .vp-doc td code {
+    white-space: nowrap;
+  }
+
   @media (min-width: 40rem) {
     .vp-doc .custom-block {
       border-radius: 10px;

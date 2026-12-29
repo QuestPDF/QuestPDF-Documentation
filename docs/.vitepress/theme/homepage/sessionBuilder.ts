@@ -56,6 +56,8 @@ export interface SessionRound {
 
 export interface QuickStartSession {
   rounds: SessionRound[];
+  /* the code after the last request, for the window while the session does not play */
+  finished: Pick<SessionRound, "lines">;
   /* the most lines there are to show at once: the window needs no room for more */
   lines: number;
   /* how many digits the longest file's line numbers take */
@@ -142,20 +144,24 @@ async function highlight(code: string[]) {
   return tokens.map(line => line.map(({ content, htmlStyle }) => ({ content, style: stringifyTokenStyle(htmlStyle ?? {}) })));
 }
 
-async function buildRound({ prompt, unfold, edits }: Round, diff: DiffLine[]): Promise<SessionRound> {
+async function buildLines(diff: DiffLine[], shown: ReturnType<typeof fold>): Promise<SessionLine[]> {
   /* a diff is not valid code (two lambdas opened where one closes), so the replaced lines are highlighted in the code
      before the request and all others in the code after it */
   const [before, after] = [diff.filter(line => line.kind !== "added"), diff.filter(line => line.kind !== "removed")];
   const [old, current] = await Promise.all([before, after].map(lines => highlight(lines.map(line => line.text))));
 
-  const shown = fold(diff, unfold);
-  const lines = shown.map(({ line, folded }) => ({
+  return shown.map(({ line, folded }) => ({
     kind: line.kind,
     edit: line.edit,
     tokens: line.kind === "removed" ? old[before.indexOf(line)] : current[after.indexOf(line)],
     length: line.text.length,
     folded
   }));
+}
+
+async function buildRound({ prompt, unfold, edits }: Round, diff: DiffLine[]): Promise<SessionRound> {
+  const shown = fold(diff, unfold);
+  const lines = await buildLines(diff, shown);
 
   return {
     prompt,
@@ -167,7 +173,7 @@ async function buildRound({ prompt, unfold, edits }: Round, diff: DiffLine[]): P
   };
 }
 
-export async function buildSession(code: string[], requests: Round[]): Promise<QuickStartSession> {
+export async function buildSession(code: string[], requests: Round[], opening: string): Promise<QuickStartSession> {
   const rounds: SessionRound[] = [];
   let longest = code.length;
 
@@ -178,9 +184,16 @@ export async function buildSession(code: string[], requests: Round[]): Promise<Q
     longest = Math.max(longest, code.length);
   }
 
+  if (!code.includes(opening))
+    fail(`no "${opening}" in the code to open the finished document at`);
+
+  const diff = diffOf(code, []);
+  const finished = { lines: await buildLines(diff, fold(diff, opening)) };
+
   return {
     rounds,
-    lines: Math.max(...rounds.map(round => round.lines.length)),
+    finished,
+    lines: Math.max(...[...rounds, finished].map(({ lines }) => lines.length)),
     digits: String(longest).length
   };
 }

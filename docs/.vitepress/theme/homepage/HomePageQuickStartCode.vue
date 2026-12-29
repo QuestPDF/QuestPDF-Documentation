@@ -13,13 +13,15 @@ const probe = ref<HTMLElement | null>(null);
 const height = ref(props.session.lines);
 const columns = ref(Infinity);
 
-const round = computed(() => props.session.rounds[props.code.round]);
-const lines = computed(() => linesOf(round.value, props.code));
+const round = computed(() => props.code.round === undefined ? undefined : props.session.rounds[props.code.round]);
+const lines = computed(() => linesOf(round.value ?? props.session.finished, props.code));
 const scrolls = computed(() => scrollsOf(props.session.rounds, height.value));
 
 const position = computed(() => {
   const { round: index, scrolledTo } = props.code;
-  return scrolledTo === undefined ? { top: 0, left: 0 } : { top: scrolls.value[index][scrolledTo], left: shiftOf(round.value, columns.value) };
+  return index === undefined || scrolledTo === undefined
+    ? { top: 0, left: 0 }
+    : { top: scrolls.value[index][scrolledTo], left: shiftOf(props.session.rounds[index], columns.value) };
 });
 
 /* a line's text starts after the line's 24px padding, the gutter and its 12px margin, and keeps 4px on the right */
@@ -49,7 +51,7 @@ onUnmounted(() => observer?.disconnect());
   <div class="code-source" :style="{ '--session-lines': session.lines, '--gutter-digits': session.digits, '--scroll': position.top, '--shift': position.left }">
     <!-- the markup Shiki writes; no line breaks between the tags, as a pre shows them -->
     <pre ref="pane" class="shiki" tabindex="0" role="region" :aria-label="`${file}, source code`"><code><span
-      v-for="line of lines" :key="`${code.round}-${line.key}`" class="line" :class="[line.kind !== 'normal' && `line-${line.kind}`, line.state && `line-${line.state}`]"><span
+      v-for="line of lines" :key="`${code.round ?? 'finished'}-${line.key}`" class="line" :class="[line.kind !== 'normal' && `line-${line.kind}`, line.state && `line-${line.state}`]"><span
         class="gutter">{{ line.number ?? " " }}</span><span
         class="text"><span v-for="(token, index) of line.tokens" :key="index" :style="token.style">{{ token.content }}</span><span v-if="line.folded" class="fold">{ … }</span></span></span></code><span ref="probe" class="probe" aria-hidden="true">0</span></pre>
   </div>

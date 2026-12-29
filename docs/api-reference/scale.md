@@ -27,7 +27,7 @@ container
 
 Although this adjustment modifies the space available to its inner content, some elements might use their own strategies to fill that space.
 
-For example, an Image with the <see cref="Infrastructure.ImageScaling.FitWidth" /> setting may retain its size, but its quality could vary based on the DPI setting.
+For example, an Image with the `FitWidth` setting may retain its size, but its quality could vary based on the DPI setting.
 In contrast, text will not only appear smaller or bigger; but also a different number of words may fit each line.
 
 

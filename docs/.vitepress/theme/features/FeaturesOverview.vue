@@ -1,20 +1,24 @@
 <script setup lang="ts">
 import { computed, useTemplateRef } from "vue";
 import Icon from "../Icon.vue";
+import EmptySearch from "./EmptySearch.vue";
+import FeatureContents from "./FeatureContents.vue";
 import FeatureTreeNode from "./FeatureTreeNode.vue";
 import IndexFilter from "./IndexFilter.vue";
 import { useFeaturePath } from "./featurePath";
-import { featureTree } from "./featureTree";
+import { overviewTree } from "./featureTree";
 import { Marked, slugOf, useTreeFilter } from "./treeFilter";
 
-/* The library's features as one open tree per area: names only, each a link to where the documentation describes
-   it. While the tree scrolls, a line under the navbar names the place: Text › Style › Text style. A page of its own,
-   like Pricing: no documentation menu beside it. */
-const { query, finding, visible, matches, openFirst } = useTreeFilter(featureTree);
+/* The library's features as one open tree per area, and after them where the library runs: names only, each a link
+   to where the documentation describes it. While the tree scrolls, a line under the navbar names the place:
+   Text › Style › Text style. A page of its own, like Pricing: no documentation menu beside it. */
+const { query, finding, visible, matches, openFirst } = useTreeFilter(overviewTree);
 
 const summary = computed(() => finding.value ? `${matches.value} ${matches.value === 1 ? "match" : "matches"}` : "");
 
 const path = useFeaturePath(useTemplateRef("root"), visible);
+
+const filter = useTemplateRef("filter");
 </script>
 
 <template>
@@ -26,7 +30,10 @@ const path = useFeaturePath(useTemplateRef("root"), visible);
       </header>
 
       <div ref="root" class="features-overview">
-        <IndexFilter v-model="query" :summary="summary" @open="openFirst" />
+        <IndexFilter ref="filter" v-model="query" :summary="summary" @open="openFirst" />
+
+        <!-- not during a search: the tree it leaves is short -->
+        <FeatureContents v-if="!finding" :areas="overviewTree" />
 
         <section v-for="area in visible" :key="area.name">
           <div class="path-anchor" aria-hidden="true">
@@ -52,7 +59,7 @@ const path = useFeaturePath(useTemplateRef("root"), visible);
           </ul>
         </section>
 
-        <p v-if="!visible.length" class="no-match">Nothing matches “{{ query }}”. Try a shorter word.</p>
+        <EmptySearch v-if="!visible.length" :query="query" @clear="filter?.clear()" />
       </div>
     </div>
   </main>
@@ -133,10 +140,19 @@ const path = useFeaturePath(useTemplateRef("root"), visible);
   box-decoration-break: clone;
 }
 
-.no-match {
-  margin: 32px 0;
+/* what the search says when nothing matches follows the field more closely than an area would */
+.index-filter:has(+ .empty-search) {
+  margin-bottom: 44px;
 }
 
+/* the contents belong to the field above them; the first area keeps its distance */
+.index-filter:has(+ .feature-contents) {
+  margin-bottom: 24px;
+}
+
+.feature-contents {
+  margin-bottom: 56px;
+}
 
 /* Path line: stays under the navbar and takes no room in the page. Each area has its own, kept inside the area by
    position: sticky, so the end of the area carries it away under the navbar. The anchor is the line's bottom edge. */

@@ -14,7 +14,20 @@ function clear() {
   field.value?.focus();
 }
 
+/* for what clears the search from outside the field: the focus returns here, as with the field's own button */
+defineExpose({ clear });
+
 function onKey(event: KeyboardEvent) {
+  /* while an input method composes a word, its keys are its own, and the word is not in the query yet */
+  if (event.isComposing) return;
+
+  /* The keys that scroll a page have no use in an empty field, and the page opens with the field active: they leave
+     it, so the page scrolls as it would have. */
+  if (!query.value && [" ", "ArrowDown", "ArrowUp"].includes(event.key)) {
+    field.value?.blur();
+    return;
+  }
+
   if (event.key === "Enter" && query.value) emit("open");
   else if (event.key === "Escape" && query.value) query.value = "";
   else return;
@@ -34,7 +47,18 @@ function onFind(event: KeyboardEvent) {
   field.value.select();
 }
 
-onMounted(() => window.addEventListener("keydown", onFind));
+/* The page opens with the field ready to type in. Not on a touch screen, where the focus would bring up the keyboard
+   over half the list, and not when the address names an area (#text): there the area's heading takes the focus. The
+   page stays where it is, so Back from a feature's page still returns to the same place in the list. */
+function focusOnOpen() {
+  if (!location.hash && matchMedia("(hover: hover) and (pointer: fine)").matches)
+    field.value?.focus({ preventScroll: true });
+}
+
+onMounted(() => {
+  window.addEventListener("keydown", onFind);
+  focusOnOpen();
+});
 onBeforeUnmount(() => window.removeEventListener("keydown", onFind));
 </script>
 

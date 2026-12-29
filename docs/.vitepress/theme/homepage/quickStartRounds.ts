@@ -7,6 +7,9 @@ import type { Edit, Round } from "./sessionBuilder.ts";
 const edit = (after: string, add: string, remove = 0): Edit =>
   ({ after, remove, add: add.replace(/^\n/, "").split("\n") });
 
+/* the method the window shows while the session does not play: the finished document from its start */
+export const opening = "void ComposeDocument(IDocumentContainer document)";
+
 export const rounds: Round[] = [
   {
     prompt: "Add our logo and brand colors to the header.",

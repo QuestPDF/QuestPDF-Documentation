@@ -47,10 +47,10 @@ The following methods allow you to display page numbers relative to a specific s
 
 | Method                       | Description                                                                                                                                                                                      |
 |------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **BeginPageNumberOfSection** | Appends text showing the number of the first page of the specified <see cref="ElementExtensions.Section">Section</see>.                                                                          |
-| **EndPageNumberOfSection**   | Appends text showing the number of the last page of the specified <see cref="ElementExtensions.Section">Section</see>.                                                                           |
-| **PageNumberWithinSection**  | Appends text showing the page number relative to the beginning of the given <see cref="ElementExtensions.Section">Section</see>. For a section spanning pages 20 to 50, page 35 will show as 15. |
-| **TotalPagesWithinSection**  | Appends text showing the total number of pages within the given <see cref="ElementExtensions.Section">Section</see>. For a section spanning pages 20 to 50, the total is 30 pages.               |
+| **BeginPageNumberOfSection** | Appends text showing the number of the first page of the specified [Section](/api-reference/section.md).                                                                                         |
+| **EndPageNumberOfSection**   | Appends text showing the number of the last page of the specified [Section](/api-reference/section.md).                                                                                          |
+| **PageNumberWithinSection**  | Appends text showing the page number relative to the beginning of the given [Section](/api-reference/section.md). For a section spanning pages 20 to 50, page 35 will show as 15.                |
+| **TotalPagesWithinSection**  | Appends text showing the total number of pages within the given [Section](/api-reference/section.md). For a section spanning pages 20 to 50, the total is 30 pages.                              |
 
 #### Example
 

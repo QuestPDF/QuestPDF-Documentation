@@ -23,8 +23,9 @@ export interface Frame {
 }
 
 export interface CodeState {
-  /* the request the code shows: the next one is asked for while the code of the last one is still in view */
-  round: number;
+  /* the request the code shows: the next one is asked for while the code of the last one is still in view; unset, it is
+     the finished document */
+  round?: number;
   /* how far its change has come: the replaced lines turn red, the room for an edit's new lines opens, they are typed in,
      the replaced lines close, and the change is taken in */
   change: "before" | "marked" | "opening" | "typing" | "closing" | "accepted";
@@ -99,7 +100,7 @@ const finished = (rounds: SessionRound[]): Frame => ({
   stage: "preview",
   request: 0,
   typed: rounds[0].prompt.length,
-  code: { round: rounds.length - 1, change: "accepted", edit: Infinity, typed: 0 },
+  code: { change: "accepted", edit: Infinity, typed: 0 },
   page: rounds.length,
   resetting: false
 });
@@ -217,7 +218,7 @@ function cut(tokens: Token[], length: number) {
   return shown;
 }
 
-export function linesOf({ lines }: SessionRound, { change, edit, typed }: CodeState) {
+export function linesOf({ lines }: Pick<SessionRound, "lines">, { change, edit, typed }: CodeState) {
   const shown: ShownLine[] = [];
   const isDiff = change !== "before" && change !== "accepted";
   let number = 0;

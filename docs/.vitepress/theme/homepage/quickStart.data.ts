@@ -1,6 +1,6 @@
 import { defineLoader } from "vitepress";
 import fs from "node:fs";
-import { rounds } from "./quickStartRounds.ts";
+import { opening, rounds } from "./quickStartRounds.ts";
 import { buildSession, type QuickStartSession } from "./sessionBuilder.ts";
 
 /* The homepage quick start's coding session: the requests of quickStartRounds.ts, applied one after another to
@@ -12,5 +12,5 @@ export { data };
 export default defineLoader({
   watch: ["./codeExamples/Invoice.cs"],
 
-  load: () => buildSession(fs.readFileSync(new URL("./codeExamples/Invoice.cs", import.meta.url), "utf-8").trimEnd().split("\n"), rounds)
+  load: () => buildSession(fs.readFileSync(new URL("./codeExamples/Invoice.cs", import.meta.url), "utf-8").trimEnd().split("\n"), rounds, opening)
 });
